@@ -120,7 +120,7 @@ every validation error.
   fields from `DESIGN.md` section 5. `Probe` holds a path relative to
   `base_urls`, not a full URL. Tests build the AWS example from the design as
   a smoke check.
-- [ ] **7. Validate `name` and `keys`.**
+- [x] **7. Validate `name` and `keys`.**
   Files: `providers/_spec.py`, `tests/test_spec.py`.
   Scope: `__post_init__` checks that `name` is non-empty and that every `keys`
   entry names a defined document. Errors name the offending field.

@@ -17,6 +17,8 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+import pytest
+
 from cloud_metadata.providers._spec import Auth, Document, Probe, ProviderSpec
 
 
@@ -62,3 +64,27 @@ def test_defaults_are_empty():
     assert spec.auth is None
     assert not spec.documents
     assert not spec.keys
+
+
+@pytest.mark.parametrize("name", ["", "   ", None, 5])
+def test_name_must_be_non_empty_string(name):
+    with pytest.raises(ValueError, match="name"):
+        ProviderSpec(name=name)
+
+
+def test_key_must_reference_defined_document():
+    with pytest.raises(ValueError, match=r"keys\['region'\].*'missing'"):
+        ProviderSpec(
+            name="x",
+            documents={"doc": Document("/d", "json")},
+            keys={"region": ("missing", "region")},
+        )
+
+
+def test_key_with_defined_document_is_accepted():
+    spec = ProviderSpec(
+        name="x",
+        documents={"doc": Document("/d", "json")},
+        keys={"region": ("doc", "region")},
+    )
+    assert spec.keys["region"] == ("doc", "region")

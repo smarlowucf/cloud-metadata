@@ -65,3 +65,19 @@ class ProviderSpec:
     auth: Auth | None = None
     documents: Mapping[str, Document] = field(default_factory=dict)
     keys: Mapping[str, tuple[str, str | None]] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        """Validate the spec. Errors are ``ValueError`` naming the bad field."""
+        self._check_name()
+        self._check_keys()
+
+    def _check_name(self) -> None:
+        if not isinstance(self.name, str) or not self.name.strip():
+            msg = "name: must be a non-empty string"
+            raise ValueError(msg)
+
+    def _check_keys(self) -> None:
+        for key, (document, _expression) in self.keys.items():
+            if document not in self.documents:
+                msg = f"keys[{key!r}]: unknown document {document!r}"
+                raise ValueError(msg)
