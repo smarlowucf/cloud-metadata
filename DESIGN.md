@@ -352,19 +352,29 @@ and everything else as JSON; a `query` that matches nothing prints `null`.
 SUSE multibuild Python spec, `python-cloud-metadata.spec`:
 
 - `%python_subpackages` generates the per-flavour packages.
-- The package requires Python 3.11 or later. The spec must skip older
-  default Pythons such as the 3.6 on SLE 15. The exact macro for this is
-  checked in phase 9.
+- The package requires Python 3.11 or later. The spec takes the SLE 15 Python
+  module set with `%{?sle15_python_module_pythons}`, then drops older
+  flavours with per-package `skip_python2`, `skip_python38`, `skip_python39`
+  and `skip_python310` macros. On SLE 15 it also skips the unversioned
+  `python3` flavour, which is Python 3.6 there. Newer flavours (3.11 and
+  later) stay in the default build set of the build project.
 - BuildRequires: `%{python_module pip}`, `%{python_module poetry-core}`,
   `%{python_module jmespath}`, and `%{python_module pytest}` for `%check`.
 - Build with `%pyproject_wheel`, install with `%pyproject_install`.
 - The CLI uses `update-alternatives` through `%python_clone` and
   `%python_install_alternative`, so `/usr/bin/cloud-metadata` works with
   any installed flavour.
-- `%check` runs the test suite with no network.
+- `%check` runs the test suite with no network. The sdist includes `tests/`
+  for this.
 
-A real build needs a SUSE build host (`osc build` or `rpmbuild`). Without
-one, the spec is linted with `rpmlint` if available and noted as unbuilt.
+A real build needs a SUSE build host (`osc build` or `rpmbuild`). The spec
+has **not been built or linted** yet: the machine it was written on has no
+`rpmbuild`, `rpmspec` or `rpmlint`. The macro usage follows the
+python-rpm-macros documentation. Build it with `osc build` and run `rpmlint`
+on the result before relying on it.
+
+`python-cloud-metadata.changes` is the changelog for OBS builds. The spec has
+no `%changelog` section, as is usual for SUSE packages.
 
 ## 13. Implementation phases
 
@@ -381,7 +391,7 @@ The commit-level breakdown, with one pull request per phase, is in
 | 6 | Public API and CLI | CLI tests check output and exit codes |
 | 7 | Extensibility test: `register()` a fake provider at runtime | It is detected and queried with no engine change |
 | 8 | Coverage report and Python version matrix in CI | All gates green on Python 3.11 to 3.13 |
-| 9 | README and multibuild spec | `rpmlint` is clean and a clean venv install passes a smoke test |
+| 9 | README and multibuild spec | A clean venv install passes a smoke test. `osc build` and `rpmlint` are clean (pending a SUSE build host) |
 
 ## 14. Risks
 
@@ -396,6 +406,10 @@ The commit-level breakdown, with one pull request per phase, is in
 
 ## 15. Open items
 
-- Confirm the exact spec macro for restricting flavours to Python 3.11 or
-  later (phase 9).
-- Decide whether to add a `.changes` file (only needed for OBS builds).
+- Build the spec with `osc build`, run `rpmlint`, and fix what they report.
+  Confirm that the flavour selection in section 12 gives exactly the
+  Python 3.11 and later flavours on SLE 15 SPx, Leap and Tumbleweed.
+- Replace the documentation-derived test fixtures with captures from real
+  instances (section 14).
+- Check `public-ip` for Alibaba on an instance with an Elastic IP, to confirm
+  that `public-ipv4` is the right path (section 6).

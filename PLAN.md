@@ -341,24 +341,28 @@ Done when: all gates are green.
 
 Done when: `rpmlint` is clean and a clean-venv install passes the smoke test.
 
-- [ ] **33. README.**
+- [x] **33. README.**
   Files: `README.md`.
   Scope: install, CLI and API usage, provider and key table, known gaps (OCI
   public IP, Azure image ID), Python interpreter size note, exit codes.
   Also add `readme = "README.md"` to `pyproject.toml` (left out in step 2
   because `poetry build` fails while the file is missing).
-- [ ] **34. RPM spec.**
+- [x] **34. RPM spec.**
   Files: `python-cloud-metadata.spec`.
   Scope: as in `DESIGN.md` section 12. Resolves the Python 3.11 flavour
   macro (open item).
-- [ ] **35. Packaging verification and open items.**
-  Files: `DESIGN.md` (section 15), optional `python-cloud-metadata.changes`.
-  Scope: run `rpmlint` if available, install the wheel into a clean venv and
-  run `cloud-metadata keys` and `python -c "import cloud_metadata"`, decide
-  on the `.changes` file, and close or update every item in `DESIGN.md`
-  section 15. If there is no SUSE build host, say in the README that the spec
-  is unbuilt.
-
+  The spec skips Python flavours older than 3.11 with `%sle15_python_module_pythons`
+  and per-package `skip_python*` macros. The sdist now includes `tests/`, so
+  `%check` can run the suite (`include` in `[tool.poetry]`).
+- [x] **35. Packaging verification and open items.**
+  Files: `DESIGN.md` (sections 12 and 15), `README.md`,
+  `python-cloud-metadata.changes`.
+  Scope: install the wheel into a clean venv and run `cloud-metadata keys`,
+  `cloud-metadata --help` and `python -c "import cloud_metadata"` (done), add
+  the `.changes` file, and update `DESIGN.md` section 15. `rpmlint`,
+  `rpmbuild` and `rpmspec` are not available on the development machine, so
+  the spec is documented as unbuilt and unlinted in the README and `DESIGN.md`,
+  and the open items now say to run `osc build` and `rpmlint`.
 ---
 
 ## Cross-cutting decisions
