@@ -17,6 +17,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+import json
 import os
 import subprocess
 import sys
@@ -37,7 +38,10 @@ def cloud(imds, monkeypatch, tmp_path):
         dmi_match=("fakecloud",),
         probes=(Probe("/probe"),),
         base_urls=(BASE,),
-        documents={"instance": Document("/instance", "json")},
+        documents={
+            "instance": Document("/instance", "json"),
+            "hostname": Document("/hostname", "text"),
+        },
         keys={
             "region": ("instance", "region"),
             "instance-id": ("instance", "id"),
@@ -51,7 +55,13 @@ def cloud(imds, monkeypatch, tmp_path):
     monkeypatch.setenv("DMI_DIR_PATH", str(tmp_path))
     monkeypatch.delenv("CLOUD_METADATA_PROVIDER", raising=False)
     imds.add("GET", f"{BASE}/probe", "ok")
-    imds.add("GET", f"{BASE}/instance", '{"id": "i-1", "region": "r-1", "ip": ""}')
+    imds.add(
+        "GET",
+        f"{BASE}/instance",
+        '{"id": "i-1", "region": "r-1", "ip": "", "n": 3, "tags": ["a", "b"],'
+        ' "zone": "projects/1/zones/us-east1-b"}',
+    )
+    imds.add("GET", f"{BASE}/hostname", "host-1\n")
     return imds
 
 
@@ -189,3 +199,70 @@ def test_get_requires_a_key(capsys):
         cli.main(["get"])
     assert info.value.code == 2
     assert "key" in capsys.readouterr().err
+
+
+def test_query_string_is_printed_bare(cloud, capsys):
+    assert run(capsys, "query", "region") == (0, "r-1\n", "")
+
+
+def test_query_non_string_is_printed_as_json(cloud, capsys):
+    assert run(capsys, "query", "n") == (0, "3\n", "")
+    code, out, _ = run(capsys, "query", "tags")
+    assert code == 0
+    assert json.loads(out) == ["a", "b"]
+
+
+def test_query_no_match_prints_null(cloud, capsys):
+    assert run(capsys, "query", "nothing") == (0, "null\n", "")
+
+
+def test_query_can_use_custom_functions(cloud, capsys):
+    assert run(capsys, "query", "strip_zone_suffix(basename(zone))")[1] == "us-east1\n"
+
+
+def test_query_document_option(cloud, capsys):
+    assert run(capsys, "query", "@", "--document", "hostname") == (0, "host-1\n", "")
+
+
+def test_query_invalid_expression_exits_2(cloud, capsys):
+    code, out, err = run(capsys, "query", "region[")
+    assert code == 2
+    assert out == ""
+    assert "invalid expression" in err
+
+
+def test_query_unknown_document_exits_2(cloud, capsys):
+    code, out, err = run(capsys, "query", "x", "--document", "nope")
+    assert code == 2
+    assert out == ""
+    assert err == "cloud-metadata: error: unknown document 'nope'\n"
+
+
+def test_query_service_failure_exits_4(cloud, capsys):
+    cloud.routes[("GET", f"{BASE}/instance")] = [(503, "")]
+    assert run(capsys, "query", "region")[0] == 4
+
+
+def test_query_requires_an_expression(capsys):
+    with pytest.raises(SystemExit) as info:
+        cli.main(["query"])
+    assert info.value.code == 2
+
+
+def test_raw_prints_primary_document_as_json(cloud, capsys):
+    code, out, _ = run(capsys, "raw")
+    assert code == 0
+    assert json.loads(out)["region"] == "r-1"
+
+
+def test_raw_text_document_is_printed_bare(cloud, capsys):
+    assert run(capsys, "raw", "--document", "hostname") == (0, "host-1\n", "")
+
+
+def test_raw_unknown_document_exits_2(cloud, capsys):
+    assert run(capsys, "raw", "--document", "nope")[0] == 2
+
+
+def test_raw_service_failure_exits_4(cloud, capsys):
+    cloud.routes[("GET", f"{BASE}/instance")] = [(500, "")]
+    assert run(capsys, "raw")[0] == 4

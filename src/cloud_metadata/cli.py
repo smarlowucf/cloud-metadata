@@ -24,6 +24,7 @@ substitution. Messages go to stderr.
 """
 
 import argparse
+import json
 import sys
 from collections.abc import Callable, Sequence
 
@@ -71,6 +72,24 @@ def _get(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _print_value(value: object) -> None:
+    """Print a string as it is and any other value as JSON."""
+    if isinstance(value, str):
+        print(value)
+    else:
+        print(json.dumps(value, indent=2))
+
+
+def _query(args: argparse.Namespace) -> int:
+    _print_value(cm.query(args.expression, document=args.document))
+    return EXIT_OK
+
+
+def _raw(args: argparse.Namespace) -> int:
+    _print_value(cm.raw(document=args.document))
+    return EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the argument parser."""
     parser = argparse.ArgumentParser(
@@ -82,17 +101,29 @@ def build_parser() -> argparse.ArgumentParser:
         "get": _get,
         "provider": _provider,
         "keys": _keys,
+        "query": _query,
+        "raw": _raw,
     }
     helps = {
         "get": "print the value of a standard key, for example private-ip",
         "provider": "print the detected cloud provider",
         "keys": "print the standard keys the provider supports",
+        "query": "evaluate a JMESPath expression against a metadata document",
+        "raw": "print a metadata document without evaluating anything",
     }
     for name, handler in handlers.items():
         sub = commands.add_parser(name, help=helps[name], description=helps[name])
         sub.set_defaults(handler=handler)
         if name == "get":
             sub.add_argument("key", help="standard key, see the keys command")
+        if name == "query":
+            sub.add_argument("expression", help="JMESPath expression")
+        if name in ("query", "raw"):
+            sub.add_argument(
+                "--document",
+                metavar="NAME",
+                help="document to use (default: the provider's primary document)",
+            )
     return parser
 
 
@@ -104,6 +135,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     except CloudMetadataError as err:
         print(f"{PROG}: error: {err}", file=sys.stderr)
         return exit_code(err)
+    except KeyError as err:
+        print(f"{PROG}: error: unknown document {err.args[0]!r}", file=sys.stderr)
+        return EXIT_PROVIDER
+    except ValueError as err:
+        print(f"{PROG}: error: {err}", file=sys.stderr)
+        return EXIT_PROVIDER
 
 
 if __name__ == "__main__":
