@@ -22,6 +22,8 @@ cloud-metadata = "cloud_metadata.cli:main"
 
 [tool.poetry]
 packages = [{ include = "cloud_metadata", from = "src" }]
+# The RPM %check section runs the test suite from the sdist.
+include = [{ path = "tests", format = "sdist" }]
 
 [tool.ruff]
 target-version = "py311"
