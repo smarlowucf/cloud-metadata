@@ -260,7 +260,7 @@ until real captures are available (`DESIGN.md` section 14).
   Base URLs in order: `metadata.google.internal`, `169.254.169.254`,
   `[::ffff:169.254.169.254]`. Probe path `/computeMetadata/v1/` (from
   `check_gcp_imds`).
-- [ ] **23. `oracle`.**
+- [x] **23. `oracle`.**
   Files: `providers/oracle.py`, fixtures, test.
   Scope: `Authorization: Bearer Oracle`, `/opc/v2/` paths, separate VNIC
   document, `public-ip` raises `KeyNotAvailable`. Verifies the endpoints

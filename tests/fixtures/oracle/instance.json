@@ -1,0 +1,21 @@
+{
+  "availabilityDomain": "Uocm:PHX-AD-1",
+  "canonicalRegionName": "us-phoenix-1",
+  "compartmentId": "ocid1.compartment.oc1..aaaaexample",
+  "displayName": "example-instance",
+  "faultDomain": "FAULT-DOMAIN-1",
+  "hostname": "example-instance",
+  "id": "ocid1.instance.oc1.phx.anyhqljexample",
+  "image": "ocid1.image.oc1.phx.aaaaaaaaexample",
+  "ociAdName": "phx-ad-1",
+  "region": "phx",
+  "regionInfo": {
+    "realmKey": "oc1",
+    "realmDomainComponent": "oraclecloud.com",
+    "regionKey": "PHX",
+    "regionIdentifier": "us-phoenix-1"
+  },
+  "shape": "VM.Standard.E4.Flex",
+  "state": "Running",
+  "timeCreated": 1767225600000
+}
