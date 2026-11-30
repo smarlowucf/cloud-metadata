@@ -90,11 +90,15 @@ Errors derive from `cloud_metadata.CloudMetadataError`:
 ## Standard keys
 
 `instance-id`, `instance-type`, `region`, `zone`, `private-ipv4`,
-`private-ipv6`, `public-ipv4`, `public-ipv6`, `hostname`, `image-id`
+`private-ipv6`, `public-ipv4`, `public-ipv6`, `ipv6`, `hostname`, `image-id`
 
 IPv4 and IPv6 addresses are separate keys, so you always know which address
 family you get. On an IPv6-only instance the IPv4 keys are unavailable, and
 the other way round.
+
+`ipv6` returns the first IPv6 address without saying whether it is public or
+private. It works on every cloud. Use `private-ipv6` or `public-ipv6` when the
+scope matters.
 
 A provider may not support every key. A key whose value is empty on the
 instance is also unavailable. Both cases raise `KeyNotAvailable` and exit
@@ -106,8 +110,8 @@ Known gaps:
   `public-ipv6` are unavailable. No external service is called to work around
   this.
 - **AWS:** EC2 has no private IPv6 address, so `private-ipv6` is unavailable.
-- **Alibaba:** IPv6 is not mapped yet, so `private-ipv6` and `public-ipv6` are
-  unavailable there. See `DESIGN.md` section 6.
+- **Alibaba:** the metadata does not say whether an IPv6 address is public or
+  private, so `private-ipv6` and `public-ipv6` are unavailable. Use `ipv6`.
 - **Google:** internal and external IPv6 addresses share one field, so they
   are told apart by range (`fd..` is private, `2...` is public).
 - **Azure:** `image-id` is only set for images that are addressed by resource
