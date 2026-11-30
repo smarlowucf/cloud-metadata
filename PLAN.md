@@ -113,7 +113,7 @@ every validation error.
   Files: `errors.py`, `tests/test_errors.py`.
   Scope: `CloudMetadataError` and the three subclasses from `DESIGN.md`
   section 9. Tests check the inheritance and that messages are kept.
-- [ ] **6. `ProviderSpec` dataclasses without validation.**
+- [x] **6. `ProviderSpec` dataclasses without validation.**
   Files: `providers/__init__.py` (empty for now), `providers/_spec.py`,
   `tests/test_spec.py`.
   Scope: `Probe`, `Auth`, `Document` and `ProviderSpec`, frozen, with the
