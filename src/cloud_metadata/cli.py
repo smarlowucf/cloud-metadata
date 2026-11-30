@@ -66,6 +66,11 @@ def _keys(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _get(args: argparse.Namespace) -> int:
+    print(cm.get(args.key))
+    return EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the argument parser."""
     parser = argparse.ArgumentParser(
@@ -74,16 +79,20 @@ def build_parser() -> argparse.ArgumentParser:
     )
     commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
     handlers: dict[str, Callable[[argparse.Namespace], int]] = {
+        "get": _get,
         "provider": _provider,
         "keys": _keys,
     }
     helps = {
+        "get": "print the value of a standard key, for example private-ip",
         "provider": "print the detected cloud provider",
         "keys": "print the standard keys the provider supports",
     }
     for name, handler in handlers.items():
         sub = commands.add_parser(name, help=helps[name], description=helps[name])
         sub.set_defaults(handler=handler)
+        if name == "get":
+            sub.add_argument("key", help="standard key, see the keys command")
     return parser
 
 

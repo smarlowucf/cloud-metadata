@@ -299,7 +299,7 @@ Done when: CLI tests check output and exit codes.
   Scope: `main(argv=None) -> int`, argparse subcommands, stdout for values and
   stderr for messages, exit code mapping function. A test checks that
   running these two commands does not import `jmespath`.
-- [ ] **28. `get` command.**
+- [x] **28. `get` command.**
   Files: `cli.py`, `tests/test_cli.py`.
   Scope: `get <key>`, bare value on stdout, exit codes 2, 3 and 4.
 - [ ] **29. `query` and `raw`.**
