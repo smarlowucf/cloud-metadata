@@ -158,16 +158,22 @@ Done when: the AWS and Alibaba token flows pass with mocked opener.
   Files: `engine.py`, `tests/test_engine.py`.
   Scope: fall back to the next base URL when one is unreachable. If all fail,
   raise `MetadataUnavailable` with the last error.
-- [ ] **12. Token authentication flow.**
+- [x] **12. Token authentication flow.**
+  Files: `engine.py`, `tests/conftest.py`, `tests/test_engine.py`.
+  Scope: `engine.request(spec, path, method=..., timeout=...)` sends the token
+  request from `auth`, applies the token header to later requests, replaces a
+  token rejected with `401` once, and falls back to plain requests if the
+  token request fails (AWS IMDSv1, Alibaba). The token, or its failure, is
+  cached per provider until `clear_cache()`. The flow mirrors the
+  token-then-query logic of `check_aws_imds`. Detection probes reuse
+  `request()` in step 17.
+- [ ] **12b. Hop-limit message.**
   Files: `engine.py`, `tests/test_engine.py`.
-  Scope: send the token request from `auth`, apply the token header to later
-  requests, fall back to plain requests if the token request fails (AWS
-  IMDSv1, Alibaba). If the failure looks like the AWS hop limit (timeout or
-  `403` on the token request while IMDSv1 also fails), the final error
-  message names the hop limit. Tests cover success, fallback and hop-limit
-  message. The flow mirrors the token-then-query logic of `check_aws_imds`.
-  Detection probes reuse this flow in step 17, so it must be callable
-  without a document (for example `engine.request(spec, path)`).
+  Scope: when the token request timed out and the plain request then fails
+  with `401` or `403`, the error message names the AWS hop limit (typical in
+  containers with `HttpPutResponseHopLimit` of 1). Other failures keep the
+  generic message, and a timeout alone does not warn when the plain request
+  works.
 - [ ] **13. Document cache and key resolution.**
   Files: `engine.py`, `tests/test_engine.py`.
   Scope: cache documents per provider for the process, `resolve(spec, key)`
