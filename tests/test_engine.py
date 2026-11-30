@@ -562,3 +562,85 @@ def test_expired_token_that_cannot_be_refetched_falls_back_to_plain_request(imds
     imds.add("GET", f"{V4}/a", "plain")
     assert engine.request(aws_like_spec(), "/a").body == "plain"
     assert "x-aws-ec2-metadata-token" not in imds.headers_of(imds.count() - 1)
+
+
+def mac_spec(**overrides):
+    return make_spec(
+        documents={
+            "mac": Document("/mac", "text"),
+            "ipv6s": Document("/net/{mac}/ipv6s", "text", params={"mac": "mac"}),
+        },
+        keys={"ipv6s": ("ipv6s", None)},
+        **overrides,
+    )
+
+
+def test_dependent_path_is_filled_from_another_document(imds):
+    imds.add("GET", f"{BASE}/mac", "00:16:3e:0f:aa:bb\n")
+    imds.add("GET", f"{BASE}/net/00:16:3e:0f:aa:bb/ipv6s", "[2408::1]")
+    assert engine.resolve(mac_spec(), "ipv6s") == "[2408::1]"
+    assert [r.full_url for r in imds.calls] == [
+        f"{BASE}/mac",
+        f"{BASE}/net/00:16:3e:0f:aa:bb/ipv6s",
+    ]
+
+
+def test_dependency_is_fetched_once(imds):
+    imds.add("GET", f"{BASE}/mac", "aa")
+    imds.add("GET", f"{BASE}/net/aa/ipv6s", "x")
+    spec = mac_spec()
+    engine.get_document(spec, "ipv6s")
+    engine.get_document(spec, "ipv6s")
+    engine.get_document(spec, "mac")
+    assert imds.count("GET", f"{BASE}/mac") == 1
+
+
+def test_chained_dependencies(imds):
+    spec = make_spec(
+        documents={
+            "a": Document("/a", "text"),
+            "b": Document("/b/{a}", "text", params={"a": "a"}),
+            "c": Document("/c/{b}", "text", params={"b": "b"}),
+        }
+    )
+    imds.add("GET", f"{BASE}/a", "1")
+    imds.add("GET", f"{BASE}/b/1", "2")
+    imds.add("GET", f"{BASE}/c/2", "done")
+    assert engine.get_document(spec, "c") == "done"
+
+
+def test_dependency_value_cannot_change_the_path(imds):
+    imds.add("GET", f"{BASE}/mac", "../../secret?x=1 y")
+    with pytest.raises(MetadataUnavailable):
+        engine.fetch_document(mac_spec(), "ipv6s")
+    assert [r.full_url for r in imds.calls][-1].startswith(f"{BASE}/net/..%2F..")
+
+
+def test_failing_dependency_is_metadata_unavailable(imds):
+    imds.add("GET", f"{BASE}/mac", status=500)
+    with pytest.raises(MetadataUnavailable, match="HTTP 500"):
+        engine.resolve(mac_spec(), "ipv6s")
+
+
+def test_missing_dependency_means_key_not_available(imds):
+    imds.add("GET", f"{BASE}/mac", status=404)
+    with pytest.raises(KeyNotAvailable, match="no value"):
+        engine.resolve(mac_spec(), "ipv6s")
+
+
+def test_missing_dependent_document_means_key_not_available(imds):
+    imds.add("GET", f"{BASE}/mac", "aa")
+    imds.add("GET", f"{BASE}/net/aa/ipv6s", status=404)
+    with pytest.raises(KeyNotAvailable, match="no value"):
+        engine.resolve(mac_spec(), "ipv6s")
+
+
+def test_expression_on_a_text_document_uses_the_string(imds):
+    imds.add("GET", f"{BASE}/hostname", "[2408::1]\n")
+    spec = make_spec(
+        documents={"hostname": Document("/hostname", "text")},
+        keys={"ip": ("hostname", "first_ipv6(@)"), "none": ("hostname", "first_ipv4")},
+    )
+    assert engine.resolve(spec, "ip") == "2408::1"
+    with pytest.raises(KeyNotAvailable):
+        engine.resolve(spec, "none")

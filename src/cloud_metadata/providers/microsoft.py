@@ -51,6 +51,10 @@ SPEC = ProviderSpec(
         "private-ipv6": ("instance", f"{_NIC6}.privateIpAddress"),
         "public-ipv4": ("instance", f"{_NIC}.publicIpAddress"),
         "public-ipv6": ("instance", f"{_NIC6}.publicIpAddress"),
+        "ipv6": (
+            "instance",
+            f"first_ipv6([{_NIC6}.privateIpAddress, {_NIC6}.publicIpAddress])",
+        ),
         "hostname": ("instance", "compute.osProfile.computerName"),
         "image-id": ("instance", "compute.storageProfile.imageReference.id"),
     },

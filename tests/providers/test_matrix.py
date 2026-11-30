@@ -19,12 +19,16 @@
 
 """Every built-in provider resolves every standard key, or says why not."""
 
+from pathlib import Path
+
 import pytest
 
 from cloud_metadata import engine, registry
 from cloud_metadata._http import join_url
 from cloud_metadata.errors import KeyNotAvailable
 from cloud_metadata.providers._spec import STANDARD_KEYS
+
+FIXTURE_DIR = Path(__file__).parents[1] / "fixtures"
 
 # provider -> document name -> fixture file in tests/fixtures/<provider>/
 FIXTURES = {
@@ -47,6 +51,8 @@ FIXTURES = {
         "public-ipv4": "public-ipv4.txt",
         "hostname": "hostname.txt",
         "image-id": "image-id.txt",
+        "mac": "mac.txt",
+        "ipv6s": "ipv6s.txt",
     },
 }
 
@@ -58,7 +64,7 @@ UNAVAILABLE = {
     "microsoft": {"image-id"},
     # IMDS exposes no public addresses
     "oracle": {"public-ipv4", "public-ipv6"},
-    # the IPv6 path contains the MAC address, which a static path cannot hold
+    # nothing in the metadata says if an IPv6 address is public or private
     "alibaba": {"private-ipv6", "public-ipv6"},
 }
 
@@ -91,6 +97,7 @@ def test_standard_keys():
         "private-ipv6",
         "public-ipv4",
         "public-ipv6",
+        "ipv6",
         "hostname",
         "image-id",
     )
@@ -114,6 +121,16 @@ def test_every_document_has_a_fixture(name):
     assert set(spec.documents) == set(FIXTURES[name])
 
 
+def _resolved_path(spec, name, document):
+    """The document path with its placeholders filled from the fixtures."""
+    doc = spec.documents[document]
+    values = {}
+    for param, target in doc.params.items():
+        fixture = FIXTURES[name][target]
+        values[param] = (FIXTURE_DIR / name / fixture).read_text().strip()
+    return doc.path.format(**values)
+
+
 @pytest.mark.parametrize("key", STANDARD_KEYS)
 @pytest.mark.parametrize("name", FIXTURES)
 def test_key_resolves_or_is_a_declared_gap(imds, name, key):
@@ -122,7 +139,7 @@ def test_key_resolves_or_is_a_declared_gap(imds, name, key):
     if spec.auth:
         imds.add(spec.auth.method, join_url(base, spec.auth.path), "fake-token")
     for document, filename in FIXTURES[name].items():
-        url = join_url(base, spec.documents[document].path)
+        url = join_url(base, _resolved_path(spec, name, document))
         imds.add_fixture("GET", url, name, filename)
     if key in UNAVAILABLE.get(name, set()):
         with pytest.raises(KeyNotAvailable):

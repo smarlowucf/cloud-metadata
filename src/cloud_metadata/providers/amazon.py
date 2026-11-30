@@ -59,6 +59,7 @@ SPEC = ProviderSpec(
         "private-ipv4": ("local-ipv4", None),
         "public-ipv4": ("public-ipv4", None),
         "public-ipv6": ("ipv6", None),
+        "ipv6": ("ipv6", None),
         "hostname": ("hostname", None),
         "image-id": ("identity", "imageId"),
     },

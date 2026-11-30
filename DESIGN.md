@@ -145,8 +145,13 @@ the offending field. Checks:
 
 - `name` is non-empty.
 - Every `keys` entry refers to a defined document.
-- A `json` document with an expression, or a `text` document without one,
-  is accepted. A `text` document with an expression is rejected.
+- A key expression is a string or `None`. It is accepted on both `json` and
+  `text` documents. On a `text` document `@` is the body string, so
+  `first_ipv6(@)` can clean up a body such as `[2408::1]`.
+- A document path can hold placeholders such as `{mac}`. Each one must be
+  listed in the document's `params`, which maps it to the name of another
+  `text` document. Unknown or non-text documents and dependency cycles are
+  rejected.
 - All `base_urls` use the `http` scheme.
 - Every probe and document path starts with `/`.
 - `auth` fields are complete and consistent.
@@ -156,14 +161,18 @@ the offending field. Checks:
 Standard keys for v1:
 
 `instance-id`, `instance-type`, `region`, `zone`, `private-ipv4`,
-`private-ipv6`, `public-ipv4`, `public-ipv6`, `hostname`, `image-id`
+`private-ipv6`, `public-ipv4`, `public-ipv6`, `ipv6`, `hostname`, `image-id`
 
 The IPv4 and IPv6 addresses are separate keys, so a caller always knows which
 address family it gets. An IPv6-only instance has no value for the IPv4 keys,
 and an IPv4-only instance has none for the IPv6 keys. Each case raises
 `KeyNotAvailable`. "Private" means an address that is only routable inside
 the cloud network, and "public" one that is reachable from the internet.
-There is no key that returns "either".
+The `ipv6` key is the exception: it returns the first IPv6 address of the
+primary interface and says nothing about its scope. It exists because some
+clouds (Alibaba) do not say whether an IPv6 address is public or private, and
+it is mapped on every provider so callers need no cloud-specific code. Prefer
+`private-ipv6` or `public-ipv6` when the scope matters.
 
 A provider may leave a key unmapped. A mapped key whose value is empty on
 the instance also counts as unavailable. Both raise `KeyNotAvailable`.
@@ -182,6 +191,7 @@ by captures from real instances:
 | private-ipv6 | not exposed | `network.interface[0].ipv6.ipAddress[0].privateIpAddress` | `ipv6_private(networkInterfaces[0].ipv6s)` | VNIC document, `[0].ipv6Addresses[0]` | not mapped |
 | public-ipv4 | text document `public-ipv4` | `network.interface[0].ipv4.ipAddress[0].publicIpAddress` | `networkInterfaces[0].accessConfigs[0].externalIp` | not exposed | text document `public-ipv4` |
 | public-ipv6 | text document `ipv6` | `network.interface[0].ipv6.ipAddress[0].publicIpAddress` | `ipv6_public(networkInterfaces[0].ipv6s)` | not exposed | not mapped |
+| ipv6 | text document `ipv6` | `first_ipv6([…ipv6.ipAddress[0].privateIpAddress, …ipv6.ipAddress[0].publicIpAddress])` | `first_ipv6(networkInterfaces[0].ipv6s)` | VNIC document, `[0].ipv6Addresses[0]` | `first_ipv6(@)` on text document `ipv6s`, path built from text document `mac` |
 | hostname | text document `hostname` | `compute.osProfile.computerName` | `hostname` | `hostname` | text document `hostname` |
 | image-id | `imageId` | `compute.storageProfile.imageReference.id`, empty for marketplace images | `image` | `image` | text document `image-id` |
 
@@ -203,9 +213,12 @@ Known gaps:
   `2600:1900::/24`). The JSON shape of `ipv6s` (string or list, with or
   without a prefix length) is not confirmed on a real instance, so the helpers
   accept all of these.
-- Alibaba IPv6 is not mapped. The addresses are at
-  `network/interfaces/macs/<mac>/ipv6s`, and the MAC address is only known at
-  run time, while a spec path is static.
+- Alibaba reports IPv6 addresses at `network/interfaces/macs/<mac>/ipv6s` and
+  does not say whether they are public or private. The `mac` document is
+  fetched first and put into the path (document `params`). Only `ipv6` is
+  mapped. `private-ipv6` and `public-ipv6` are unavailable. The documentation
+  shows the value as an unquoted `[2408:...]`, so it is read as text and
+  `first_ipv6` accepts brackets, quotes, commas and prefix lengths.
 - Azure `ipv6` entries are only documented with `privateIpAddress`. The
   `publicIpAddress` path for IPv6 is assumed to mirror IPv4.
 - Azure reports an image ID only for images addressed by resource ID (custom
@@ -229,6 +242,8 @@ helpers through `jmespath.Options(custom_functions=...)`:
 - `ipv6_private(value)` and `ipv6_public(value)`: the first unique local
   (`fc00::/7`) or global unicast (`2000::/3`) IPv6 address in a string or a
   list, without any prefix length. Google reports both kinds in one field.
+- `first_ipv6(value)`: the first IPv6 address of any scope in a string or a
+  list. Brackets, quotes, commas and prefix lengths are ignored.
 - `strip_zone_suffix(zone)`: removes the trailing zone letter (for example,
   `us-central1-a` to `us-central1`).
 
@@ -444,7 +459,7 @@ The commit-level breakdown, with one pull request per phase, is in
   instances (section 14).
 - Confirm the Google `ipv6s` JSON shape with a capture from an instance that
   has IPv6.
-- Map the IPv6 keys for Alibaba. It needs a way to build a path from
-  the MAC address, for example a document that is fetched in two steps.
+- Confirm the Alibaba `ipv6s` response format with a capture from an instance
+  that has IPv6.
 - Check `public-ipv4` for Alibaba on an instance with an Elastic IP, to confirm
   that `public-ipv4` is the right path (section 6).

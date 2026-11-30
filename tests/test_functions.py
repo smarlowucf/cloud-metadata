@@ -144,3 +144,36 @@ def test_ipv6_helpers_work_in_expressions():
 def test_ipv6_helper_rejects_non_list_non_string():
     with pytest.raises(jmespath.exceptions.JMESPathError):
         search("ipv6_private(n)", {"n": 5})
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("[2408:4000:325:a204::e4e]", "2408:4000:325:a204::e4e"),
+        ('["2408::1"]', "2408::1"),
+        ('["2408::1", "fd20::2"]', "2408::1"),
+        ("2408::1, 2408::2", "2408::1"),
+        ("2408:db8::/64", "2408:db8::"),
+        ("  2408::1\n", "2408::1"),
+        (["fd20::1/96", "2408::1"], "fd20::1"),
+        (["10.0.0.1", "junk", 5, None, "2408::9"], "2408::9"),
+        ("10.0.0.1", None),
+        ("[]", None),
+        ([], None),
+        ("", None),
+        (None, None),
+    ],
+)
+def test_first_ipv6(value, expected):
+    assert functions.first_ipv6(value) == expected
+
+
+def test_first_ipv6_works_on_a_string_in_expressions():
+    assert search("first_ipv6(@)", "[2408::1]") == "2408::1"
+    assert search("first_ipv6(@)", "") is None
+    assert search("first_ipv6(items)", {"items": ["x", "2408::7"]}) == "2408::7"
+
+
+def test_ipv6_private_and_public_read_bracketed_text():
+    assert functions.ipv6_private('["fd20::1/96"]') == "fd20::1"
+    assert functions.ipv6_public("[2600:1900::5]") == "2600:1900::5"

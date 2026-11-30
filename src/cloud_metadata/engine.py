@@ -23,6 +23,7 @@ import json
 import logging
 import urllib.error
 from collections.abc import Mapping
+from urllib.parse import quote
 
 from cloud_metadata import _http, functions, registry
 from cloud_metadata.errors import KeyNotAvailable, MetadataUnavailable
@@ -210,8 +211,19 @@ def fetch_document(
             HTTP error or a JSON body is invalid.
     """
     document = spec.documents[name]
-    response = request(spec, document.path, timeout=timeout)
+    path = _resolve_path(spec, document, timeout)
+    response = request(spec, path, timeout=timeout)
     return _parse(spec, name, document, response.body)
+
+
+def _resolve_path(spec: ProviderSpec, document: Document, timeout: float) -> str:
+    """Fill the placeholders of a document path from other documents."""
+    values = {}
+    for param, target in document.params.items():
+        value = get_document(spec, target, timeout=timeout)
+        # A value from the service must not be able to change the path.
+        values[param] = quote(str(value), safe=":")
+    return document.path.format(**values)
 
 
 def _parse(spec: ProviderSpec, name: str, document: Document, body: str) -> object:

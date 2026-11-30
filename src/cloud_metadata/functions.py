@@ -22,7 +22,8 @@
 JMESPath has no string splitting, so a few cloud responses (for example Google
 machine types and zones, which are full resource paths) need small helpers.
 Google also reports one IPv6 list for both internal and external addresses, so
-there are helpers that pick the private or the public one.
+there are helpers that pick the private or the public one. Alibaba does not say
+which kind its IPv6 addresses are, so ``first_ipv6`` takes the first of any kind.
 These are the only non-data extension point for provider expressions.
 
 ``jmespath`` is imported only when :func:`get_options` is first called, so
@@ -65,22 +66,53 @@ def strip_zone_suffix(zone: str | None) -> str | None:
     return _ZONE_SUFFIX.sub("", zone)
 
 
-def _first_ipv6_in(value: object, network: ipaddress.IPv6Network) -> str | None:
+_SEPARATORS = re.compile(r"""[\s,\[\]"']+""")
+
+
+def _ipv6_addresses(value: object) -> list[str]:
+    """Return every IPv6 address in ``value``, without prefix lengths.
+
+    ``value`` is an address, a range such as ``fd20:1::/96``, a list of those, or
+    text that holds them with brackets, quotes or commas around them, for
+    example ``["2408::1", "2408::2"]``. Anything that is not an IPv6 address is
+    skipped.
+    """
     if value is None:
-        return None
-    entries = [value] if isinstance(value, str) else value
-    for entry in entries:
-        if not isinstance(entry, str):
-            continue
-        # An entry can be an address or a range such as ``fd20:1::/96``.
-        text = entry.strip().split("/", 1)[0]
+        return []
+    if isinstance(value, str):
+        tokens = [token for token in _SEPARATORS.split(value) if token]
+    elif isinstance(value, list):
+        tokens = [address for entry in value for address in _ipv6_addresses(entry)]
+        return tokens
+    else:
+        return []
+    addresses = []
+    for token in tokens:
+        text = token.split("/", 1)[0]
         try:
-            address = ipaddress.IPv6Address(text)
+            ipaddress.IPv6Address(text)
         except ValueError:
             continue
-        if address in network:
+        addresses.append(text)
+    return addresses
+
+
+def _first_ipv6_in(value: object, network: ipaddress.IPv6Network) -> str | None:
+    for text in _ipv6_addresses(value):
+        if ipaddress.IPv6Address(text) in network:
             return text
     return None
+
+
+def first_ipv6(value: str | list[object] | None) -> str | None:
+    """Return the first IPv6 address in ``value``, whatever its scope.
+
+    Brackets, quotes, commas and prefix lengths are ignored, so this reads a
+    bare ``[2408::1]`` as well as a JSON list. Returns ``None`` if there is no
+    IPv6 address.
+    """
+    addresses = _ipv6_addresses(value)
+    return addresses[0] if addresses else None
 
 
 def ipv6_private(value: str | list[object] | None) -> str | None:
@@ -118,6 +150,10 @@ def get_options() -> "jmespath.Options":
         @jmespath.functions.signature(string_or_null)
         def _func_strip_zone_suffix(self, zone):
             return strip_zone_suffix(zone)
+
+        @jmespath.functions.signature(address_list)
+        def _func_first_ipv6(self, value):
+            return first_ipv6(value)
 
         @jmespath.functions.signature(address_list)
         def _func_ipv6_private(self, value):

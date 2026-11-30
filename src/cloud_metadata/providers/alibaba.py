@@ -27,10 +27,12 @@ https://www.alibabacloud.com/help/en/ecs/user-guide/view-instance-metadata
 ``public-ipv4`` is the public address of the primary network interface.
 ``eipv4`` (an attached Elastic IP) is not mapped.
 
-IPv6 is not mapped. The addresses live at
-``network/interfaces/macs/<mac>/ipv6s``, and the MAC address is only known at
-run time. A spec path is static, so ``private-ipv6`` and ``public-ipv6`` stay
-unavailable.
+IPv6 addresses are at ``network/interfaces/macs/<mac>/ipv6s``, so the ``mac``
+document is fetched first and put into the path. Nothing in the metadata says
+whether an address is public or private, so only the scope-less ``ipv6`` key is
+mapped and ``private-ipv6`` and ``public-ipv6`` stay unavailable. The format of
+``ipv6s`` is not confirmed on a real instance (the documentation shows an
+unquoted ``[2408:...]``), so ``first_ipv6`` reads it as text.
 """
 
 from cloud_metadata.providers._spec import Auth, Document, Probe, ProviderSpec
@@ -56,6 +58,12 @@ SPEC = ProviderSpec(
         "private-ipv4": Document(f"{_META}/private-ipv4", "text"),
         "public-ipv4": Document(f"{_META}/public-ipv4", "text"),
         "hostname": Document(f"{_META}/hostname", "text"),
+        "mac": Document(f"{_META}/mac", "text"),
+        "ipv6s": Document(
+            f"{_META}/network/interfaces/macs/{{mac}}/ipv6s",
+            "text",
+            params={"mac": "mac"},
+        ),
         "image-id": Document(f"{_META}/image-id", "text"),
     },
     keys={
@@ -66,6 +74,7 @@ SPEC = ProviderSpec(
         "private-ipv4": ("private-ipv4", None),
         "public-ipv4": ("public-ipv4", None),
         "hostname": ("hostname", None),
+        "ipv6": ("ipv6s", "first_ipv6(@)"),
         "image-id": ("image-id", None),
     },
 )

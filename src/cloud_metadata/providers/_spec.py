@@ -21,6 +21,7 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from string import Formatter
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -33,6 +34,7 @@ STANDARD_KEYS = (
     "private-ipv6",
     "public-ipv4",
     "public-ipv6",
+    "ipv6",
     "hostname",
     "image-id",
 )
@@ -63,10 +65,17 @@ class Auth:
 
 @dataclass(frozen=True)
 class Document:
-    """A named metadata document: its path and body format."""
+    """A named metadata document: its path and body format.
+
+    A path can contain placeholders such as ``{mac}``. ``params`` maps each
+    placeholder to the name of a ``text`` document whose body is put in its
+    place, so a path that depends on another value (for example a MAC address)
+    stays data.
+    """
 
     path: str
     format: Literal["json", "text"]
+    params: Mapping[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -128,6 +137,45 @@ class ProviderSpec:
                 )
                 raise ValueError(msg)
             _check_path(f"documents[{name!r}].path", document.path)
+            self._check_params(name, document)
+        self._check_param_cycles()
+
+    def _check_params(self, name: str, document: Document) -> None:
+        placeholders = {
+            field_name
+            for _, field_name, _, _ in Formatter().parse(document.path)
+            if field_name is not None
+        }
+        declared = set(document.params)
+        if placeholders != declared:
+            msg = (
+                f"documents[{name!r}].params: placeholders {sorted(placeholders)} "
+                f"in the path do not match params {sorted(declared)}"
+            )
+            raise ValueError(msg)
+        for param, target in document.params.items():
+            where = f"documents[{name!r}].params[{param!r}]"
+            referenced = self.documents.get(target)
+            if referenced is None:
+                msg = f"{where}: unknown document {target!r}"
+                raise ValueError(msg)
+            if referenced.format != "text":
+                msg = f"{where}: document {target!r} must be a text document"
+                raise ValueError(msg)
+
+    def _check_param_cycles(self) -> None:
+        for start in self.documents:
+            seen: set[str] = set()
+            pending = [start]
+            while pending:
+                current = pending.pop()
+                for target in self.documents[current].params.values():
+                    if target == start:
+                        msg = f"documents[{start!r}].params: depends on itself"
+                        raise ValueError(msg)
+                    if target not in seen:
+                        seen.add(target)
+                        pending.append(target)
 
     def _check_keys(self) -> None:
         for key, (name, expression) in self.keys.items():
@@ -135,11 +183,8 @@ class ProviderSpec:
             if document is None:
                 msg = f"keys[{key!r}]: unknown document {name!r}"
                 raise ValueError(msg)
-            if document.format == "text" and expression is not None:
-                msg = (
-                    f"keys[{key!r}]: text document {name!r} cannot have an "
-                    f"expression, got {expression!r}"
-                )
+            if expression is not None and not isinstance(expression, str):
+                msg = f"keys[{key!r}]: expression must be a string or None"
                 raise ValueError(msg)
 
 
