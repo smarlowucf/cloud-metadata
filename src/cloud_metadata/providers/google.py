@@ -27,10 +27,12 @@ https://cloud.google.com/compute/docs/metadata/predefined-metadata-keys
 Machine type and zone are full resource paths, so the mappings use the
 ``basename`` and ``strip_zone_suffix`` helpers from ``functions.py``.
 
-IPv6 is not mapped. The documentation lists ``ipv6`` and ``ipv6s`` for a network
-interface but does not say whether they hold the internal or the external
-address, so ``private-ipv6`` and ``public-ipv6`` stay unavailable until that
-is confirmed on a real instance.
+Google reports IPv6 addresses in ``ipv6s`` of the network interface, for both
+internal (unique local, ``fd20::/20``) and external (global, ``2600:1900::/24``)
+subnets, so the address is classified by range with the ``ipv6_private`` and
+``ipv6_public`` helpers. The JSON shape of ``ipv6s`` is not confirmed on a real
+instance. The helpers accept a string or a list, with or without a prefix
+length.
 """
 
 from cloud_metadata.providers._spec import Document, Probe, ProviderSpec
@@ -56,7 +58,9 @@ SPEC = ProviderSpec(
         "region": ("instance", "strip_zone_suffix(basename(zone))"),
         "zone": ("instance", "basename(zone)"),
         "private-ipv4": ("instance", f"{_NIC}.ip"),
+        "private-ipv6": ("instance", f"ipv6_private({_NIC}.ipv6s)"),
         "public-ipv4": ("instance", f"{_NIC}.accessConfigs[0].externalIp"),
+        "public-ipv6": ("instance", f"ipv6_public({_NIC}.ipv6s)"),
         "hostname": ("instance", "hostname"),
         "image-id": ("instance", "image"),
     },

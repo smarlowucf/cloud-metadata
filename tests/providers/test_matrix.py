@@ -56,8 +56,6 @@ UNAVAILABLE = {
     "amazon": {"private-ipv6"},
     # marketplace images have an empty image ID
     "microsoft": {"image-id"},
-    # the documentation does not say if ipv6s is internal or external
-    "google": {"private-ipv6", "public-ipv6"},
     # IMDS exposes no public addresses
     "oracle": {"public-ipv4", "public-ipv6"},
     # the IPv6 path contains the MAC address, which a static path cannot hold

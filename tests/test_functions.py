@@ -105,3 +105,42 @@ def test_importing_functions_does_not_load_jmespath():
         check=False,
     )
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(
+    ("value", "private", "public"),
+    [
+        (["fd20:1a2b:3c4d::/96"], "fd20:1a2b:3c4d::", None),
+        (["2600:1900:4000:1a2b::/96"], None, "2600:1900:4000:1a2b::"),
+        (
+            ["fd20:1::/96", "2600:1900:4000::/96"],
+            "fd20:1::",
+            "2600:1900:4000::",
+        ),
+        (["2600:1900:4000::/96", "fd20:1::/96"], "fd20:1::", "2600:1900:4000::"),
+        ("fd20:1::5", "fd20:1::5", None),
+        ("2600:1900::5", None, "2600:1900::5"),
+        (["fe80::1"], None, None),
+        (["::1"], None, None),
+        (["10.0.0.1", "not-an-address", 5, None, ""], None, None),
+        ([], None, None),
+        ("", None, None),
+        (None, None, None),
+    ],
+)
+def test_ipv6_classification(value, private, public):
+    assert functions.ipv6_private(value) == private
+    assert functions.ipv6_public(value) == public
+
+
+def test_ipv6_helpers_work_in_expressions():
+    data = {"nic": {"ipv6s": ["fd20:1::/96", "2600:1900::/96"]}}
+    assert search("ipv6_private(nic.ipv6s)", data) == "fd20:1::"
+    assert search("ipv6_public(nic.ipv6s)", data) == "2600:1900::"
+    assert search("ipv6_public(missing)", data) is None
+    assert search("ipv6_public(nic.ipv6s[0])", data) is None
+
+
+def test_ipv6_helper_rejects_non_list_non_string():
+    with pytest.raises(jmespath.exceptions.JMESPathError):
+        search("ipv6_private(n)", {"n": 5})
