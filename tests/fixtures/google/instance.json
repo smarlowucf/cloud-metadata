@@ -1,0 +1,22 @@
+{
+  "cpuPlatform": "Intel Broadwell",
+  "description": "",
+  "hostname": "example-vm.us-central1-a.c.example-project.internal",
+  "id": 1234567890123456789,
+  "image": "projects/debian-cloud/global/images/debian-12-bookworm-v20260101",
+  "machineType": "projects/123456789012/machineTypes/e2-medium",
+  "name": "example-vm",
+  "networkInterfaces": [
+    {
+      "accessConfigs": [
+        {
+          "externalIp": "203.0.113.30",
+          "type": "ONE_TO_ONE_NAT"
+        }
+      ],
+      "ip": "10.128.0.5",
+      "network": "projects/123456789012/networks/default"
+    }
+  ],
+  "zone": "projects/123456789012/zones/us-central1-a"
+}

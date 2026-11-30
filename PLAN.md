@@ -254,7 +254,7 @@ until real captures are available (`DESIGN.md` section 14).
   Scope: `Metadata: true` header, `image-id` unavailable case. Base URLs
   `169.254.169.254` and `[::ffff:169.254.169.254]`, probe path
   `/metadata/instance?api-version=2021-02-01` (from `check_azure_imds`).
-- [ ] **22. `google`.**
+- [x] **22. `google`.**
   Files: `providers/google.py`, fixtures, test.
   Scope: `Metadata-Flavor: Google`, uses `basename` and `strip_zone_suffix`.
   Base URLs in order: `metadata.google.internal`, `169.254.169.254`,
