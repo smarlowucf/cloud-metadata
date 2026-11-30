@@ -22,6 +22,10 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Literal
+from urllib.parse import urlsplit
+
+DOCUMENT_FORMATS = ("json", "text")
+AUTH_METHODS = ("GET", "POST", "PUT")
 
 
 @dataclass(frozen=True)
@@ -69,6 +73,10 @@ class ProviderSpec:
     def __post_init__(self) -> None:
         """Validate the spec. Errors are ``ValueError`` naming the bad field."""
         self._check_name()
+        self._check_base_urls()
+        self._check_probes()
+        self._check_auth()
+        self._check_documents()
         self._check_keys()
 
     def _check_name(self) -> None:
@@ -76,8 +84,54 @@ class ProviderSpec:
             msg = "name: must be a non-empty string"
             raise ValueError(msg)
 
-    def _check_keys(self) -> None:
-        for key, (document, _expression) in self.keys.items():
-            if document not in self.documents:
-                msg = f"keys[{key!r}]: unknown document {document!r}"
+    def _check_base_urls(self) -> None:
+        for index, url in enumerate(self.base_urls):
+            parts = urlsplit(url)
+            if parts.scheme != "http" or not parts.netloc:
+                msg = f"base_urls[{index}]: must be an http URL, got {url!r}"
                 raise ValueError(msg)
+
+    def _check_probes(self) -> None:
+        for index, probe in enumerate(self.probes):
+            _check_path(f"probes[{index}].path", probe.path)
+
+    def _check_auth(self) -> None:
+        auth = self.auth
+        if auth is None:
+            return
+        if auth.method not in AUTH_METHODS:
+            msg = f"auth.method: must be one of {AUTH_METHODS}, got {auth.method!r}"
+            raise ValueError(msg)
+        _check_path("auth.path", auth.path)
+        if not auth.apply_header or not auth.apply_header.strip():
+            msg = "auth.apply_header: must be a non-empty header name"
+            raise ValueError(msg)
+
+    def _check_documents(self) -> None:
+        for name, document in self.documents.items():
+            if document.format not in DOCUMENT_FORMATS:
+                msg = (
+                    f"documents[{name!r}].format: must be one of "
+                    f"{DOCUMENT_FORMATS}, got {document.format!r}"
+                )
+                raise ValueError(msg)
+            _check_path(f"documents[{name!r}].path", document.path)
+
+    def _check_keys(self) -> None:
+        for key, (name, expression) in self.keys.items():
+            document = self.documents.get(name)
+            if document is None:
+                msg = f"keys[{key!r}]: unknown document {name!r}"
+                raise ValueError(msg)
+            if document.format == "text" and expression is not None:
+                msg = (
+                    f"keys[{key!r}]: text document {name!r} cannot have an "
+                    f"expression, got {expression!r}"
+                )
+                raise ValueError(msg)
+
+
+def _check_path(field_name: str, path: str) -> None:
+    if not isinstance(path, str) or not path.startswith("/"):
+        msg = f"{field_name}: must start with '/', got {path!r}"
+        raise ValueError(msg)

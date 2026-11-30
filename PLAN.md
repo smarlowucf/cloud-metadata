@@ -124,7 +124,7 @@ every validation error.
   Files: `providers/_spec.py`, `tests/test_spec.py`.
   Scope: `__post_init__` checks that `name` is non-empty and that every `keys`
   entry names a defined document. Errors name the offending field.
-- [ ] **8. Validate documents, URLs and `auth`.**
+- [x] **8. Validate documents, URLs and `auth`.**
   Files: `providers/_spec.py`, `tests/test_spec.py`.
   Scope: document format is `json` or `text`. A `text` document with an
   expression is rejected. A `json` document without an expression is
