@@ -109,29 +109,29 @@ Done when: `poetry build` and `ruff check` pass, and CI is green.
 Done when: tests cover URL building (IPv4, IPv6, DNS), scheme rejection and
 every validation error.
 
-- [ ] **5. Exception hierarchy.**
+- [x] **5. Exception hierarchy.**
   Files: `errors.py`, `tests/test_errors.py`.
   Scope: `CloudMetadataError` and the three subclasses from `DESIGN.md`
   section 9. Tests check the inheritance and that messages are kept.
-- [ ] **6. `ProviderSpec` dataclasses without validation.**
+- [x] **6. `ProviderSpec` dataclasses without validation.**
   Files: `providers/__init__.py` (empty for now), `providers/_spec.py`,
   `tests/test_spec.py`.
   Scope: `Probe`, `Auth`, `Document` and `ProviderSpec`, frozen, with the
   fields from `DESIGN.md` section 5. `Probe` holds a path relative to
   `base_urls`, not a full URL. Tests build the AWS example from the design as
   a smoke check.
-- [ ] **7. Validate `name` and `keys`.**
+- [x] **7. Validate `name` and `keys`.**
   Files: `providers/_spec.py`, `tests/test_spec.py`.
   Scope: `__post_init__` checks that `name` is non-empty and that every `keys`
   entry names a defined document. Errors name the offending field.
-- [ ] **8. Validate documents, URLs and `auth`.**
+- [x] **8. Validate documents, URLs and `auth`.**
   Files: `providers/_spec.py`, `tests/test_spec.py`.
   Scope: document format is `json` or `text`. A `text` document with an
   expression is rejected. A `json` document without an expression is
   accepted. All `base_urls` use the `http` scheme. Probe and document paths
   start with `/`. `auth` has `method`, `path` and `apply_header`, and they
   are consistent. One test per error.
-- [ ] **9. HTTP wrapper.**
+- [x] **9. HTTP wrapper.**
   Files: `_http.py`, `tests/test_http.py`.
   Scope: scheme check, URL joining for IPv4, IPv6 (`[fd00:ec2::254]`) and DNS
   base URLs, a `request(method, url, headers, timeout)` function around
