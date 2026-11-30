@@ -167,7 +167,7 @@ Done when: the AWS and Alibaba token flows pass with mocked opener.
   cached per provider until `clear_cache()`. The flow mirrors the
   token-then-query logic of `check_aws_imds`. Detection probes reuse
   `request()` in step 17.
-- [ ] **12b. Hop-limit message.**
+- [x] **12b. Hop-limit message.**
   Files: `engine.py`, `tests/test_engine.py`.
   Scope: when the token request timed out and the plain request then fails
   with `401` or `403`, the error message names the AWS hop limit (typical in

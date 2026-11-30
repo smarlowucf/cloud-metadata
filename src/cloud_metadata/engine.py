@@ -21,6 +21,7 @@
 
 import json
 import logging
+import urllib.error
 from collections.abc import Mapping
 
 from cloud_metadata import _http
@@ -30,6 +31,7 @@ from cloud_metadata.providers._spec import Document, ProviderSpec
 logger = logging.getLogger(__name__)
 
 HTTP_UNAUTHORIZED = 401
+HOP_LIMIT_STATUSES = (401, 403)
 
 # Per provider name: the base URL that answered last, tried first next time.
 _working_base_url: dict[str, str] = {}
@@ -40,10 +42,33 @@ _working_base_url: dict[str, str] = {}
 _tokens: dict[str, str | None] = {}
 
 
+# Per provider name: why the token flow failed, if it did.
+_token_errors: dict[str, MetadataUnavailable] = {}
+
+HOP_LIMIT_HINT = (
+    "the token request timed out and the plain request was rejected; if this "
+    "runs in a container on AWS, the IMDS hop limit (HttpPutResponseHopLimit) "
+    "may be too low, so raise it to 2 or allow IMDSv1"
+)
+
+
 def clear_cache() -> None:
     """Forget everything learned about providers in this process."""
     _working_base_url.clear()
     _tokens.clear()
+    _token_errors.clear()
+
+
+def _is_timeout(err: BaseException | None) -> bool:
+    while err is not None:
+        if isinstance(err, TimeoutError):
+            return True
+        if isinstance(err, urllib.error.URLError) and isinstance(
+            err.reason, TimeoutError
+        ):
+            return True
+        err = err.__cause__
+    return False
 
 
 def _ordered_base_urls(spec: ProviderSpec) -> list[str]:
@@ -99,6 +124,7 @@ def _fetch_token(spec: ProviderSpec, timeout: float) -> str | None:
         response = _send(spec, auth.method, auth.path, headers, timeout)
     except MetadataUnavailable as err:
         logger.warning("%s: token request failed (%s)", spec.name, err)
+        _token_errors[spec.name] = err
         return None
     return response.body.strip() or None
 
@@ -109,6 +135,24 @@ def _session_token(spec: ProviderSpec, timeout: float) -> str | None:
     if spec.name not in _tokens:
         _tokens[spec.name] = _fetch_token(spec, timeout)
     return _tokens[spec.name]
+
+
+def _send_without_token(
+    spec: ProviderSpec,
+    method: str,
+    path: str,
+    headers: Mapping[str, str],
+    timeout: float,
+) -> _http.Response:
+    """Send a plain request, explaining a likely AWS hop-limit failure."""
+    try:
+        return _send(spec, method, path, headers, timeout)
+    except MetadataUnavailable as err:
+        token_error = _token_errors.get(spec.name)
+        if err.status in HOP_LIMIT_STATUSES and _is_timeout(token_error):
+            msg = f"{spec.name}: {err}; {HOP_LIMIT_HINT}"
+            raise MetadataUnavailable(msg, status=err.status) from err
+        raise
 
 
 def request(
@@ -132,7 +176,7 @@ def request(
     token = _session_token(spec, timeout)
     headers = dict(spec.request_headers)
     if token is None or spec.auth is None:
-        return _send(spec, method, path, headers, timeout)
+        return _send_without_token(spec, method, path, headers, timeout)
     headers[spec.auth.apply_header] = token
     try:
         return _send(spec, method, path, headers, timeout)
@@ -143,7 +187,9 @@ def request(
     _tokens.pop(spec.name, None)
     token = _session_token(spec, timeout)
     if token is None:
-        return _send(spec, method, path, dict(spec.request_headers), timeout)
+        return _send_without_token(
+            spec, method, path, dict(spec.request_headers), timeout
+        )
     headers[spec.auth.apply_header] = token
     return _send(spec, method, path, headers, timeout)
 

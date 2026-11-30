@@ -17,6 +17,8 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+import urllib.error
+
 import pytest
 
 from cloud_metadata import engine
@@ -295,3 +297,55 @@ def test_fetch_document_uses_token_flow(imds):
     spec = aws_like_spec()
     assert engine.fetch_document(spec, "identity") == {"a": 1}
     assert imds.headers_of(1)["x-aws-ec2-metadata-token"] == "tok"
+
+
+@pytest.mark.parametrize(
+    "timeout_error",
+    [TimeoutError("timed out"), urllib.error.URLError(TimeoutError("timed out"))],
+    ids=["timeout", "urlerror-timeout"],
+)
+@pytest.mark.parametrize("status", [401, 403])
+def test_hop_limit_message_after_token_timeout_and_rejected_plain_request(
+    imds, timeout_error, status
+):
+    imds.add("PUT", TOKEN_URL, error=timeout_error)
+    imds.add("PUT", f"{V6}/latest/api/token", error=timeout_error)
+    imds.add("GET", f"{V4}/a", status=status)
+    with pytest.raises(MetadataUnavailable, match="hop limit") as info:
+        engine.request(aws_like_spec(), "/a")
+    assert info.value.status == status
+    assert f"HTTP {status}" in str(info.value)
+
+
+def test_hop_limit_message_not_shown_when_plain_request_works(imds):
+    imds.add("PUT", TOKEN_URL, error=TimeoutError("timed out"))
+    imds.add("PUT", f"{V6}/latest/api/token", error=TimeoutError("timed out"))
+    imds.add("GET", f"{V4}/a", "ok")
+    assert engine.request(aws_like_spec(), "/a").body == "ok"
+
+
+def test_no_hop_limit_message_when_token_failed_for_another_reason(imds):
+    imds.add("PUT", TOKEN_URL, status=403)
+    imds.add("GET", f"{V4}/a", status=401)
+    with pytest.raises(MetadataUnavailable) as info:
+        engine.request(aws_like_spec(), "/a")
+    assert "hop limit" not in str(info.value)
+
+
+def test_no_hop_limit_message_for_other_plain_request_errors(imds):
+    imds.add("PUT", TOKEN_URL, error=TimeoutError("timed out"))
+    imds.add("PUT", f"{V6}/latest/api/token", error=TimeoutError("timed out"))
+    imds.add("GET", f"{V4}/a", status=404)
+    with pytest.raises(MetadataUnavailable) as info:
+        engine.request(aws_like_spec(), "/a")
+    assert "hop limit" not in str(info.value)
+
+
+def test_hop_limit_message_applies_to_later_requests_too(imds):
+    imds.add("PUT", TOKEN_URL, error=TimeoutError("timed out"))
+    imds.add("PUT", f"{V6}/latest/api/token", error=TimeoutError("timed out"))
+    imds.add("GET", f"{V4}/a", status=401)
+    spec = aws_like_spec()
+    for _ in range(2):
+        with pytest.raises(MetadataUnavailable, match="hop limit"):
+            engine.request(spec, "/a")
