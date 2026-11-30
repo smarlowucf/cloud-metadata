@@ -24,7 +24,7 @@ import logging
 import urllib.error
 from collections.abc import Mapping
 
-from cloud_metadata import _http, functions, providers
+from cloud_metadata import _http, functions, registry
 from cloud_metadata.errors import KeyNotAvailable, MetadataUnavailable
 from cloud_metadata.providers._spec import Document, ProviderSpec
 
@@ -312,4 +312,4 @@ def resolve(
 
 
 # A provider change can alter every cached value.
-providers.add_change_callback(clear_cache)
+registry.add_change_callback(clear_cache)

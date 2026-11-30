@@ -36,7 +36,8 @@ images this is a real cost. A Go implementation remains a possible follow-up.
 - Automatic cloud detection.
 - A simple per-cloud JMESPath-style mapping table.
 - Python 3.11 or later, ruff-clean, built with `poetry-core` from `pyproject.toml`.
-- Adding a cloud means adding one data module and one registry line.
+- Adding a cloud means adding one data module and one registry line (the
+  `_register_builtins` tuple in `registry.py`).
 - Plugging a provider in at runtime with `register()`.
 
 ### Non-goals (v1)
@@ -75,8 +76,9 @@ src/cloud_metadata/
   engine.py       # auth flow, document fetch and cache, key resolution
   detect.py       # DMI first, then IMDS probes, then dmidecode
   functions.py    # custom JMESPath helpers
+  registry.py     # ordered registry, register/unregister
   providers/
-    __init__.py   # ordered registry, register/unregister
+    __init__.py   # empty package
     _spec.py      # ProviderSpec, Probe, Auth, Document, validation
     amazon.py microsoft.py google.py oracle.py alibaba.py   # data only
   cli.py
@@ -264,6 +266,7 @@ cm.detect_provider()                  # "amazon", "microsoft", ...
 cm.get("private-ip")                  # str
 cm.get("region", provider="google", timeout=5)
 cm.query("compute.tags")              # JMESPath against the provider's primary document
+cm.raw()                              # the provider's primary document, unevaluated
 cm.keys()                             # standard keys the current provider supports
 cm.providers()                        # tuple of registered provider names
 cm.register(spec, replace=False)      # add a provider at runtime
@@ -316,7 +319,14 @@ cloud-metadata raw [--document NAME]
 | 3 | Key not available |
 | 4 | IMDS failure |
 
-(Argparse usage errors also exit with 2, its default.)
+(Argparse usage errors also exit with 2, its default. An invalid JMESPath
+expression and an unknown `--document` name are treated as usage errors and
+also exit with 2. Any other `CloudMetadataError` exits with 1.)
+
+`get` prints strings as they are. `query` and `raw` print strings as they are
+and everything else as JSON; a `query` that matches nothing prints `null`.
+`--provider` skips detection and takes precedence over
+`CLOUD_METADATA_PROVIDER`. `--timeout` takes seconds greater than 0.
 
 ## 11. Quality and tooling
 

@@ -21,10 +21,10 @@
 
 import pytest
 
-from cloud_metadata import engine, providers
+from cloud_metadata import engine, registry
 from cloud_metadata._http import join_url
 from cloud_metadata.errors import KeyNotAvailable
-from cloud_metadata.providers import STANDARD_KEYS
+from cloud_metadata.providers._spec import STANDARD_KEYS
 
 # provider -> document name -> fixture file in tests/fixtures/<provider>/
 FIXTURES = {
@@ -56,7 +56,7 @@ UNAVAILABLE = {
 
 
 def test_builtin_providers_are_registered_in_a_fixed_order():
-    assert providers.providers() == (
+    assert registry.names() == (
         "amazon",
         "microsoft",
         "google",
@@ -66,7 +66,7 @@ def test_builtin_providers_are_registered_in_a_fixed_order():
 
 
 def test_every_builtin_has_fixtures_and_a_dmi_match_and_a_probe():
-    for spec in providers.specs():
+    for spec in registry.specs():
         assert spec.name in FIXTURES
         assert spec.dmi_match, spec.name
         assert spec.probes, spec.name
@@ -88,26 +88,26 @@ def test_standard_keys():
 
 @pytest.mark.parametrize("name", FIXTURES)
 def test_providers_only_map_standard_keys(name):
-    assert set(providers.get_spec(name).keys) <= set(STANDARD_KEYS)
+    assert set(registry.get_spec(name).keys) <= set(STANDARD_KEYS)
 
 
 @pytest.mark.parametrize("name", FIXTURES)
 def test_unmapped_keys_are_exactly_the_declared_gaps(name):
-    spec = providers.get_spec(name)
+    spec = registry.get_spec(name)
     unmapped = set(STANDARD_KEYS) - set(spec.keys)
     assert unmapped <= UNAVAILABLE.get(name, set())
 
 
 @pytest.mark.parametrize("name", FIXTURES)
 def test_every_document_has_a_fixture(name):
-    spec = providers.get_spec(name)
+    spec = registry.get_spec(name)
     assert set(spec.documents) == set(FIXTURES[name])
 
 
 @pytest.mark.parametrize("key", STANDARD_KEYS)
 @pytest.mark.parametrize("name", FIXTURES)
 def test_key_resolves_or_is_a_declared_gap(imds, name, key):
-    spec = providers.get_spec(name)
+    spec = registry.get_spec(name)
     base = spec.base_urls[0]
     if spec.auth:
         imds.add(spec.auth.method, join_url(base, spec.auth.path), "fake-token")

@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pytest
 
-from cloud_metadata import _http, engine
+from cloud_metadata import _http, detect, engine
 
 
 class FakeResponse:
@@ -118,7 +118,9 @@ def imds(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _clean_engine_cache():
+def _clean_caches():
     engine.clear_cache()
+    detect.clear_cache()
     yield
     engine.clear_cache()
+    detect.clear_cache()

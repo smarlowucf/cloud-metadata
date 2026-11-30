@@ -281,24 +281,32 @@ until real captures are available (`DESIGN.md` section 14).
 
 Done when: CLI tests check output and exit codes.
 
-- [ ] **26. Public API.**
+- [x] **25b. Move the registry to `registry.py`.**
+  Files: `registry.py` (moved from `providers/__init__.py`), `engine.py`,
+  `detect.py`, tests.
+  Scope: the public API in step 26 defines a function `cloud_metadata.providers()`,
+  which would hide the `cloud_metadata.providers` subpackage as an attribute
+  and break `from cloud_metadata import providers`. The registry therefore
+  moves to its own module, `providers()` becomes `registry.names()`, and
+  `providers/` holds only data modules. No behaviour change.
+- [x] **26. Public API.**
   Files: `__init__.py`, `tests/test_api.py`.
   Scope: `detect_provider`, `get`, `query`, `keys`, `providers`, `register`,
   `unregister`, with `__all__`. `get` and `query` accept keyword-only
   `provider=None` and `timeout=None` (see `DESIGN.md` section 9).
-- [ ] **27. CLI skeleton, `provider` and `keys`.**
+- [x] **27. CLI skeleton, `provider` and `keys`.**
   Files: `cli.py`, `tests/test_cli.py`.
   Scope: `main(argv=None) -> int`, argparse subcommands, stdout for values and
   stderr for messages, exit code mapping function. A test checks that
   running these two commands does not import `jmespath`.
-- [ ] **28. `get` command.**
+- [x] **28. `get` command.**
   Files: `cli.py`, `tests/test_cli.py`.
   Scope: `get <key>`, bare value on stdout, exit codes 2, 3 and 4.
-- [ ] **29. `query` and `raw`.**
+- [x] **29. `query` and `raw`.**
   Files: `cli.py`, `tests/test_cli.py`.
   Scope: `query '<jmespath>' [--document NAME]` and `raw [--document NAME]`.
   Non-string results print as JSON.
-- [ ] **30. `--provider`, `--timeout` and exit-code table.**
+- [x] **30. `--provider`, `--timeout` and exit-code table.**
   Files: `cli.py`, `tests/test_cli.py`.
   Scope: options on the commands that need them, unknown provider name exits
   with 2, parametrised test over the exit-code table in `DESIGN.md`
