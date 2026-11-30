@@ -36,6 +36,7 @@ EXPECTED = {
     "private-ipv4": "10.0.1.25",
     "public-ipv4": "203.0.113.10",
     "public-ipv6": "2001:db8:1234:1a00::25",
+    "ipv6": "2001:db8:1234:1a00::25",
     "hostname": "ip-10-0-1-25.eu-central-1.compute.internal",
     "image-id": "ami-0123456789abcdef0",
 }
@@ -162,8 +163,9 @@ def test_ipv6_only_instance_has_no_private_ipv4(aws):
 
 def test_instance_without_ipv6_has_no_public_ipv6(aws):
     aws.routes[("GET", f"{V4}/latest/meta-data/ipv6")] = [(404, "")]
-    with pytest.raises(KeyNotAvailable, match="public-ipv6"):
-        engine.resolve(SPEC, "public-ipv6")
+    for key in ("public-ipv6", "ipv6"):
+        with pytest.raises(KeyNotAvailable, match=key):
+            engine.resolve(SPEC, key)
 
 
 def test_private_ipv4_ignores_the_identity_document_private_ip(aws):

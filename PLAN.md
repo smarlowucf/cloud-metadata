@@ -406,7 +406,7 @@ including Alibaba, whose metadata cannot tell public from private IPv6.
   Scope: a key may have an expression on a `text` document (`@` is the
   string). `first_ipv6` accepts a string or list and strips brackets, quotes
   and a prefix length.
-- [ ] **42. `ipv6` key on all providers.**
+- [x] **42. `ipv6` key on all providers.**
   Files: `providers/*.py`, fixtures, tests.
   Scope: `ipv6` is the first IPv6 address of the primary interface, scope not
   specified. Alibaba maps it through the `mac` document.

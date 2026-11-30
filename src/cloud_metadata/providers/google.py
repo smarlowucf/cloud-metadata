@@ -61,6 +61,7 @@ SPEC = ProviderSpec(
         "private-ipv6": ("instance", f"ipv6_private({_NIC}.ipv6s)"),
         "public-ipv4": ("instance", f"{_NIC}.accessConfigs[0].externalIp"),
         "public-ipv6": ("instance", f"ipv6_public({_NIC}.ipv6s)"),
+        "ipv6": ("instance", f"first_ipv6({_NIC}.ipv6s)"),
         "hostname": ("instance", "hostname"),
         "image-id": ("instance", "image"),
     },

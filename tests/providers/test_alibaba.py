@@ -37,6 +37,11 @@ CASES = {
     "private-ipv4": ("private-ipv4", "private-ipv4.txt", "192.168.0.10"),
     "public-ipv4": ("public-ipv4", "public-ipv4.txt", "203.0.113.40"),
     "hostname": ("hostname", "hostname.txt", "iZbp1example0123456"),
+    "ipv6": (
+        "network/interfaces/macs/00:16:3e:0f:aa:bb/ipv6s",
+        "ipv6s.txt",
+        "2408:4000:325:a204:1875:217f:184a:e4e",
+    ),
     "image-id": (
         "image-id",
         "image-id.txt",
@@ -49,6 +54,13 @@ CASES = {
 def ecs(imds):
     """An instance that requires the token on every metadata request."""
     imds.add("PUT", f"{BASE}/latest/api/token", TOKEN)
+    imds.add_fixture(
+        "GET",
+        f"{META}/mac",
+        "alibaba",
+        "mac.txt",
+        require_header="X-aliyun-ecs-metadata-token",
+    )
     for path, fixture, _ in CASES.values():
         imds.add_fixture(
             "GET",
@@ -68,7 +80,7 @@ def test_every_standard_key_resolves(ecs, key):
     assert engine.resolve(SPEC, key) == CASES[key][2]
 
 
-def test_ipv6_keys_are_unmapped():
+def test_scope_specific_ipv6_keys_are_unmapped():
     assert set(SPEC.keys) == set(CASES)
     assert set(STANDARD_KEYS) - set(SPEC.keys) == {"private-ipv6", "public-ipv6"}
 
@@ -124,3 +136,36 @@ def test_ipv6_keys_are_not_available(ecs, key):
     with pytest.raises(KeyNotAvailable, match=f"'{key}' is not available"):
         engine.resolve(SPEC, key)
     assert ecs.count() == 0
+
+
+def test_ipv6_uses_the_mac_address_in_the_path(ecs):
+    assert engine.resolve(SPEC, "ipv6") == "2408:4000:325:a204:1875:217f:184a:e4e"
+    gets = [r.full_url for r in ecs.calls if r.get_method() == "GET"]
+    assert gets == [
+        f"{META}/mac",
+        f"{META}/network/interfaces/macs/00:16:3e:0f:aa:bb/ipv6s",
+    ]
+
+
+@pytest.mark.parametrize(
+    "body",
+    ['["2408::1", "2408::2"]', "2408::1", "[2408::1]\n"],
+)
+def test_ipv6s_formats_are_read_tolerantly(ecs, body):
+    path = f"{META}/network/interfaces/macs/00:16:3e:0f:aa:bb/ipv6s"
+    ecs.routes[("GET", path)] = [(200, body)]
+    assert engine.resolve(SPEC, "ipv6") == "2408::1"
+
+
+def test_instance_without_ipv6_has_no_ipv6(ecs):
+    path = f"{META}/network/interfaces/macs/00:16:3e:0f:aa:bb/ipv6s"
+    ecs.routes[("GET", path)] = [(404, "")]
+    with pytest.raises(KeyNotAvailable, match="ipv6"):
+        engine.resolve(SPEC, "ipv6")
+
+
+def test_ipv6_is_not_available_without_the_mac(imds):
+    imds.add("PUT", f"{BASE}/latest/api/token", status=404)
+    imds.add("GET", f"{META}/mac", status=404)
+    with pytest.raises(KeyNotAvailable, match="ipv6"):
+        engine.resolve(SPEC, "ipv6")

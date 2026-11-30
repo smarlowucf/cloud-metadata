@@ -179,6 +179,7 @@ def test_keys_for_builtin_does_not_use_the_network(imds):
         "zone",
         "private-ipv4",
         "private-ipv6",
+        "ipv6",
         "hostname",
         "image-id",
     )

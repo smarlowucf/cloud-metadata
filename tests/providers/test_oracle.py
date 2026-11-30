@@ -33,6 +33,7 @@ EXPECTED = {
     "zone": "Uocm:PHX-AD-1",
     "private-ipv4": "10.0.0.2",
     "private-ipv6": "fd00:db8:0:1::2",
+    "ipv6": "fd00:db8:0:1::2",
     "hostname": "example-instance",
     "image-id": "ocid1.image.oc1.phx.aaaaaaaaexample",
 }
@@ -65,8 +66,9 @@ def test_public_addresses_are_not_available_and_make_no_request(oci, key):
 def test_ipv4_only_vnic_has_no_private_ipv6(imds):
     imds.add("GET", f"{BASE}/opc/v2/vnics/", '[{"privateIp": "10.0.0.2"}]')
     assert engine.resolve(SPEC, "private-ipv4") == "10.0.0.2"
-    with pytest.raises(KeyNotAvailable, match="private-ipv6"):
-        engine.resolve(SPEC, "private-ipv6")
+    for key in ("private-ipv6", "ipv6"):
+        with pytest.raises(KeyNotAvailable, match=key):
+            engine.resolve(SPEC, key)
 
 
 def test_authorization_header_and_v2_paths(oci):

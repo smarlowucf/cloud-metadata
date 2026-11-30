@@ -34,6 +34,7 @@ STANDARD_KEYS = (
     "private-ipv6",
     "public-ipv4",
     "public-ipv6",
+    "ipv6",
     "hostname",
     "image-id",
 )
