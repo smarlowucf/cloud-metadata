@@ -27,17 +27,32 @@ Copyright (c) 2026 SUSE LLC and licensed GPL-3.0-or-later.
 
 import logging
 import os
+import subprocess
 from collections.abc import Iterable
 from pathlib import Path
 
 from cloud_metadata import _http, engine, providers
-from cloud_metadata.errors import MetadataUnavailable
+from cloud_metadata.errors import MetadataUnavailable, ProviderNotDetected
 from cloud_metadata.providers._spec import ProviderSpec
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_DMI_DIR = "/sys/class/dmi/id"
 DMI_FILES = ("sys_vendor", "product_name", "chassis_asset_tag")
+PROVIDER_ENV = "CLOUD_METADATA_PROVIDER"
+DMIDECODE_TIMEOUT = 5
+
+# The provider found in this process, once detection has succeeded.
+_detected: str | None = None
+
+
+def clear_cache() -> None:
+    """Forget the detected provider."""
+    global _detected  # noqa: PLW0603
+    _detected = None
+
+
+providers.add_change_callback(clear_cache)
 
 
 def match_dmi_text(text: str, specs: Iterable[ProviderSpec]) -> str | None:
@@ -89,3 +104,84 @@ def check_imds(spec: ProviderSpec, *, timeout: float = _http.DEFAULT_TIMEOUT) ->
             continue
         return True
     return False
+
+
+def check_dmidecode(specs: Iterable[ProviderSpec] | None = None) -> str | None:
+    """Look for a provider in the output of ``dmidecode``.
+
+    Returns:
+        The provider name, or ``None`` if nothing matches, ``dmidecode`` is not
+        installed, fails, or times out.
+    """
+    candidates = tuple(providers.specs() if specs is None else specs)
+    try:
+        result = subprocess.run(
+            ["dmidecode", "-s", "system-manufacturer"],  # noqa: S607
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=DMIDECODE_TIMEOUT,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        # dmidecode is not installed, not permitted, or timed out.
+        return None
+    if result.returncode != 0:
+        return None
+    return match_dmi_text(result.stdout.decode("utf-8", errors="replace"), candidates)
+
+
+def detect_provider(*, timeout: float = _http.DEFAULT_TIMEOUT) -> str:
+    """Return the name of the provider this process is running on.
+
+    Order:
+
+    1. ``CLOUD_METADATA_PROVIDER``, which must name a registered provider.
+    2. DMI files. A match is confirmed with that provider's metadata probes. If
+       the probes fail, DMI is trusted and a warning is logged.
+    3. If DMI is inconclusive, every provider's probes in registry order.
+    4. ``dmidecode``.
+
+    The result is cached until a provider is registered or removed. The
+    override is not cached.
+
+    Raises:
+        ProviderNotDetected: If nothing matches or the override names an
+            unknown provider.
+    """
+    global _detected  # noqa: PLW0603
+    override = os.environ.get(PROVIDER_ENV)
+    if override:
+        return providers.get_spec(override).name
+    if _detected is not None:
+        return _detected
+    name = _detect(timeout)
+    _detected = name
+    return name
+
+
+def _detect(timeout: float) -> str:
+    name = check_dmi_files()
+    if name is not None:
+        if check_imds(providers.get_spec(name), timeout=timeout):
+            logger.info("Detected %s via DMI and metadata service", name)
+        else:
+            logger.warning(
+                "DMI identifies %s but its metadata service did not answer; "
+                "trusting DMI",
+                name,
+            )
+        return name
+    for spec in providers.specs():
+        if check_imds(spec, timeout=timeout):
+            logger.info("Detected %s via metadata service", spec.name)
+            return spec.name
+    name = check_dmidecode()
+    if name is not None:
+        logger.info("Detected %s via dmidecode", name)
+        return name
+    msg = (
+        "could not detect a cloud provider (registered: "
+        f"{', '.join(providers.providers()) or 'none'}); "
+        f"set {PROVIDER_ENV} to override"
+    )
+    raise ProviderNotDetected(msg)
