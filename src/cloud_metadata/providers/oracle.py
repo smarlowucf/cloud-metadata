@@ -21,11 +21,14 @@
 
 Endpoints, header and field names follow
 https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/gettingmetadata.htm
-The instance and its VNICs are separate documents.
+The instance and its VNICs are separate documents. IPv4 and dual stack VNICs use
+``169.254.169.254``; IPv6-only VNICs use ``[fd00:c1::a9fe:a9fe]``.
 
-OCI does not expose a public IP address through IMDS, so ``public-ip`` is not
-mapped and raises ``KeyNotAvailable``. No external service is called to work
-around this.
+OCI does not expose a public IP address through IMDS, so ``public-ipv4`` and
+``public-ipv6`` are not mapped and raise ``KeyNotAvailable``. The VNIC's
+``ipv6Addresses`` are documented as private IPv6 addresses, so they map to
+``private-ipv6``. No external service is called to work around the missing
+public addresses.
 """
 
 from cloud_metadata.providers._spec import Document, Probe, ProviderSpec
@@ -34,7 +37,7 @@ SPEC = ProviderSpec(
     name="oracle",
     dmi_match=("oraclecloud",),
     probes=(Probe("/opc/v2/instance/"),),
-    base_urls=("http://169.254.169.254",),
+    base_urls=("http://169.254.169.254", "http://[fd00:c1::a9fe:a9fe]"),
     request_headers={"Authorization": "Bearer Oracle"},
     documents={
         "instance": Document("/opc/v2/instance/", "json"),
@@ -45,7 +48,8 @@ SPEC = ProviderSpec(
         "instance-type": ("instance", "shape"),
         "region": ("instance", "canonicalRegionName"),
         "zone": ("instance", "availabilityDomain"),
-        "private-ip": ("vnics", "[0].privateIp"),
+        "private-ipv4": ("vnics", "[0].privateIp"),
+        "private-ipv6": ("vnics", "[0].ipv6Addresses[0]"),
         "hostname": ("instance", "hostname"),
         "image-id": ("instance", "image"),
     },

@@ -45,7 +45,7 @@ def cloud(imds, monkeypatch, tmp_path):
         keys={
             "region": ("instance", "region"),
             "instance-id": ("instance", "id"),
-            "public-ip": ("instance", "ip"),
+            "public-ipv4": ("instance", "ip"),
         },
     )
     monkeypatch.setattr(registry, "_registry", {})
@@ -86,15 +86,15 @@ def test_provider_not_detected_exits_2(imds, capsys, monkeypatch, tmp_path):
 
 
 def test_keys_lists_one_per_line(cloud, capsys):
-    assert run(capsys, "keys") == (0, "instance-id\nregion\npublic-ip\n", "")
+    assert run(capsys, "keys") == (0, "instance-id\nregion\npublic-ipv4\n", "")
 
 
 def test_keys_uses_env_override(imds, capsys, monkeypatch):
     monkeypatch.setenv("CLOUD_METADATA_PROVIDER", "oracle")
     code, out, _ = run(capsys, "keys")
     assert code == 0
-    assert "private-ip" in out.split()
-    assert "public-ip" not in out.split()
+    assert "private-ipv4" in out.split()
+    assert "public-ipv4" not in out.split()
     assert imds.count() == 0
 
 
@@ -171,7 +171,7 @@ def test_get_unmapped_key_exits_3(cloud, capsys):
 
 
 def test_get_empty_value_exits_3(cloud, capsys):
-    code, out, err = run(capsys, "get", "public-ip")
+    code, out, err = run(capsys, "get", "public-ipv4")
     assert code == 3
     assert out == ""
     assert "no value" in err

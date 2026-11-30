@@ -40,7 +40,7 @@ def make_amazon_spec():
         },
         keys={
             "instance-id": ("identity", "instanceId"),
-            "public-ip": ("public-ipv4", None),
+            "public-ipv4": ("public-ipv4", None),
         },
     )
 
@@ -50,7 +50,7 @@ def test_amazon_example_builds():
     assert spec.name == "amazon"
     assert spec.probes[0].path == "/latest/meta-data/"
     assert spec.auth.apply_header == "X-aws-ec2-metadata-token"
-    assert spec.keys["public-ip"] == ("public-ipv4", None)
+    assert spec.keys["public-ipv4"] == ("public-ipv4", None)
 
 
 def test_first_document_is_primary():

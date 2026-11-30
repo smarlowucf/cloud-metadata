@@ -22,6 +22,13 @@
 Detection values (base URLs, probe path, token flow) come from ``provider.py``
 in cloud-registration-engine. Key mappings follow the EC2 User Guide:
 https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-identity-documents.html
+
+``private-ipv4`` uses ``local-ipv4``, not the identity document's
+``privateIp``, because ``privateIp`` holds the IPv6 address on an IPv6-only
+instance. ``local-ipv4`` answers 404 there, which is reported as unavailable.
+``public-ipv6`` is ``ipv6`` (the first IPv6 address of the primary network
+interface; AWS IPv6 addresses are globally unique). EC2 has no private IPv6
+address, so ``private-ipv6`` is not mapped.
 """
 
 from cloud_metadata.providers._spec import Auth, Document, Probe, ProviderSpec
@@ -39,7 +46,9 @@ SPEC = ProviderSpec(
     ),
     documents={
         "identity": Document("/latest/dynamic/instance-identity/document", "json"),
+        "local-ipv4": Document("/latest/meta-data/local-ipv4", "text"),
         "public-ipv4": Document("/latest/meta-data/public-ipv4", "text"),
+        "ipv6": Document("/latest/meta-data/ipv6", "text"),
         "hostname": Document("/latest/meta-data/hostname", "text"),
     },
     keys={
@@ -47,8 +56,9 @@ SPEC = ProviderSpec(
         "instance-type": ("identity", "instanceType"),
         "region": ("identity", "region"),
         "zone": ("identity", "availabilityZone"),
-        "private-ip": ("identity", "privateIp"),
-        "public-ip": ("public-ipv4", None),
+        "private-ipv4": ("local-ipv4", None),
+        "public-ipv4": ("public-ipv4", None),
+        "public-ipv6": ("ipv6", None),
         "hostname": ("hostname", None),
         "image-id": ("identity", "imageId"),
     },
