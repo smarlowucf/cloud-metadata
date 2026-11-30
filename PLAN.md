@@ -265,7 +265,8 @@ until real captures are available (`DESIGN.md` section 14).
 - [x] **23. `oracle`.**
   Files: `providers/oracle.py`, fixtures, test.
   Scope: `Authorization: Bearer Oracle`, `/opc/v2/` paths, separate VNIC
-  document, `public-ip` raises `KeyNotAvailable`. Verifies the endpoints
+  document, `public-ipv4` and `public-ipv6` raise `KeyNotAvailable`
+  (named `public-ip` before step 36). Verifies the endpoints
   (open item in `DESIGN.md` section 15).
 - [x] **24. `alibaba`.**
   Files: `providers/alibaba.py`, fixtures, test.
