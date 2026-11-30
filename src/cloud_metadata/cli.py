@@ -57,18 +57,18 @@ def exit_code(error: BaseException) -> int:
 
 
 def _provider(args: argparse.Namespace) -> int:
-    print(cm.detect_provider())
+    print(cm.detect_provider(timeout=args.timeout))
     return EXIT_OK
 
 
 def _keys(args: argparse.Namespace) -> int:
-    for key in cm.keys():  # noqa: SIM118
+    for key in cm.keys(provider=args.provider, timeout=args.timeout):
         print(key)
     return EXIT_OK
 
 
 def _get(args: argparse.Namespace) -> int:
-    print(cm.get(args.key))
+    print(cm.get(args.key, provider=args.provider, timeout=args.timeout))
     return EXIT_OK
 
 
@@ -81,13 +81,49 @@ def _print_value(value: object) -> None:
 
 
 def _query(args: argparse.Namespace) -> int:
-    _print_value(cm.query(args.expression, document=args.document))
+    value = cm.query(
+        args.expression,
+        document=args.document,
+        provider=args.provider,
+        timeout=args.timeout,
+    )
+    _print_value(value)
     return EXIT_OK
 
 
 def _raw(args: argparse.Namespace) -> int:
-    _print_value(cm.raw(document=args.document))
+    value = cm.raw(document=args.document, provider=args.provider, timeout=args.timeout)
+    _print_value(value)
     return EXIT_OK
+
+
+def _positive_float(text: str) -> float:
+    try:
+        value = float(text)
+    except ValueError:
+        value = 0.0
+    if not value > 0:
+        msg = f"expected a number of seconds greater than 0, got {text!r}"
+        raise argparse.ArgumentTypeError(msg)
+    return value
+
+
+def _option_parents() -> tuple[argparse.ArgumentParser, argparse.ArgumentParser]:
+    """Return the parsers with only ``--timeout`` and with both options."""
+    timeout = argparse.ArgumentParser(add_help=False)
+    timeout.add_argument(
+        "--timeout",
+        type=_positive_float,
+        metavar="N",
+        help="seconds to wait for each request (default: 2)",
+    )
+    both = argparse.ArgumentParser(add_help=False, parents=[timeout])
+    both.add_argument(
+        "--provider",
+        metavar="P",
+        help="provider name, instead of detecting it (default: detect)",
+    )
+    return timeout, both
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -111,8 +147,14 @@ def build_parser() -> argparse.ArgumentParser:
         "query": "evaluate a JMESPath expression against a metadata document",
         "raw": "print a metadata document without evaluating anything",
     }
+    timeout_only, both = _option_parents()
     for name, handler in handlers.items():
-        sub = commands.add_parser(name, help=helps[name], description=helps[name])
+        sub = commands.add_parser(
+            name,
+            help=helps[name],
+            description=helps[name],
+            parents=[timeout_only if name == "provider" else both],
+        )
         sub.set_defaults(handler=handler)
         if name == "get":
             sub.add_argument("key", help="standard key, see the keys command")
