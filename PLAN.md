@@ -270,7 +270,7 @@ until real captures are available (`DESIGN.md` section 14).
   Scope: base address `100.100.100.200`, token flow with
   `X-aliyun-ecs-metadata-token`, plain fallback, text documents. Verifies the
   endpoints (open item in `DESIGN.md` section 15).
-- [ ] **25. Built-in registration and matrix test.**
+- [x] **25. Built-in registration and matrix test.**
   Files: `providers/__init__.py`, `tests/providers/test_matrix.py`.
   Scope: register the five providers at import time in the fixed order
   `amazon`, `microsoft`, `google`, `oracle`, `alibaba`. The matrix test
