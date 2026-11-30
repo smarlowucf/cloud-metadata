@@ -137,12 +137,21 @@ def test_document_format_must_be_known():
         ProviderSpec(name="x", documents={"d": Document("/d", "xml")})
 
 
-def test_text_document_with_expression_is_rejected():
-    with pytest.raises(ValueError, match=r"keys\['k'\].*text document"):
+def test_text_document_with_expression_is_accepted():
+    spec = ProviderSpec(
+        name="x",
+        documents={"d": Document("/d", "text")},
+        keys={"k": ("d", "first_ipv6(@)")},
+    )
+    assert spec.keys["k"] == ("d", "first_ipv6(@)")
+
+
+def test_expression_must_be_a_string():
+    with pytest.raises(ValueError, match=r"keys\['k'\].*string"):
         ProviderSpec(
             name="x",
-            documents={"d": Document("/d", "text")},
-            keys={"k": ("d", "foo")},
+            documents={"d": Document("/d", "json")},
+            keys={"k": ("d", 5)},
         )
 
 

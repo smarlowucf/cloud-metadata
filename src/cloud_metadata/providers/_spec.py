@@ -182,11 +182,8 @@ class ProviderSpec:
             if document is None:
                 msg = f"keys[{key!r}]: unknown document {name!r}"
                 raise ValueError(msg)
-            if document.format == "text" and expression is not None:
-                msg = (
-                    f"keys[{key!r}]: text document {name!r} cannot have an "
-                    f"expression, got {expression!r}"
-                )
+            if expression is not None and not isinstance(expression, str):
+                msg = f"keys[{key!r}]: expression must be a string or None"
                 raise ValueError(msg)
 
 

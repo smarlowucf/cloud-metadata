@@ -401,7 +401,7 @@ including Alibaba, whose metadata cannot tell public from private IPv6.
   mismatched placeholders, unknown or non-text documents and cycles. The
   engine fetches the dependency first, caches it, and URL-quotes the value so
   it cannot change the path.
-- [ ] **41. Text expressions and `first_ipv6`.**
+- [x] **41. Text expressions and `first_ipv6`.**
   Files: `providers/_spec.py`, `functions.py`, tests.
   Scope: a key may have an expression on a `text` document (`@` is the
   string). `first_ipv6` accepts a string or list and strips brackets, quotes
