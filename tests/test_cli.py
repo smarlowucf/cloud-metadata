@@ -141,3 +141,51 @@ def test_provider_and_keys_do_not_load_jmespath():
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout.split() == ["amazon", *result.stdout.split()[1:]]
+
+
+def test_get_prints_bare_value(cloud, capsys):
+    assert run(capsys, "get", "region") == (0, "r-1\n", "")
+
+
+def test_get_works_in_shell_substitution_style(cloud, capsys):
+    code, out, _ = run(capsys, "get", "instance-id")
+    assert code == 0
+    assert out.splitlines() == ["i-1"]
+
+
+def test_get_unmapped_key_exits_3(cloud, capsys):
+    code, out, err = run(capsys, "get", "zone")
+    assert code == 3
+    assert out == ""
+    assert err == "cloud-metadata: error: fakecloud: key 'zone' is not available\n"
+
+
+def test_get_empty_value_exits_3(cloud, capsys):
+    code, out, err = run(capsys, "get", "public-ip")
+    assert code == 3
+    assert out == ""
+    assert "no value" in err
+
+
+def test_get_service_failure_exits_4(cloud, capsys):
+    cloud.routes[("GET", f"{BASE}/instance")] = [(500, "")]
+    code, out, err = run(capsys, "get", "region")
+    assert code == 4
+    assert out == ""
+    assert "HTTP 500" in err
+
+
+def test_get_without_provider_exits_2(imds, capsys, monkeypatch, tmp_path):
+    monkeypatch.setattr(registry, "_registry", {})
+    monkeypatch.setenv("DMI_DIR_PATH", str(tmp_path))
+    monkeypatch.delenv("CLOUD_METADATA_PROVIDER", raising=False)
+    code, out, _ = run(capsys, "get", "region")
+    assert code == 2
+    assert out == ""
+
+
+def test_get_requires_a_key(capsys):
+    with pytest.raises(SystemExit) as info:
+        cli.main(["get"])
+    assert info.value.code == 2
+    assert "key" in capsys.readouterr().err
