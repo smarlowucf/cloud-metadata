@@ -1,0 +1,8 @@
+-------------------------------------------------------------------
+Mon Nov 30 12:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
+
+- Initial package, version 0.1.0:
+  * One command and Python API for standard instance metadata on AWS,
+    Azure, Google Cloud, Oracle Cloud Infrastructure and Alibaba Cloud
+  * Automatic cloud detection from DMI data and the metadata services
+  * Providers can be registered at runtime
