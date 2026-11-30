@@ -12,6 +12,7 @@ build/
 # Tooling caches
 .pytest_cache/
 .ruff_cache/
+.cache/
 .coverage
 coverage.xml
 htmlcov/
