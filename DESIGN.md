@@ -156,7 +156,14 @@ the offending field. Checks:
 Standard keys for v1:
 
 `instance-id`, `instance-type`, `region`, `zone`, `private-ipv4`,
-`public-ipv4`, `hostname`, `image-id`
+`private-ipv6`, `public-ipv4`, `public-ipv6`, `hostname`, `image-id`
+
+The IPv4 and IPv6 addresses are separate keys, so a caller always knows which
+address family it gets. An IPv6-only instance has no value for the IPv4 keys,
+and an IPv4-only instance has none for the IPv6 keys. Each case raises
+`KeyNotAvailable`. "Private" means an address that is only routable inside
+the cloud network, and "public" one that is reachable from the internet.
+There is no key that returns "either".
 
 A provider may leave a key unmapped. A mapped key whose value is empty on
 the instance also counts as unavailable. Both raise `KeyNotAvailable`.
@@ -171,19 +178,36 @@ by captures from real instances:
 | instance-type | `instanceType` | `compute.vmSize` | `basename(machineType)` | `shape` | text document `instance/instance-type` |
 | region | `region` | `compute.location` | `strip_zone_suffix(basename(zone))` | `canonicalRegionName` | text document `region-id` |
 | zone | `availabilityZone` | `compute.zone` | `basename(zone)` | `availabilityDomain` | text document `zone-id` |
-| private-ipv4 | `privateIp` | `network.interface[0].ipv4.ipAddress[0].privateIpAddress` | `networkInterfaces[0].ip` | VNIC document, `[0].privateIp` | text document `private-ipv4` |
+| private-ipv4 | text document `local-ipv4` | `network.interface[0].ipv4.ipAddress[0].privateIpAddress` | `networkInterfaces[0].ip` | VNIC document, `[0].privateIp` | text document `private-ipv4` |
+| private-ipv6 | not exposed | `network.interface[0].ipv6.ipAddress[0].privateIpAddress` | not mapped | VNIC document, `[0].ipv6Addresses[0]` | not mapped |
 | public-ipv4 | text document `public-ipv4` | `network.interface[0].ipv4.ipAddress[0].publicIpAddress` | `networkInterfaces[0].accessConfigs[0].externalIp` | not exposed | text document `public-ipv4` |
+| public-ipv6 | text document `ipv6` | `network.interface[0].ipv6.ipAddress[0].publicIpAddress` | not mapped | not exposed | not mapped |
 | hostname | text document `hostname` | `compute.osProfile.computerName` | `hostname` | `hostname` | text document `hostname` |
 | image-id | `imageId` | `compute.storageProfile.imageReference.id`, empty for marketplace images | `image` | `image` | text document `image-id` |
 
 Known gaps:
 
-- OCI does not expose a public IP through IMDS, so `public-ipv4` is unavailable
-  there. No external service is called to work around this.
+- OCI does not expose a public IP through IMDS, so `public-ipv4` and
+  `public-ipv6` are unavailable there. No external service is called to work
+  around this. The VNIC `ipv6Addresses` are documented as private, so they
+  map to `private-ipv6`. IPv6-only VNICs reach IMDS at `[fd00:c1::a9fe:a9fe]`,
+  which is the second base URL.
+- AWS `private-ipv4` uses `local-ipv4`, not the identity document's
+  `privateIp`, because `privateIp` holds the IPv6 address on an IPv6-only
+  instance. EC2 has no private IPv6 address, so `private-ipv6` is unavailable.
+  `public-ipv6` is the first IPv6 address of the primary interface.
+- Google IPv6 is not mapped. The documentation lists `ipv6` and `ipv6s` for a
+  network interface but not whether they hold the internal or the external
+  address. This needs a capture from a real instance with IPv6.
+- Alibaba IPv6 is not mapped. The addresses are at
+  `network/interfaces/macs/<mac>/ipv6s`, and the MAC address is only known at
+  run time, while a spec path is static.
+- Azure `ipv6` entries are only documented with `privateIpAddress`. The
+  `publicIpAddress` path for IPv6 is assumed to mirror IPv4.
 - Azure reports an image ID only for images addressed by resource ID (custom
   or gallery images). Marketplace images report an empty value, so `image-id`
   is unavailable for them.
-- Alibaba `public-ipv4` uses `public-ipv4`, the public address of the primary
+- Alibaba `public-ipv4` is the public address of the primary
   network interface. The `eipv4` path (an attached Elastic IP) is not mapped.
 - Google `zone` and `region` values come from resource paths and need the
   helper functions below. An empty `hostname`, `image` or external IP is
@@ -411,5 +435,8 @@ The commit-level breakdown, with one pull request per phase, is in
   Python 3.11 and later flavours on SLE 15 SPx, Leap and Tumbleweed.
 - Replace the documentation-derived test fixtures with captures from real
   instances (section 14).
+- Map the IPv6 keys for Google and Alibaba. Google needs a capture to tell
+  internal from external addresses. Alibaba needs a way to build a path from
+  the MAC address, for example a document that is fetched in two steps.
 - Check `public-ipv4` for Alibaba on an instance with an Elastic IP, to confirm
   that `public-ipv4` is the right path (section 6).
