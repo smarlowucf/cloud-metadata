@@ -1,0 +1,189 @@
+# Copyright (c) 2026 SUSE LLC. All rights reserved.
+#
+# This file is part of cloud-metadata. cloud-metadata provides one command
+# and one Python API that return the same standard instance metadata on every
+# supported public cloud.
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+"""The ``cloud-metadata`` command line tool.
+
+Values are written to stdout on their own, so the output works in shell
+substitution. Messages go to stderr.
+"""
+
+import argparse
+import json
+import sys
+from collections.abc import Callable, Sequence
+
+import cloud_metadata as cm
+from cloud_metadata.errors import (
+    CloudMetadataError,
+    KeyNotAvailable,
+    MetadataUnavailable,
+    ProviderNotDetected,
+)
+
+PROG = "cloud-metadata"
+
+EXIT_OK = 0
+EXIT_ERROR = 1
+EXIT_PROVIDER = 2
+EXIT_KEY = 3
+EXIT_IMDS = 4
+
+
+def exit_code(error: BaseException) -> int:
+    """Map an exception to the process exit code."""
+    if isinstance(error, ProviderNotDetected):
+        return EXIT_PROVIDER
+    if isinstance(error, KeyNotAvailable):
+        return EXIT_KEY
+    if isinstance(error, MetadataUnavailable):
+        return EXIT_IMDS
+    return EXIT_ERROR
+
+
+def _provider(args: argparse.Namespace) -> int:
+    print(cm.detect_provider(timeout=args.timeout))
+    return EXIT_OK
+
+
+def _keys(args: argparse.Namespace) -> int:
+    for key in cm.keys(provider=args.provider, timeout=args.timeout):
+        print(key)
+    return EXIT_OK
+
+
+def _get(args: argparse.Namespace) -> int:
+    print(cm.get(args.key, provider=args.provider, timeout=args.timeout))
+    return EXIT_OK
+
+
+def _print_value(value: object) -> None:
+    """Print a string as it is and any other value as JSON."""
+    if isinstance(value, str):
+        print(value)
+    else:
+        print(json.dumps(value, indent=2))
+
+
+def _query(args: argparse.Namespace) -> int:
+    value = cm.query(
+        args.expression,
+        document=args.document,
+        provider=args.provider,
+        timeout=args.timeout,
+    )
+    _print_value(value)
+    return EXIT_OK
+
+
+def _raw(args: argparse.Namespace) -> int:
+    value = cm.raw(document=args.document, provider=args.provider, timeout=args.timeout)
+    _print_value(value)
+    return EXIT_OK
+
+
+def _positive_float(text: str) -> float:
+    try:
+        value = float(text)
+    except ValueError:
+        value = 0.0
+    if not value > 0:
+        msg = f"expected a number of seconds greater than 0, got {text!r}"
+        raise argparse.ArgumentTypeError(msg)
+    return value
+
+
+def _option_parents() -> tuple[argparse.ArgumentParser, argparse.ArgumentParser]:
+    """Return the parsers with only ``--timeout`` and with both options."""
+    timeout = argparse.ArgumentParser(add_help=False)
+    timeout.add_argument(
+        "--timeout",
+        type=_positive_float,
+        metavar="N",
+        help="seconds to wait for each request (default: 2)",
+    )
+    both = argparse.ArgumentParser(add_help=False, parents=[timeout])
+    both.add_argument(
+        "--provider",
+        metavar="P",
+        help="provider name, instead of detecting it (default: detect)",
+    )
+    return timeout, both
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Build the argument parser."""
+    parser = argparse.ArgumentParser(
+        prog=PROG,
+        description="Print instance metadata in the same way on every public cloud.",
+    )
+    commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+    handlers: dict[str, Callable[[argparse.Namespace], int]] = {
+        "get": _get,
+        "provider": _provider,
+        "keys": _keys,
+        "query": _query,
+        "raw": _raw,
+    }
+    helps = {
+        "get": "print the value of a standard key, for example private-ip",
+        "provider": "print the detected cloud provider",
+        "keys": "print the standard keys the provider supports",
+        "query": "evaluate a JMESPath expression against a metadata document",
+        "raw": "print a metadata document without evaluating anything",
+    }
+    timeout_only, both = _option_parents()
+    for name, handler in handlers.items():
+        sub = commands.add_parser(
+            name,
+            help=helps[name],
+            description=helps[name],
+            parents=[timeout_only if name == "provider" else both],
+        )
+        sub.set_defaults(handler=handler)
+        if name == "get":
+            sub.add_argument("key", help="standard key, see the keys command")
+        if name == "query":
+            sub.add_argument("expression", help="JMESPath expression")
+        if name in ("query", "raw"):
+            sub.add_argument(
+                "--document",
+                metavar="NAME",
+                help="document to use (default: the provider's primary document)",
+            )
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the command line tool and return the exit code."""
+    args = build_parser().parse_args(argv)
+    try:
+        return args.handler(args)
+    except CloudMetadataError as err:
+        print(f"{PROG}: error: {err}", file=sys.stderr)
+        return exit_code(err)
+    except KeyError as err:
+        print(f"{PROG}: error: unknown document {err.args[0]!r}", file=sys.stderr)
+        return EXIT_PROVIDER
+    except ValueError as err:
+        print(f"{PROG}: error: {err}", file=sys.stderr)
+        return EXIT_PROVIDER
+
+
+if __name__ == "__main__":
+    sys.exit(main())

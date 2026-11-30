@@ -22,7 +22,7 @@ import subprocess
 
 import pytest
 
-from cloud_metadata import detect, providers
+from cloud_metadata import detect, registry
 from cloud_metadata.errors import ProviderNotDetected
 from cloud_metadata.providers._spec import Probe, ProviderSpec
 
@@ -50,8 +50,8 @@ def url(spec):
 @pytest.fixture(autouse=True)
 def world(monkeypatch, tmp_path):
     """Three fake providers, an empty DMI directory and no dmidecode."""
-    monkeypatch.setattr(providers, "_registry", {s.name: s for s in (A, B, C)})
-    monkeypatch.setattr(providers, "_callbacks", list(providers._callbacks))
+    monkeypatch.setattr(registry, "_registry", {s.name: s for s in (A, B, C)})
+    monkeypatch.setattr(registry, "_callbacks", list(registry._callbacks))
     monkeypatch.setenv("DMI_DIR_PATH", str(tmp_path))
     monkeypatch.delenv(detect.PROVIDER_ENV, raising=False)
     monkeypatch.setattr(detect, "_detected", None)
@@ -166,7 +166,7 @@ def test_first_probe_match_in_registry_order_wins(imds, world):
 
 @pytest.mark.parametrize("name", ["alpha", "beta", "gamma"])
 def test_each_cloud_is_detected_through_imds(imds, name):
-    spec = providers.get_spec(name)
+    spec = registry.get_spec(name)
     imds.add("GET", url(spec), "ok")
     assert detect.detect_provider() == name
 
@@ -220,7 +220,7 @@ def test_nothing_matches_raises_with_hint(imds):
 
 
 def test_empty_registry_raises(monkeypatch, imds):
-    monkeypatch.setattr(providers, "_registry", {})
+    monkeypatch.setattr(registry, "_registry", {})
     with pytest.raises(ProviderNotDetected, match="registered: none"):
         detect.detect_provider()
 
@@ -246,7 +246,7 @@ def test_result_is_cached_for_the_process(imds):
 def test_register_clears_detection_cache(imds):
     imds.add("GET", url(B), "ok")
     assert detect.detect_provider() == "beta"
-    providers.register(fake("delta", ("delta-vendor",), 4))
+    registry.register(fake("delta", ("delta-vendor",), 4))
     imds.routes.clear()
     imds.add("GET", url(C), "ok")
     assert detect.detect_provider() == "gamma"
@@ -256,7 +256,7 @@ def test_unregister_clears_detection_cache(imds):
     imds.add("GET", url(B), "ok")
     imds.add("GET", url(C), "ok")
     assert detect.detect_provider() == "beta"
-    providers.unregister("beta")
+    registry.unregister("beta")
     assert detect.detect_provider() == "gamma"
 
 

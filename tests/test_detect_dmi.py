@@ -19,7 +19,7 @@
 
 import pytest
 
-from cloud_metadata import detect, providers
+from cloud_metadata import detect, registry
 from cloud_metadata.providers._spec import ProviderSpec
 
 SPECS = (
@@ -106,6 +106,6 @@ def test_spec_without_dmi_match_never_matches(dmi):
 
 
 def test_uses_registry_by_default(dmi, monkeypatch):
-    monkeypatch.setattr(providers, "_registry", {s.name: s for s in SPECS})
+    monkeypatch.setattr(registry, "_registry", {s.name: s for s in SPECS})
     dmi(sys_vendor="Google")
     assert detect.check_dmi_files() == "google"
