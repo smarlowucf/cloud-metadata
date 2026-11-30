@@ -37,6 +37,7 @@ EXPECTED = {
     "private-ipv6": "fd00:db8:1::4",
     "public-ipv4": "203.0.113.20",
     "public-ipv6": "2001:db8:10::4",
+    "ipv6": "fd00:db8:1::4",
     "hostname": "examplevmname",
 }
 
@@ -78,7 +79,9 @@ def test_custom_image_id_resolves(imds):
     assert engine.resolve(SPEC, "image-id").endswith("/images/my-image")
 
 
-@pytest.mark.parametrize("key", ["zone", "public-ipv4", "private-ipv6", "public-ipv6"])
+@pytest.mark.parametrize(
+    "key", ["zone", "public-ipv4", "private-ipv6", "public-ipv6", "ipv6"]
+)
 def test_empty_values_are_not_available(imds, key):
     imds.add_fixture("GET", V4 + PATH, "microsoft", "instance-custom-image.json")
     with pytest.raises(KeyNotAvailable):

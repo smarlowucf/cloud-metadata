@@ -38,6 +38,7 @@ EXPECTED = {
     "private-ipv6": "fd20:1a2b:3c4d::",
     "public-ipv4": "203.0.113.30",
     "public-ipv6": "2600:1900:4000:1a2b::",
+    "ipv6": "fd20:1a2b:3c4d::",
     "hostname": "example-vm.us-central1-a.c.example-project.internal",
     "image-id": "projects/debian-cloud/global/images/debian-12-bookworm-v20260101",
 }
@@ -100,7 +101,7 @@ def test_dmi_values():
 
 def test_instance_without_ipv6_has_no_ipv6_keys(imds):
     imds.add_fixture("GET", DNS + PATH, "google", "instance-private.json")
-    for key in ("private-ipv6", "public-ipv6"):
+    for key in ("private-ipv6", "public-ipv6", "ipv6"):
         with pytest.raises(KeyNotAvailable, match=key):
             engine.resolve(SPEC, key)
 

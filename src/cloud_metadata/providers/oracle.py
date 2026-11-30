@@ -50,6 +50,7 @@ SPEC = ProviderSpec(
         "zone": ("instance", "availabilityDomain"),
         "private-ipv4": ("vnics", "[0].privateIp"),
         "private-ipv6": ("vnics", "[0].ipv6Addresses[0]"),
+        "ipv6": ("vnics", "[0].ipv6Addresses[0]"),
         "hostname": ("instance", "hostname"),
         "image-id": ("instance", "image"),
     },
