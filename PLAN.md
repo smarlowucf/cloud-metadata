@@ -243,7 +243,7 @@ until real captures are available (`DESIGN.md` section 14).
   Scope: a helper that serves files from `tests/fixtures/<provider>/` through
   a mocked opener, keyed by URL path. A self-test of the helper uses a
   throwaway fixture directory.
-- [ ] **20. `amazon`.**
+- [x] **20. `amazon`.**
   Files: `providers/amazon.py`, `tests/fixtures/amazon/*`,
   `tests/providers/test_amazon.py`.
   Scope: all eight keys, IMDSv2 token flow and IMDSv1 fallback. Base URLs
