@@ -174,12 +174,16 @@ Done when: the AWS and Alibaba token flows pass with mocked opener.
   containers with `HttpPutResponseHopLimit` of 1). Other failures keep the
   generic message, and a timeout alone does not warn when the plain request
   works.
-- [ ] **13. Document cache and key resolution.**
+- [x] **13. Document cache and key resolution.**
   Files: `engine.py`, `tests/test_engine.py`.
-  Scope: cache documents per provider for the process, `resolve(spec, key)`
-  returning a string, lazy `import jmespath`, `None` expression means whole
-  body, unmapped key or empty value raises `KeyNotAvailable`. Add a test that
-  importing `engine` does not load `jmespath`.
+  Scope: cache documents per provider for the process (`get_document`),
+  `evaluate(spec, expression, document=None)` returning the raw value,
+  `resolve(spec, key)` returning a string (other values as compact JSON),
+  lazy `import jmespath`, `None` expression means whole body, unmapped key,
+  empty value or HTTP 404 on the document raises `KeyNotAvailable` (AWS
+  answers 404 for a missing `public-ipv4`). Invalid expressions raise
+  `ValueError`. Tests check in a subprocess that importing `engine` does not
+  load `jmespath`.
 - [ ] **14. Custom JMESPath functions.**
   Files: `functions.py`, `engine.py`, `tests/test_functions.py`.
   Scope: `basename` and `strip_zone_suffix` registered through

@@ -25,12 +25,13 @@ import urllib.error
 from collections.abc import Mapping
 
 from cloud_metadata import _http
-from cloud_metadata.errors import MetadataUnavailable
+from cloud_metadata.errors import KeyNotAvailable, MetadataUnavailable
 from cloud_metadata.providers._spec import Document, ProviderSpec
 
 logger = logging.getLogger(__name__)
 
 HTTP_UNAUTHORIZED = 401
+HTTP_NOT_FOUND = 404
 HOP_LIMIT_STATUSES = (401, 403)
 
 # Per provider name: the base URL that answered last, tried first next time.
@@ -41,6 +42,9 @@ _working_base_url: dict[str, str] = {}
 # plain requests are used instead.
 _tokens: dict[str, str | None] = {}
 
+
+# Per (provider name, document name): the parsed document.
+_documents: dict[tuple[str, str], object] = {}
 
 # Per provider name: why the token flow failed, if it did.
 _token_errors: dict[str, MetadataUnavailable] = {}
@@ -57,6 +61,7 @@ def clear_cache() -> None:
     _working_base_url.clear()
     _tokens.clear()
     _token_errors.clear()
+    _documents.clear()
 
 
 def _is_timeout(err: BaseException | None) -> bool:
@@ -220,3 +225,87 @@ def _parse(spec: ProviderSpec, name: str, document: Document, body: str) -> obje
     except json.JSONDecodeError as err:
         msg = f"{spec.name}: document {name!r} is not valid JSON: {err}"
         raise MetadataUnavailable(msg) from err
+
+
+def primary_document(spec: ProviderSpec) -> str:
+    """Return the name of the spec's primary (first) document."""
+    for name in spec.documents:
+        return name
+    msg = f"{spec.name}: the provider defines no documents"
+    raise ValueError(msg)
+
+
+def get_document(
+    spec: ProviderSpec, name: str, *, timeout: float = _http.DEFAULT_TIMEOUT
+) -> object:
+    """Return a document, fetching it only the first time in this process."""
+    cache_key = (spec.name, name)
+    if cache_key not in _documents:
+        _documents[cache_key] = fetch_document(spec, name, timeout=timeout)
+    return _documents[cache_key]
+
+
+def evaluate(
+    spec: ProviderSpec,
+    expression: str | None,
+    document: str | None = None,
+    *,
+    timeout: float = _http.DEFAULT_TIMEOUT,
+) -> object:
+    """Evaluate a JMESPath expression against a document.
+
+    ``document`` defaults to the primary document. An expression of ``None``
+    returns the whole document. ``jmespath`` is imported only when an
+    expression is evaluated.
+
+    Raises:
+        KeyError: If the spec has no document called ``document``.
+        ValueError: If the expression is not valid JMESPath.
+        MetadataUnavailable: If the document cannot be fetched.
+    """
+    if document is None:
+        document = primary_document(spec)
+    data = get_document(spec, document, timeout=timeout)
+    if expression is None:
+        return data
+    import jmespath  # noqa: PLC0415 - lazy, see DESIGN.md section 1
+    import jmespath.exceptions  # noqa: PLC0415
+
+    try:
+        return jmespath.search(expression, data)
+    except jmespath.exceptions.JMESPathError as err:
+        msg = f"invalid expression {expression!r}: {err}"
+        raise ValueError(msg) from err
+
+
+def resolve(
+    spec: ProviderSpec, key: str, *, timeout: float = _http.DEFAULT_TIMEOUT
+) -> str:
+    """Return the value of a standard key as a string.
+
+    Strings are returned as they are and other values as compact JSON.
+
+    Raises:
+        KeyNotAvailable: If the provider does not map the key, the value is
+            empty, or the service has no such document (HTTP 404).
+        MetadataUnavailable: If the service cannot be reached or fails.
+    """
+    if key not in spec.keys:
+        msg = f"{spec.name}: key {key!r} is not available"
+        raise KeyNotAvailable(msg)
+    document, expression = spec.keys[key]
+    try:
+        value = evaluate(spec, expression, document, timeout=timeout)
+    except MetadataUnavailable as err:
+        if err.status == HTTP_NOT_FOUND:
+            msg = f"{spec.name}: key {key!r} has no value on this instance"
+            raise KeyNotAvailable(msg) from err
+        raise
+    if isinstance(value, str):
+        value = value.strip()
+    if value is None or value in ("", [], {}):
+        msg = f"{spec.name}: key {key!r} has no value on this instance"
+        raise KeyNotAvailable(msg)
+    if isinstance(value, str):
+        return value
+    return json.dumps(value, separators=(",", ":"))
