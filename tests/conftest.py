@@ -51,11 +51,21 @@ class FakeImds:
 
     def __init__(self):
         self.routes = {}
+        self.required_headers = {}
         self.calls = []
 
-    def add(self, method, url, body="", *, status=200, error=None):
+    def add(  # noqa: PLR0913
+        self, method, url, body="", *, status=200, error=None, require_header=None
+    ):
+        """Add an outcome for ``(method, url)``.
+
+        With ``require_header``, a request without that header gets a 401, like
+        an IMDSv2-only instance answering an unauthenticated request.
+        """
         outcome = error if error is not None else (status, body)
         self.routes.setdefault((method, url), []).append(outcome)
+        if require_header:
+            self.required_headers[(method, url)] = require_header
 
     def count(self, method=None, url=None):
         return sum(
@@ -74,6 +84,11 @@ class FakeImds:
         outcomes = self.routes.get(key)
         if not outcomes:
             raise urllib.error.URLError(f"unreachable: {key}")
+        required = self.required_headers.get(key)
+        if required and not req.get_header(required.capitalize()):
+            raise urllib.error.HTTPError(
+                req.full_url, 401, "Unauthorized", {}, io.BytesIO(b"")
+            )
         outcome = outcomes.pop(0) if len(outcomes) > 1 else outcomes[0]
         if isinstance(outcome, BaseException):
             raise outcome
