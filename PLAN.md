@@ -249,7 +249,7 @@ until real captures are available (`DESIGN.md` section 14).
   Scope: all eight keys, IMDSv2 token flow and IMDSv1 fallback. Base URLs
   `169.254.169.254` and `[fd00:ec2::254]`, probe path `/latest/meta-data/`
   (from `check_aws_imds`).
-- [ ] **21. `microsoft`.**
+- [x] **21. `microsoft`.**
   Files: `providers/microsoft.py`, fixtures, test.
   Scope: `Metadata: true` header, `image-id` unavailable case. Base URLs
   `169.254.169.254` and `[::ffff:169.254.169.254]`, probe path

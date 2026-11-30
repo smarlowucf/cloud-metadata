@@ -1,0 +1,54 @@
+{
+  "compute": {
+    "azEnvironment": "AzurePublicCloud",
+    "location": "westeurope",
+    "name": "examplevmname",
+    "offer": "0001-com-ubuntu-server-jammy",
+    "osProfile": {
+      "adminUsername": "azureuser",
+      "computerName": "examplevmname",
+      "disablePasswordAuthentication": "true"
+    },
+    "osType": "Linux",
+    "provider": "Microsoft.Compute",
+    "publisher": "canonical",
+    "sku": "22_04-lts-gen2",
+    "storageProfile": {
+      "imageReference": {
+        "id": "",
+        "offer": "0001-com-ubuntu-server-jammy",
+        "publisher": "canonical",
+        "sku": "22_04-lts-gen2",
+        "version": "latest"
+      }
+    },
+    "subscriptionId": "00000000-0000-0000-0000-000000000000",
+    "vmId": "02aab8a4-74ef-476e-8182-f6d2ba4166a6",
+    "vmSize": "Standard_D2s_v5",
+    "zone": "1"
+  },
+  "network": {
+    "interface": [
+      {
+        "ipv4": {
+          "ipAddress": [
+            {
+              "privateIpAddress": "10.144.133.132",
+              "publicIpAddress": "203.0.113.20"
+            }
+          ],
+          "subnet": [
+            {
+              "address": "10.144.133.128",
+              "prefix": "26"
+            }
+          ]
+        },
+        "ipv6": {
+          "ipAddress": []
+        },
+        "macAddress": "000D3A36DDED"
+      }
+    ]
+  }
+}
