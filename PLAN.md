@@ -131,7 +131,7 @@ every validation error.
   accepted. All `base_urls` use the `http` scheme. Probe and document paths
   start with `/`. `auth` has `method`, `path` and `apply_header`, and they
   are consistent. One test per error.
-- [ ] **9. HTTP wrapper.**
+- [x] **9. HTTP wrapper.**
   Files: `_http.py`, `tests/test_http.py`.
   Scope: scheme check, URL joining for IPv4, IPv6 (`[fd00:ec2::254]`) and DNS
   base URLs, a `request(method, url, headers, timeout)` function around
