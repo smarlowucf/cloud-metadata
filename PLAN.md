@@ -184,11 +184,13 @@ Done when: the AWS and Alibaba token flows pass with mocked opener.
   answers 404 for a missing `public-ipv4`). Invalid expressions raise
   `ValueError`. Tests check in a subprocess that importing `engine` does not
   load `jmespath`.
-- [ ] **14. Custom JMESPath functions.**
+- [x] **14. Custom JMESPath functions.**
   Files: `functions.py`, `engine.py`, `tests/test_functions.py`.
   Scope: `basename` and `strip_zone_suffix` registered through
   `jmespath.Options(custom_functions=...)`, used by the engine for all
-  expressions.
+  expressions. Both accept
+  `null` and return `null`, so a missing field becomes `KeyNotAvailable`
+  instead of a type error. Options are built lazily by `get_options()`.
 
 ## PR 4: Registry and detection (design phase 4)
 
