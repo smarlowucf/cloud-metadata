@@ -24,6 +24,16 @@ from dataclasses import dataclass, field
 from typing import Literal
 from urllib.parse import urlsplit
 
+STANDARD_KEYS = (
+    "instance-id",
+    "instance-type",
+    "region",
+    "zone",
+    "private-ip",
+    "public-ip",
+    "hostname",
+    "image-id",
+)
 DOCUMENT_FORMATS = ("json", "text")
 AUTH_METHODS = ("GET", "POST", "PUT")
 

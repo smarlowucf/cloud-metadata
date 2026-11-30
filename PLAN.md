@@ -238,39 +238,39 @@ documentation, records fixtures, and removes the "unverified" wording for
 that column in `DESIGN.md` section 6. Fixtures stay documentation-derived
 until real captures are available (`DESIGN.md` section 14).
 
-- [ ] **19. Fixture layout and test helper.**
+- [x] **19. Fixture layout and test helper.**
   Files: `tests/conftest.py`, `tests/fixtures/README.md`.
   Scope: a helper that serves files from `tests/fixtures/<provider>/` through
   a mocked opener, keyed by URL path. A self-test of the helper uses a
   throwaway fixture directory.
-- [ ] **20. `amazon`.**
+- [x] **20. `amazon`.**
   Files: `providers/amazon.py`, `tests/fixtures/amazon/*`,
   `tests/providers/test_amazon.py`.
   Scope: all eight keys, IMDSv2 token flow and IMDSv1 fallback. Base URLs
   `169.254.169.254` and `[fd00:ec2::254]`, probe path `/latest/meta-data/`
   (from `check_aws_imds`).
-- [ ] **21. `microsoft`.**
+- [x] **21. `microsoft`.**
   Files: `providers/microsoft.py`, fixtures, test.
   Scope: `Metadata: true` header, `image-id` unavailable case. Base URLs
   `169.254.169.254` and `[::ffff:169.254.169.254]`, probe path
   `/metadata/instance?api-version=2021-02-01` (from `check_azure_imds`).
-- [ ] **22. `google`.**
+- [x] **22. `google`.**
   Files: `providers/google.py`, fixtures, test.
   Scope: `Metadata-Flavor: Google`, uses `basename` and `strip_zone_suffix`.
   Base URLs in order: `metadata.google.internal`, `169.254.169.254`,
   `[::ffff:169.254.169.254]`. Probe path `/computeMetadata/v1/` (from
   `check_gcp_imds`).
-- [ ] **23. `oracle`.**
+- [x] **23. `oracle`.**
   Files: `providers/oracle.py`, fixtures, test.
   Scope: `Authorization: Bearer Oracle`, `/opc/v2/` paths, separate VNIC
   document, `public-ip` raises `KeyNotAvailable`. Verifies the endpoints
   (open item in `DESIGN.md` section 15).
-- [ ] **24. `alibaba`.**
+- [x] **24. `alibaba`.**
   Files: `providers/alibaba.py`, fixtures, test.
   Scope: base address `100.100.100.200`, token flow with
   `X-aliyun-ecs-metadata-token`, plain fallback, text documents. Verifies the
   endpoints (open item in `DESIGN.md` section 15).
-- [ ] **25. Built-in registration and matrix test.**
+- [x] **25. Built-in registration and matrix test.**
   Files: `providers/__init__.py`, `tests/providers/test_matrix.py`.
   Scope: register the five providers at import time in the fixed order
   `amazon`, `microsoft`, `google`, `oracle`, `alibaba`. The matrix test
