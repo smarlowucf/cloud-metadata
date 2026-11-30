@@ -14,7 +14,7 @@ the same standard values with the same command everywhere:
 ```
 $ cloud-metadata provider
 amazon
-$ cloud-metadata get private-ip
+$ cloud-metadata get private-ipv4
 10.0.1.25
 $ cloud-metadata get region
 eu-central-1
@@ -37,7 +37,7 @@ cm.get("instance-id")
 - Automatic cloud detection, building on the detection code in
   `registration-engine`.
 - A simple per-cloud table of JMESPath expressions that maps each standard
-  key (for example `private-ip`) to the right field in that cloud's metadata.
+  key (for example `private-ipv4`) to the right field in that cloud's metadata.
 - Initial support for AWS, Azure, Google Cloud, Oracle Cloud Infrastructure
   and Alibaba Cloud.
 - A `register()` function so a new cloud can be plugged in at runtime

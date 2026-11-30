@@ -129,7 +129,7 @@ ProviderSpec(
     },
     keys={
         "instance-id": ("identity", "instanceId"),
-        "public-ip": ("public-ipv4", None),
+        "public-ipv4": ("public-ipv4", None),
     },
 )
 ```
@@ -155,8 +155,8 @@ the offending field. Checks:
 
 Standard keys for v1:
 
-`instance-id`, `instance-type`, `region`, `zone`, `private-ip`,
-`public-ip`, `hostname`, `image-id`
+`instance-id`, `instance-type`, `region`, `zone`, `private-ipv4`,
+`public-ipv4`, `hostname`, `image-id`
 
 A provider may leave a key unmapped. A mapped key whose value is empty on
 the instance also counts as unavailable. Both raise `KeyNotAvailable`.
@@ -171,19 +171,19 @@ by captures from real instances:
 | instance-type | `instanceType` | `compute.vmSize` | `basename(machineType)` | `shape` | text document `instance/instance-type` |
 | region | `region` | `compute.location` | `strip_zone_suffix(basename(zone))` | `canonicalRegionName` | text document `region-id` |
 | zone | `availabilityZone` | `compute.zone` | `basename(zone)` | `availabilityDomain` | text document `zone-id` |
-| private-ip | `privateIp` | `network.interface[0].ipv4.ipAddress[0].privateIpAddress` | `networkInterfaces[0].ip` | VNIC document, `[0].privateIp` | text document `private-ipv4` |
-| public-ip | text document `public-ipv4` | `network.interface[0].ipv4.ipAddress[0].publicIpAddress` | `networkInterfaces[0].accessConfigs[0].externalIp` | not exposed | text document `public-ipv4` |
+| private-ipv4 | `privateIp` | `network.interface[0].ipv4.ipAddress[0].privateIpAddress` | `networkInterfaces[0].ip` | VNIC document, `[0].privateIp` | text document `private-ipv4` |
+| public-ipv4 | text document `public-ipv4` | `network.interface[0].ipv4.ipAddress[0].publicIpAddress` | `networkInterfaces[0].accessConfigs[0].externalIp` | not exposed | text document `public-ipv4` |
 | hostname | text document `hostname` | `compute.osProfile.computerName` | `hostname` | `hostname` | text document `hostname` |
 | image-id | `imageId` | `compute.storageProfile.imageReference.id`, empty for marketplace images | `image` | `image` | text document `image-id` |
 
 Known gaps:
 
-- OCI does not expose a public IP through IMDS, so `public-ip` is unavailable
+- OCI does not expose a public IP through IMDS, so `public-ipv4` is unavailable
   there. No external service is called to work around this.
 - Azure reports an image ID only for images addressed by resource ID (custom
   or gallery images). Marketplace images report an empty value, so `image-id`
   is unavailable for them.
-- Alibaba `public-ip` uses `public-ipv4`, the public address of the primary
+- Alibaba `public-ipv4` uses `public-ipv4`, the public address of the primary
   network interface. The `eipv4` path (an attached Elastic IP) is not mapped.
 - Google `zone` and `region` values come from resource paths and need the
   helper functions below. An empty `hostname`, `image` or external IP is
@@ -263,7 +263,7 @@ The result is cached for the life of the process.
 import cloud_metadata as cm
 
 cm.detect_provider()                  # "amazon", "microsoft", ...
-cm.get("private-ip")                  # str
+cm.get("private-ipv4")                  # str
 cm.get("region", provider="google", timeout=5)
 cm.query("compute.tags")              # JMESPath against the provider's primary document
 cm.raw()                              # the provider's primary document, unevaluated
@@ -411,5 +411,5 @@ The commit-level breakdown, with one pull request per phase, is in
   Python 3.11 and later flavours on SLE 15 SPx, Leap and Tumbleweed.
 - Replace the documentation-derived test fixtures with captures from real
   instances (section 14).
-- Check `public-ip` for Alibaba on an instance with an Elastic IP, to confirm
+- Check `public-ipv4` for Alibaba on an instance with an Elastic IP, to confirm
   that `public-ipv4` is the right path (section 6).

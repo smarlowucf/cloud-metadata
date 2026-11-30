@@ -30,7 +30,9 @@ from cloud_metadata.providers._spec import STANDARD_KEYS
 FIXTURES = {
     "amazon": {
         "identity": "identity.json",
+        "local-ipv4": "local-ipv4.txt",
         "public-ipv4": "public-ipv4.txt",
+        "ipv6": "ipv6.txt",
         "hostname": "hostname.txt",
     },
     "microsoft": {"instance": "instance.json"},
@@ -50,8 +52,16 @@ FIXTURES = {
 
 # Standard keys that a provider cannot return for its fixture, and why.
 UNAVAILABLE = {
-    "oracle": {"public-ip"},  # IMDS does not expose a public IP
-    "microsoft": {"image-id"},  # marketplace images have an empty image ID
+    # EC2 has no private IPv6 address
+    "amazon": {"private-ipv6"},
+    # marketplace images have an empty image ID
+    "microsoft": {"image-id"},
+    # the documentation does not say if ipv6s is internal or external
+    "google": {"private-ipv6", "public-ipv6"},
+    # IMDS exposes no public addresses
+    "oracle": {"public-ipv4", "public-ipv6"},
+    # the IPv6 path contains the MAC address, which a static path cannot hold
+    "alibaba": {"private-ipv6", "public-ipv6"},
 }
 
 
@@ -79,8 +89,10 @@ def test_standard_keys():
         "instance-type",
         "region",
         "zone",
-        "private-ip",
-        "public-ip",
+        "private-ipv4",
+        "private-ipv6",
+        "public-ipv4",
+        "public-ipv6",
         "hostname",
         "image-id",
     )

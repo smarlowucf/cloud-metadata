@@ -33,6 +33,7 @@ from cloud_metadata.providers._spec import Document, Probe, ProviderSpec
 
 _INSTANCE = "/metadata/instance?api-version=2021-02-01"
 _NIC = "network.interface[0].ipv4.ipAddress[0]"
+_NIC6 = "network.interface[0].ipv6.ipAddress[0]"
 
 SPEC = ProviderSpec(
     name="microsoft",
@@ -46,8 +47,10 @@ SPEC = ProviderSpec(
         "instance-type": ("instance", "compute.vmSize"),
         "region": ("instance", "compute.location"),
         "zone": ("instance", "compute.zone"),
-        "private-ip": ("instance", f"{_NIC}.privateIpAddress"),
-        "public-ip": ("instance", f"{_NIC}.publicIpAddress"),
+        "private-ipv4": ("instance", f"{_NIC}.privateIpAddress"),
+        "private-ipv6": ("instance", f"{_NIC6}.privateIpAddress"),
+        "public-ipv4": ("instance", f"{_NIC}.publicIpAddress"),
+        "public-ipv6": ("instance", f"{_NIC6}.publicIpAddress"),
         "hostname": ("instance", "compute.osProfile.computerName"),
         "image-id": ("instance", "compute.storageProfile.imageReference.id"),
     },

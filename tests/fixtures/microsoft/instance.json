@@ -45,7 +45,12 @@
           ]
         },
         "ipv6": {
-          "ipAddress": []
+          "ipAddress": [
+            {
+              "privateIpAddress": "fd00:db8:1::4",
+              "publicIpAddress": "2001:db8:10::4"
+            }
+          ]
         },
         "macAddress": "000D3A36DDED"
       }

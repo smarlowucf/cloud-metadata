@@ -29,8 +29,10 @@ STANDARD_KEYS = (
     "instance-type",
     "region",
     "zone",
-    "private-ip",
-    "public-ip",
+    "private-ipv4",
+    "private-ipv6",
+    "public-ipv4",
+    "public-ipv6",
     "hostname",
     "image-id",
 )

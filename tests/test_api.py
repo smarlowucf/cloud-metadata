@@ -105,7 +105,7 @@ def test_get_unknown_provider(cloud):
 
 def test_get_unmapped_key(cloud):
     with pytest.raises(cm.KeyNotAvailable):
-        cm.get("public-ip")
+        cm.get("public-ipv4")
 
 
 def test_get_not_detected(imds, monkeypatch, tmp_path):
@@ -177,7 +177,8 @@ def test_keys_for_builtin_does_not_use_the_network(imds):
         "instance-type",
         "region",
         "zone",
-        "private-ip",
+        "private-ipv4",
+        "private-ipv6",
         "hostname",
         "image-id",
     )

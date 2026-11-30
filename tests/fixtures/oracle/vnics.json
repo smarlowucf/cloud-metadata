@@ -6,6 +6,9 @@
     "macAddr": "02:00:17:00:00:01",
     "virtualRouterIp": "10.0.0.1",
     "subnetCidrBlock": "10.0.0.0/24",
-    "nicIndex": 0
+    "nicIndex": 0,
+    "ipv6Addresses": [
+      "fd00:db8:0:1::2"
+    ]
   }
 ]

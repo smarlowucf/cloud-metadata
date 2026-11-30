@@ -363,7 +363,7 @@ def keyed_spec():
         },
         keys={
             "instance-id": ("identity", "instanceId"),
-            "private-ip": ("identity", "network[0].ip"),
+            "private-ipv4": ("identity", "network[0].ip"),
             "tags": ("identity", "tags"),
             "empty": ("identity", "empty"),
             "missing": ("identity", "nope"),
@@ -390,7 +390,7 @@ def served(imds):
 
 def test_resolve_json_expression(served):
     assert engine.resolve(keyed_spec(), "instance-id") == "i-1"
-    assert engine.resolve(keyed_spec(), "private-ip") == "10.0.0.5"
+    assert engine.resolve(keyed_spec(), "private-ipv4") == "10.0.0.5"
 
 
 def test_resolve_text_document_uses_whole_body(served):
@@ -442,7 +442,7 @@ def test_other_failures_stay_metadata_unavailable(imds):
 def test_documents_are_fetched_once_per_process(served):
     spec = keyed_spec()
     engine.resolve(spec, "instance-id")
-    engine.resolve(spec, "private-ip")
+    engine.resolve(spec, "private-ipv4")
     engine.resolve(spec, "tags")
     assert served.count("GET", f"{BASE}/identity") == 1
 

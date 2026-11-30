@@ -21,6 +21,7 @@ import pytest
 
 from cloud_metadata import detect, engine
 from cloud_metadata.errors import KeyNotAvailable
+from cloud_metadata.providers._spec import STANDARD_KEYS
 from cloud_metadata.providers.google import SPEC
 
 DNS = "http://metadata.google.internal"
@@ -33,8 +34,8 @@ EXPECTED = {
     "instance-type": "e2-medium",
     "region": "us-central1",
     "zone": "us-central1-a",
-    "private-ip": "10.128.0.5",
-    "public-ip": "203.0.113.30",
+    "private-ipv4": "10.128.0.5",
+    "public-ipv4": "203.0.113.30",
     "hostname": "example-vm.us-central1-a.c.example-project.internal",
     "image-id": "projects/debian-cloud/global/images/debian-12-bookworm-v20260101",
 }
@@ -51,8 +52,9 @@ def test_every_standard_key_resolves(gce, key, value):
     assert engine.resolve(SPEC, key) == value
 
 
-def test_all_standard_keys_are_mapped():
+def test_ipv6_keys_are_unmapped():
     assert set(SPEC.keys) == set(EXPECTED)
+    assert set(STANDARD_KEYS) - set(SPEC.keys) == {"private-ipv6", "public-ipv6"}
 
 
 def test_metadata_flavor_header_is_sent(gce):
@@ -73,9 +75,9 @@ def test_falls_back_to_ipv4_then_mapped_ipv6(imds):
 
 def test_instance_without_external_ip_has_no_public_ip(imds):
     imds.add_fixture("GET", DNS + PATH, "google", "instance-private.json")
-    with pytest.raises(KeyNotAvailable, match="public-ip"):
-        engine.resolve(SPEC, "public-ip")
-    assert engine.resolve(SPEC, "private-ip") == "10.128.0.5"
+    with pytest.raises(KeyNotAvailable, match="public-ipv4"):
+        engine.resolve(SPEC, "public-ipv4")
+    assert engine.resolve(SPEC, "private-ipv4") == "10.128.0.5"
 
 
 def test_empty_image_is_not_available(imds):
@@ -92,3 +94,10 @@ def test_detected_through_probe(imds):
 def test_dmi_values():
     assert detect.match_dmi_text("Google Compute Engine", (SPEC,)) == "google"
     assert detect.match_dmi_text("Google", (SPEC,)) == "google"
+
+
+@pytest.mark.parametrize("key", ["private-ipv6", "public-ipv6"])
+def test_ipv6_keys_are_not_available(gce, key):
+    with pytest.raises(KeyNotAvailable, match=f"'{key}' is not available"):
+        engine.resolve(SPEC, key)
+    assert gce.count() == 0

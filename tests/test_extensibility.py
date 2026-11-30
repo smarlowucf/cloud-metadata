@@ -52,7 +52,7 @@ def fake_spec(**overrides):
         "keys": {
             "instance-id": ("instance", "id"),
             "region": ("instance", "location.region"),
-            "private-ip": ("instance", "nics[0].ip"),
+            "private-ipv4": ("instance", "nics[0].ip"),
             "hostname": ("hostname", None),
             "rack": ("instance", "rack"),
         },
@@ -113,7 +113,7 @@ def test_detected_through_dmi_and_queried(fake_cloud, dmi):
     assert cm.detect_provider() == "fakecloud"
     assert cm.get("instance-id") == "fake-1"
     assert cm.get("region") == "mars-1"
-    assert cm.get("private-ip") == "10.9.8.7"
+    assert cm.get("private-ipv4") == "10.9.8.7"
     assert cm.get("hostname") == "fake-host"
 
 
@@ -143,7 +143,7 @@ def test_query_raw_and_keys_work(fake_cloud):
     assert cm.keys(provider="fakecloud") == (
         "instance-id",
         "region",
-        "private-ip",
+        "private-ipv4",
         "hostname",
         "rack",
     )
@@ -159,7 +159,7 @@ def test_empty_and_unmapped_keys_are_not_available(fake_cloud):
     with pytest.raises(cm.KeyNotAvailable, match="no value"):
         cm.get("rack", provider="fakecloud")
     with pytest.raises(cm.KeyNotAvailable, match="not available"):
-        cm.get("public-ip", provider="fakecloud")
+        cm.get("public-ipv4", provider="fakecloud")
 
 
 def test_duplicate_name_is_rejected_without_replace(fake_cloud):
