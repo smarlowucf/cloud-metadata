@@ -218,7 +218,7 @@ Done when: tests cover each cloud's DMI match, IMDS confirm and fallback,
   URL) and returns true if any returns `200`. It replaces the three
   `check_*_imds` functions in the old code. Tests include an IMDSv2-only fake
   that answers `401` to unauthenticated requests. Mocked `urlopen`.
-- [ ] **18. Detection orchestration.**
+- [x] **18. Detection orchestration.**
   Files: `detect.py`, `tests/test_detect.py`.
   Scope: the order in `DESIGN.md` section 8: `CLOUD_METADATA_PROVIDER`
   override (must be registered), DMI, IMDS confirm (warn and trust DMI when
