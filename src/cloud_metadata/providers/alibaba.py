@@ -24,8 +24,13 @@ so every key has its own text document. Paths, the token flow and the address
 follow
 https://www.alibabacloud.com/help/en/ecs/user-guide/view-instance-metadata
 
-``public-ip`` maps to ``public-ipv4``, the public address of the primary
-network interface. ``eipv4`` (an attached Elastic IP) is not mapped.
+``public-ipv4`` is the public address of the primary network interface.
+``eipv4`` (an attached Elastic IP) is not mapped.
+
+IPv6 is not mapped. The addresses live at
+``network/interfaces/macs/<mac>/ipv6s``, and the MAC address is only known at
+run time. A spec path is static, so ``private-ipv6`` and ``public-ipv6`` stay
+unavailable.
 """
 
 from cloud_metadata.providers._spec import Auth, Document, Probe, ProviderSpec
@@ -58,8 +63,8 @@ SPEC = ProviderSpec(
         "instance-type": ("instance-type", None),
         "region": ("region-id", None),
         "zone": ("zone-id", None),
-        "private-ip": ("private-ipv4", None),
-        "public-ip": ("public-ipv4", None),
+        "private-ipv4": ("private-ipv4", None),
+        "public-ipv4": ("public-ipv4", None),
         "hostname": ("hostname", None),
         "image-id": ("image-id", None),
     },

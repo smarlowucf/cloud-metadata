@@ -21,6 +21,7 @@ import pytest
 
 from cloud_metadata import detect, engine
 from cloud_metadata.errors import KeyNotAvailable, MetadataUnavailable
+from cloud_metadata.providers._spec import STANDARD_KEYS
 from cloud_metadata.providers.amazon import SPEC
 
 V4 = "http://169.254.169.254"
@@ -32,8 +33,9 @@ EXPECTED = {
     "instance-type": "t3.micro",
     "region": "eu-central-1",
     "zone": "eu-central-1a",
-    "private-ip": "10.0.1.25",
-    "public-ip": "203.0.113.10",
+    "private-ipv4": "10.0.1.25",
+    "public-ipv4": "203.0.113.10",
+    "public-ipv6": "2001:db8:1234:1a00::25",
     "hostname": "ip-10-0-1-25.eu-central-1.compute.internal",
     "image-id": "ami-0123456789abcdef0",
 }
@@ -51,6 +53,10 @@ def aws(imds):
         "identity.json",
         **needs_token,
     )
+    for path, fixture in (("local-ipv4", "local-ipv4.txt"), ("ipv6", "ipv6.txt")):
+        imds.add_fixture(
+            "GET", f"{V4}/latest/meta-data/{path}", "amazon", fixture, **needs_token
+        )
     imds.add_fixture(
         "GET",
         f"{V4}/latest/meta-data/public-ipv4",
@@ -74,8 +80,9 @@ def test_every_standard_key_resolves(aws, key, value):
     assert engine.resolve(SPEC, key) == value
 
 
-def test_all_standard_keys_are_mapped():
+def test_all_standard_keys_but_private_ipv6_are_mapped():
     assert set(SPEC.keys) == set(EXPECTED)
+    assert set(STANDARD_KEYS) - set(SPEC.keys) == {"private-ipv6"}
 
 
 def test_token_is_requested_once_for_all_keys(aws):
@@ -116,8 +123,8 @@ def test_ipv6_endpoint_is_used_when_ipv4_is_unreachable(imds):
 
 def test_no_public_ip_is_key_not_available(aws):
     aws.routes[("GET", f"{V4}/latest/meta-data/public-ipv4")] = [(404, "")]
-    with pytest.raises(KeyNotAvailable, match="public-ip"):
-        engine.resolve(SPEC, "public-ip")
+    with pytest.raises(KeyNotAvailable, match="public-ipv4"):
+        engine.resolve(SPEC, "public-ipv4")
 
 
 def test_service_failure_is_metadata_unavailable(imds):
@@ -138,3 +145,28 @@ def test_dmi_values_match(vendor):
 
 def test_hypervisor_vendor_alone_does_not_match():
     assert detect.match_dmi_text("QEMU", (SPEC,)) is None
+
+
+def test_private_ipv6_is_not_available_and_makes_no_request(aws):
+    with pytest.raises(KeyNotAvailable, match="'private-ipv6' is not available"):
+        engine.resolve(SPEC, "private-ipv6")
+    assert aws.count() == 0
+
+
+def test_ipv6_only_instance_has_no_private_ipv4(aws):
+    aws.routes[("GET", f"{V4}/latest/meta-data/local-ipv4")] = [(404, "")]
+    with pytest.raises(KeyNotAvailable, match="private-ipv4"):
+        engine.resolve(SPEC, "private-ipv4")
+    assert engine.resolve(SPEC, "public-ipv6") == "2001:db8:1234:1a00::25"
+
+
+def test_instance_without_ipv6_has_no_public_ipv6(aws):
+    aws.routes[("GET", f"{V4}/latest/meta-data/ipv6")] = [(404, "")]
+    with pytest.raises(KeyNotAvailable, match="public-ipv6"):
+        engine.resolve(SPEC, "public-ipv6")
+
+
+def test_private_ipv4_ignores_the_identity_document_private_ip(aws):
+    # privateIp in the identity document holds the IPv6 address on IPv6-only
+    # instances, so it must not be used for the IPv4 key.
+    assert "privateIp" not in str(SPEC.keys)

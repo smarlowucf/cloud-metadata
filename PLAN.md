@@ -70,6 +70,7 @@ Rules for ported code:
 | 7 | Extensibility | 31 | Runtime `register()` proven by test |
 | 8 | Quality | 32 | Coverage and Python version matrix |
 | 9 | Docs and packaging | 33-35 | README, RPM spec, smoke test |
+| 10 | IPv4 and IPv6 keys | 36-39 | Address family is part of the key name |
 
 Phase 4 uses fake specs in its tests, so detection does not wait for the real
 providers in phase 5.
@@ -363,6 +364,30 @@ Done when: `rpmlint` is clean and a clean-venv install passes the smoke test.
   `rpmbuild` and `rpmspec` are not available on the development machine, so
   the spec is documented as unbuilt and unlinted in the README and `DESIGN.md`,
   and the open items now say to run `osc build` and `rpmlint`.
+## PR 10: IPv4 and IPv6 keys (after design phase 9)
+
+Done when: every provider reports the IPv4 and IPv6 address keys separately,
+and the gaps are documented.
+
+- [x] **36. Replace `private-ip` and `public-ip` with IPv4 and IPv6 keys.**
+  Files: `providers/_spec.py`, the five provider modules, fixtures, tests.
+  Scope: `STANDARD_KEYS` becomes `private-ipv4`, `private-ipv6`, `public-ipv4`
+  and `public-ipv6`. AWS `private-ipv4` moves to `local-ipv4`, and
+  `public-ipv6` maps to `ipv6`. Azure maps both IPv6 keys. Oracle maps
+  `private-ipv6` to the VNIC `ipv6Addresses`. Alibaba IPv6 stays unmapped, and
+  Google IPv6 is mapped in step 39 (see `DESIGN.md` section 6).
+- [x] **37. Oracle IPv6-only endpoint.**
+  Files: `providers/oracle.py`, `tests/providers/test_oracle.py`.
+  Scope: add `[fd00:c1::a9fe:a9fe]` as a base URL for IPv6-only VNICs.
+- [x] **38. Document the IPv4 and IPv6 keys.**
+  Files: `DESIGN.md`, `README.md`, `PLAN.md`.
+- [x] **39. Map Google IPv6 by address range.**
+  Files: `functions.py`, `providers/google.py`, fixtures, tests, docs.
+  Scope: `ipv6_private` and `ipv6_public` JMESPath helpers pick the first
+  unique local (`fc00::/7`) or global unicast (`2000::/3`) address from
+  `networkInterfaces[0].ipv6s`. The JSON shape is unconfirmed, so the helpers
+  accept a string or a list, with or without a prefix length.
+
 ---
 
 ## Cross-cutting decisions

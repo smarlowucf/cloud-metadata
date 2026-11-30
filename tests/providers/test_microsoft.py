@@ -21,6 +21,7 @@ import pytest
 
 from cloud_metadata import detect, engine
 from cloud_metadata.errors import KeyNotAvailable, MetadataUnavailable
+from cloud_metadata.providers._spec import STANDARD_KEYS
 from cloud_metadata.providers.microsoft import SPEC
 
 V4 = "http://169.254.169.254"
@@ -32,8 +33,10 @@ EXPECTED = {
     "instance-type": "Standard_D2s_v5",
     "region": "westeurope",
     "zone": "1",
-    "private-ip": "10.144.133.132",
-    "public-ip": "203.0.113.20",
+    "private-ipv4": "10.144.133.132",
+    "private-ipv6": "fd00:db8:1::4",
+    "public-ipv4": "203.0.113.20",
+    "public-ipv6": "2001:db8:10::4",
     "hostname": "examplevmname",
 }
 
@@ -51,6 +54,7 @@ def test_standard_keys_resolve(azure, key, value):
 
 def test_all_standard_keys_are_mapped():
     assert set(SPEC.keys) == {*EXPECTED, "image-id"}
+    assert set(SPEC.keys) == set(STANDARD_KEYS)
 
 
 def test_metadata_header_is_sent(azure):
@@ -74,7 +78,7 @@ def test_custom_image_id_resolves(imds):
     assert engine.resolve(SPEC, "image-id").endswith("/images/my-image")
 
 
-@pytest.mark.parametrize("key", ["zone", "public-ip"])
+@pytest.mark.parametrize("key", ["zone", "public-ipv4", "private-ipv6", "public-ipv6"])
 def test_empty_values_are_not_available(imds, key):
     imds.add_fixture("GET", V4 + PATH, "microsoft", "instance-custom-image.json")
     with pytest.raises(KeyNotAvailable):

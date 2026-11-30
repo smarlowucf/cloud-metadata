@@ -141,7 +141,7 @@ def build_parser() -> argparse.ArgumentParser:
         "raw": _raw,
     }
     helps = {
-        "get": "print the value of a standard key, for example private-ip",
+        "get": "print the value of a standard key, for example private-ipv4",
         "provider": "print the detected cloud provider",
         "keys": "print the standard keys the provider supports",
         "query": "evaluate a JMESPath expression against a metadata document",

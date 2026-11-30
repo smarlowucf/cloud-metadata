@@ -87,7 +87,7 @@ def detect_provider(*, timeout: float | None = None) -> str:
 
 
 def get(key: str, *, provider: str | None = None, timeout: float | None = None) -> str:
-    """Return the value of a standard key, for example ``"private-ip"``.
+    """Return the value of a standard key, for example ``"private-ipv4"``.
 
     Args:
         key: One of :data:`STANDARD_KEYS`.
