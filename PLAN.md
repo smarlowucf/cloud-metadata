@@ -341,7 +341,7 @@ Done when: all gates are green.
 
 Done when: `rpmlint` is clean and a clean-venv install passes the smoke test.
 
-- [ ] **33. README.**
+- [x] **33. README.**
   Files: `README.md`.
   Scope: install, CLI and API usage, provider and key table, known gaps (OCI
   public IP, Azure image ID), Python interpreter size note, exit codes.
