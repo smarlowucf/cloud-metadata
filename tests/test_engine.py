@@ -633,3 +633,14 @@ def test_missing_dependent_document_means_key_not_available(imds):
     imds.add("GET", f"{BASE}/net/aa/ipv6s", status=404)
     with pytest.raises(KeyNotAvailable, match="no value"):
         engine.resolve(mac_spec(), "ipv6s")
+
+
+def test_expression_on_a_text_document_uses_the_string(imds):
+    imds.add("GET", f"{BASE}/hostname", "[2408::1]\n")
+    spec = make_spec(
+        documents={"hostname": Document("/hostname", "text")},
+        keys={"ip": ("hostname", "first_ipv6(@)"), "none": ("hostname", "first_ipv4")},
+    )
+    assert engine.resolve(spec, "ip") == "2408::1"
+    with pytest.raises(KeyNotAvailable):
+        engine.resolve(spec, "none")
