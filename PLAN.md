@@ -347,10 +347,13 @@ Done when: `rpmlint` is clean and a clean-venv install passes the smoke test.
   public IP, Azure image ID), Python interpreter size note, exit codes.
   Also add `readme = "README.md"` to `pyproject.toml` (left out in step 2
   because `poetry build` fails while the file is missing).
-- [ ] **34. RPM spec.**
+- [x] **34. RPM spec.**
   Files: `python-cloud-metadata.spec`.
   Scope: as in `DESIGN.md` section 12. Resolves the Python 3.11 flavour
   macro (open item).
+  The spec skips Python flavours older than 3.11 with `%sle15_python_module_pythons`
+  and per-package `skip_python*` macros. The sdist now includes `tests/`, so
+  `%check` can run the suite (`include` in `[tool.poetry]`).
 - [ ] **35. Packaging verification and open items.**
   Files: `DESIGN.md` (section 15), optional `python-cloud-metadata.changes`.
   Scope: run `rpmlint` if available, install the wheel into a clean venv and
