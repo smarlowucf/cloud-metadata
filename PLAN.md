@@ -328,11 +328,14 @@ Done when: a fake provider is detected and queried with no engine change.
 
 Done when: all gates are green.
 
-- [ ] **32. Coverage and Python matrix.**
+- [x] **32. Coverage and Python matrix.**
   Files: `pyproject.toml`, `Makefile`, `.github/workflows/ci.yml`.
   Scope: `pytest-cov` with a coverage report (no threshold yet), CI matrix for
   Python 3.11, 3.12 and 3.13, and any remaining ruff findings. The gates have
   run since PR 1, so this PR should be small.
+  Coverage is 100% (line and branch) after this step, so the PR also adds the
+  two missing tests and narrows `_fetch_token` to take the `Auth`. No
+  threshold is enforced.
 
 ## PR 9: Docs and packaging (design phase 9)
 

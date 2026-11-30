@@ -553,3 +553,12 @@ def test_engine_expressions_can_use_custom_functions(imds):
     assert engine.resolve(spec, "region") == "us-central1"
     with pytest.raises(KeyNotAvailable):
         engine.resolve(spec, "nothing")
+
+
+def test_expired_token_that_cannot_be_refetched_falls_back_to_plain_request(imds):
+    imds.add("PUT", TOKEN_URL, "old")
+    imds.add("PUT", TOKEN_URL, status=403)
+    imds.add("GET", f"{V4}/a", status=401)
+    imds.add("GET", f"{V4}/a", "plain")
+    assert engine.request(aws_like_spec(), "/a").body == "plain"
+    assert "x-aws-ec2-metadata-token" not in imds.headers_of(imds.count() - 1)
