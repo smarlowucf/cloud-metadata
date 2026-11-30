@@ -302,7 +302,7 @@ Done when: CLI tests check output and exit codes.
 - [x] **28. `get` command.**
   Files: `cli.py`, `tests/test_cli.py`.
   Scope: `get <key>`, bare value on stdout, exit codes 2, 3 and 4.
-- [ ] **29. `query` and `raw`.**
+- [x] **29. `query` and `raw`.**
   Files: `cli.py`, `tests/test_cli.py`.
   Scope: `query '<jmespath>' [--document NAME]` and `raw [--document NAME]`.
   Non-string results print as JSON.
