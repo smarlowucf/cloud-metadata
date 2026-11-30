@@ -21,6 +21,7 @@
 
 import io
 import urllib.error
+from pathlib import Path
 
 import pytest
 
@@ -42,6 +43,9 @@ class FakeResponse:
         return False
 
 
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
 class FakeImds:
     """Routes requests by ``(method, url)``.
 
@@ -53,6 +57,7 @@ class FakeImds:
         self.routes = {}
         self.required_headers = {}
         self.calls = []
+        self.fixtures_root = FIXTURES
 
     def add(  # noqa: PLR0913
         self, method, url, body="", *, status=200, error=None, require_header=None
@@ -66,6 +71,11 @@ class FakeImds:
         self.routes.setdefault((method, url), []).append(outcome)
         if require_header:
             self.required_headers[(method, url)] = require_header
+
+    def add_fixture(self, method, url, provider, filename, **kwargs):
+        """Serve ``tests/fixtures/<provider>/<filename>`` for ``(method, url)``."""
+        body = (self.fixtures_root / provider / filename).read_text()
+        self.add(method, url, body, **kwargs)
 
     def count(self, method=None, url=None):
         return sum(
