@@ -109,7 +109,7 @@ Done when: `poetry build` and `ruff check` pass, and CI is green.
 Done when: tests cover URL building (IPv4, IPv6, DNS), scheme rejection and
 every validation error.
 
-- [ ] **5. Exception hierarchy.**
+- [x] **5. Exception hierarchy.**
   Files: `errors.py`, `tests/test_errors.py`.
   Scope: `CloudMetadataError` and the three subclasses from `DESIGN.md`
   section 9. Tests check the inheritance and that messages are kept.
