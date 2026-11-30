@@ -354,14 +354,15 @@ Done when: `rpmlint` is clean and a clean-venv install passes the smoke test.
   The spec skips Python flavours older than 3.11 with `%sle15_python_module_pythons`
   and per-package `skip_python*` macros. The sdist now includes `tests/`, so
   `%check` can run the suite (`include` in `[tool.poetry]`).
-- [ ] **35. Packaging verification and open items.**
-  Files: `DESIGN.md` (section 15), optional `python-cloud-metadata.changes`.
-  Scope: run `rpmlint` if available, install the wheel into a clean venv and
-  run `cloud-metadata keys` and `python -c "import cloud_metadata"`, decide
-  on the `.changes` file, and close or update every item in `DESIGN.md`
-  section 15. If there is no SUSE build host, say in the README that the spec
-  is unbuilt.
-
+- [x] **35. Packaging verification and open items.**
+  Files: `DESIGN.md` (sections 12 and 15), `README.md`,
+  `python-cloud-metadata.changes`.
+  Scope: install the wheel into a clean venv and run `cloud-metadata keys`,
+  `cloud-metadata --help` and `python -c "import cloud_metadata"` (done), add
+  the `.changes` file, and update `DESIGN.md` section 15. `rpmlint`,
+  `rpmbuild` and `rpmspec` are not available on the development machine, so
+  the spec is documented as unbuilt and unlinted in the README and `DESIGN.md`,
+  and the open items now say to run `osc build` and `rpmlint`.
 ---
 
 ## Cross-cutting decisions

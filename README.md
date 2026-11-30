@@ -170,8 +170,12 @@ services are link-local.
 
 `python-cloud-metadata.spec` is a SUSE multibuild Python spec. It builds the
 package for each Python flavour that is 3.11 or later and installs
-`/usr/bin/cloud-metadata` through `update-alternatives`. It is described in
+`/usr/bin/cloud-metadata` through `update-alternatives`.
+`python-cloud-metadata.changes` is the changelog for OBS. The details are in
 `DESIGN.md` section 12.
+
+**The spec has not been built or linted yet.** Build it with `osc build` and
+run `rpmlint` on the result before relying on it.
 
 ## Development
 
