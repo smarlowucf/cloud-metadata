@@ -30,7 +30,8 @@ import os
 from collections.abc import Iterable
 from pathlib import Path
 
-from cloud_metadata import providers
+from cloud_metadata import _http, engine, providers
+from cloud_metadata.errors import MetadataUnavailable
 from cloud_metadata.providers._spec import ProviderSpec
 
 logger = logging.getLogger(__name__)
@@ -71,3 +72,20 @@ def check_dmi_files(specs: Iterable[ProviderSpec] | None = None) -> str | None:
         if name is not None:
             return name
     return None
+
+
+def check_imds(spec: ProviderSpec, *, timeout: float = _http.DEFAULT_TIMEOUT) -> bool:
+    """Return True if the provider's metadata service answers a probe.
+
+    Each probe path is requested through :func:`cloud_metadata.engine.request`,
+    so it uses the provider's headers, token flow and every base URL. Any
+    successful response counts. A provider without probes never matches.
+    """
+    for probe in spec.probes:
+        try:
+            engine.request(spec, probe.path, timeout=timeout)
+        except MetadataUnavailable as err:
+            logger.debug("%s: probe %s failed: %s", spec.name, probe.path, err)
+            continue
+        return True
+    return False

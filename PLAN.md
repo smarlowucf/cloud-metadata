@@ -211,7 +211,7 @@ Done when: tests cover each cloud's DMI match, IMDS confirm and fallback,
   spec's `dmi_match`. Return `str | None`. Ported from `check_dmi_files`:
   keep the copyright notice and skip unreadable files. Tests use `tmp_path`
   and fake specs.
-- [ ] **17. IMDS probe loop.**
+- [x] **17. IMDS probe loop.**
   Files: `detect.py`, `tests/test_detect_imds.py`.
   Scope: one function that sends each of a spec's `probes` through the
   engine request path from step 12 (headers and token flow, over every base
