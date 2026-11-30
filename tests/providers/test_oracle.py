@@ -127,3 +127,19 @@ def test_imdsv1_only_path_is_not_used(imds):
 )
 def test_dmi_values(value, expected):
     assert detect.match_dmi_text(value, (SPEC,)) == expected
+
+
+def test_ipv6_only_vnic_uses_the_ipv6_endpoint(imds):
+    v6 = "http://[fd00:c1::a9fe:a9fe]"
+    imds.add_fixture("GET", f"{v6}/opc/v2/vnics/", "oracle", "vnics.json")
+    assert engine.resolve(SPEC, "private-ipv6") == "fd00:db8:0:1::2"
+    assert [r.full_url for r in imds.calls] == [
+        f"{BASE}/opc/v2/vnics/",
+        f"{v6}/opc/v2/vnics/",
+    ]
+    assert imds.headers_of(1) == {"authorization": "Bearer Oracle"}
+
+
+def test_ipv6_endpoint_is_probed_for_detection(imds):
+    imds.add("GET", "http://[fd00:c1::a9fe:a9fe]/opc/v2/instance/", "{}")
+    assert detect.check_imds(SPEC) is True
