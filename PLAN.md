@@ -238,7 +238,7 @@ documentation, records fixtures, and removes the "unverified" wording for
 that column in `DESIGN.md` section 6. Fixtures stay documentation-derived
 until real captures are available (`DESIGN.md` section 14).
 
-- [ ] **19. Fixture layout and test helper.**
+- [x] **19. Fixture layout and test helper.**
   Files: `tests/conftest.py`, `tests/fixtures/README.md`.
   Scope: a helper that serves files from `tests/fixtures/<provider>/` through
   a mocked opener, keyed by URL path. A self-test of the helper uses a
