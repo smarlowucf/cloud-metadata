@@ -17,6 +17,143 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-"""One metadata command and API for every public cloud."""
+"""One metadata command and API for every public cloud.
+
+Example:
+    >>> import cloud_metadata as cm
+    >>> cm.detect_provider()  # doctest: +SKIP
+    'amazon'
+    >>> cm.get("instance-id")  # doctest: +SKIP
+    'i-0123456789abcdef0'
+"""
+
+from cloud_metadata import _http, detect, engine, registry
+from cloud_metadata.errors import (
+    CloudMetadataError,
+    KeyNotAvailable,
+    MetadataUnavailable,
+    ProviderNotDetected,
+)
+from cloud_metadata.providers._spec import (
+    STANDARD_KEYS,
+    Auth,
+    Document,
+    Probe,
+    ProviderSpec,
+)
+from cloud_metadata.registry import register, unregister
 
 __version__ = "0.1.0"
+
+__all__ = [
+    "STANDARD_KEYS",
+    "Auth",
+    "CloudMetadataError",
+    "Document",
+    "KeyNotAvailable",
+    "MetadataUnavailable",
+    "Probe",
+    "ProviderNotDetected",
+    "ProviderSpec",
+    "detect_provider",
+    "get",
+    "keys",
+    "providers",
+    "query",
+    "raw",
+    "register",
+    "unregister",
+]
+
+
+def _timeout(timeout: float | None) -> float:
+    return _http.DEFAULT_TIMEOUT if timeout is None else timeout
+
+
+def _spec(provider: str | None, timeout: float | None) -> ProviderSpec:
+    """Return the named provider, or the detected one if ``provider`` is None."""
+    if provider is None:
+        provider = detect.detect_provider(timeout=_timeout(timeout))
+    return registry.get_spec(provider)
+
+
+def detect_provider(*, timeout: float | None = None) -> str:
+    """Return the name of the cloud provider this process runs on.
+
+    Raises:
+        ProviderNotDetected: If no registered provider matches.
+    """
+    return detect.detect_provider(timeout=_timeout(timeout))
+
+
+def get(key: str, *, provider: str | None = None, timeout: float | None = None) -> str:
+    """Return the value of a standard key, for example ``"private-ip"``.
+
+    Args:
+        key: One of :data:`STANDARD_KEYS`.
+        provider: Provider name. Detected automatically if ``None``.
+        timeout: Seconds to wait for each request. Defaults to 2.
+
+    Raises:
+        ProviderNotDetected: If the provider is unknown or not detected.
+        KeyNotAvailable: If the provider has no value for the key.
+        MetadataUnavailable: If the metadata service cannot be reached.
+    """
+    spec = _spec(provider, timeout)
+    return engine.resolve(spec, key, timeout=_timeout(timeout))
+
+
+def query(
+    expression: str,
+    *,
+    document: str | None = None,
+    provider: str | None = None,
+    timeout: float | None = None,
+) -> object:
+    """Evaluate a JMESPath expression against one of the provider's documents.
+
+    The document defaults to the provider's primary (first) document. The
+    helpers ``basename`` and ``strip_zone_suffix`` are available.
+
+    Raises:
+        ProviderNotDetected: If the provider is unknown or not detected.
+        KeyError: If the provider has no document with that name.
+        ValueError: If the expression is not valid JMESPath.
+        MetadataUnavailable: If the metadata service cannot be reached.
+    """
+    spec = _spec(provider, timeout)
+    return engine.evaluate(spec, expression, document, timeout=_timeout(timeout))
+
+
+def raw(
+    *,
+    document: str | None = None,
+    provider: str | None = None,
+    timeout: float | None = None,
+) -> object:
+    """Return one of the provider's documents as the provider sends it.
+
+    A JSON document is returned parsed and a text document as a string. The
+    document defaults to the provider's primary (first) document.
+    """
+    spec = _spec(provider, timeout)
+    return engine.evaluate(spec, None, document, timeout=_timeout(timeout))
+
+
+def keys(
+    *, provider: str | None = None, timeout: float | None = None
+) -> tuple[str, ...]:
+    """Return the standard keys the provider supports.
+
+    Standard keys come first, in :data:`STANDARD_KEYS` order, followed by any
+    other keys the provider defines. This does not contact the metadata
+    service when ``provider`` is given.
+    """
+    mapped = _spec(provider, timeout).keys
+    standard = tuple(key for key in STANDARD_KEYS if key in mapped)
+    return standard + tuple(key for key in mapped if key not in STANDARD_KEYS)
+
+
+def providers() -> tuple[str, ...]:
+    """Return the names of the registered providers, in registry order."""
+    return registry.names()

@@ -266,6 +266,7 @@ cm.detect_provider()                  # "amazon", "microsoft", ...
 cm.get("private-ip")                  # str
 cm.get("region", provider="google", timeout=5)
 cm.query("compute.tags")              # JMESPath against the provider's primary document
+cm.raw()                              # the provider's primary document, unevaluated
 cm.keys()                             # standard keys the current provider supports
 cm.providers()                        # tuple of registered provider names
 cm.register(spec, replace=False)      # add a provider at runtime
