@@ -88,3 +88,93 @@ def test_key_with_defined_document_is_accepted():
         keys={"region": ("doc", "region")},
     )
     assert spec.keys["region"] == ("doc", "region")
+
+
+def test_amazon_example_is_valid():
+    make_amazon_spec()
+
+
+@pytest.mark.parametrize(
+    "url",
+    ["https://169.254.169.254", "ftp://x", "169.254.169.254", "http://", ""],
+)
+def test_base_urls_must_be_http(url):
+    with pytest.raises(ValueError, match=r"base_urls\[1\]"):
+        ProviderSpec(name="x", base_urls=("http://169.254.169.254", url))
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://169.254.169.254",
+        "http://[fd00:ec2::254]",
+        "http://[::ffff:169.254.169.254]",
+        "http://metadata.google.internal",
+        "http://100.100.100.200",
+    ],
+)
+def test_base_urls_accept_ipv4_ipv6_and_dns(url):
+    assert ProviderSpec(name="x", base_urls=(url,)).base_urls == (url,)
+
+
+def test_probe_path_must_start_with_slash():
+    with pytest.raises(ValueError, match=r"probes\[0\].path"):
+        ProviderSpec(name="x", probes=(Probe("latest/meta-data/"),))
+
+
+def test_probe_must_not_be_a_full_url():
+    with pytest.raises(ValueError, match=r"probes\[0\].path"):
+        ProviderSpec(name="x", probes=(Probe("http://169.254.169.254/x"),))
+
+
+def test_document_path_must_start_with_slash():
+    with pytest.raises(ValueError, match=r"documents\['d'\].path"):
+        ProviderSpec(name="x", documents={"d": Document("d", "json")})
+
+
+def test_document_format_must_be_known():
+    with pytest.raises(ValueError, match=r"documents\['d'\].format.*'xml'"):
+        ProviderSpec(name="x", documents={"d": Document("/d", "xml")})
+
+
+def test_text_document_with_expression_is_rejected():
+    with pytest.raises(ValueError, match=r"keys\['k'\].*text document"):
+        ProviderSpec(
+            name="x",
+            documents={"d": Document("/d", "text")},
+            keys={"k": ("d", "foo")},
+        )
+
+
+def test_text_document_without_expression_is_accepted():
+    ProviderSpec(
+        name="x", documents={"d": Document("/d", "text")}, keys={"k": ("d", None)}
+    )
+
+
+@pytest.mark.parametrize("expression", ["foo.bar", None])
+def test_json_document_with_or_without_expression_is_accepted(expression):
+    ProviderSpec(
+        name="x",
+        documents={"d": Document("/d", "json")},
+        keys={"k": ("d", expression)},
+    )
+
+
+def test_auth_method_must_be_known():
+    auth = Auth(method="DELETE", path="/t", apply_header="X-Token")
+    with pytest.raises(ValueError, match=r"auth.method.*'DELETE'"):
+        ProviderSpec(name="x", auth=auth)
+
+
+def test_auth_path_must_start_with_slash():
+    auth = Auth(method="PUT", path="t", apply_header="X-Token")
+    with pytest.raises(ValueError, match=r"auth.path"):
+        ProviderSpec(name="x", auth=auth)
+
+
+@pytest.mark.parametrize("header", ["", "  "])
+def test_auth_apply_header_must_be_set(header):
+    auth = Auth(method="PUT", path="/t", apply_header=header)
+    with pytest.raises(ValueError, match=r"auth.apply_header"):
+        ProviderSpec(name="x", auth=auth)
