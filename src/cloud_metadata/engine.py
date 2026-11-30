@@ -20,19 +20,30 @@
 """Fetch metadata documents and resolve standard keys for a provider."""
 
 import json
+import logging
 from collections.abc import Mapping
 
 from cloud_metadata import _http
 from cloud_metadata.errors import MetadataUnavailable
 from cloud_metadata.providers._spec import Document, ProviderSpec
 
+logger = logging.getLogger(__name__)
+
+HTTP_UNAUTHORIZED = 401
+
 # Per provider name: the base URL that answered last, tried first next time.
 _working_base_url: dict[str, str] = {}
+
+
+# Per provider name: the session token, or None if the token flow failed and
+# plain requests are used instead.
+_tokens: dict[str, str | None] = {}
 
 
 def clear_cache() -> None:
     """Forget everything learned about providers in this process."""
     _working_base_url.clear()
+    _tokens.clear()
 
 
 def _ordered_base_urls(spec: ProviderSpec) -> list[str]:
@@ -44,13 +55,14 @@ def _ordered_base_urls(spec: ProviderSpec) -> list[str]:
     return urls
 
 
-def _get(
+def _send(
     spec: ProviderSpec,
+    method: str,
     path: str,
     headers: Mapping[str, str],
     timeout: float,
 ) -> _http.Response:
-    """GET ``path`` from the first base URL that answers.
+    """Send a request to the first base URL that answers.
 
     Only connection-level failures move on to the next base URL. If a service
     answers with an HTTP error, that error is raised straight away, because
@@ -64,7 +76,7 @@ def _get(
     for base_url in urls:
         try:
             response = _http.request(
-                "GET", _http.join_url(base_url, path), headers, timeout
+                method, _http.join_url(base_url, path), headers, timeout
             )
         except MetadataUnavailable as err:
             if err.status is not None:
@@ -75,6 +87,65 @@ def _get(
         return response
     msg = f"{spec.name}: no metadata service reachable ({last_error})"
     raise MetadataUnavailable(msg) from last_error
+
+
+def _fetch_token(spec: ProviderSpec, timeout: float) -> str | None:
+    """Run the token flow. Returns None if the provider does not issue one."""
+    auth = spec.auth
+    if auth is None:
+        return None
+    headers = {**spec.request_headers, **auth.request_headers}
+    try:
+        response = _send(spec, auth.method, auth.path, headers, timeout)
+    except MetadataUnavailable as err:
+        logger.warning("%s: token request failed (%s)", spec.name, err)
+        return None
+    return response.body.strip() or None
+
+
+def _session_token(spec: ProviderSpec, timeout: float) -> str | None:
+    if spec.auth is None:
+        return None
+    if spec.name not in _tokens:
+        _tokens[spec.name] = _fetch_token(spec, timeout)
+    return _tokens[spec.name]
+
+
+def request(
+    spec: ProviderSpec,
+    path: str,
+    *,
+    method: str = "GET",
+    timeout: float = _http.DEFAULT_TIMEOUT,
+) -> _http.Response:
+    """Send one request to the provider, applying its headers and token flow.
+
+    If the provider has an ``auth`` flow, a token is requested first and sent
+    in ``apply_header``. A token that the service rejects with ``401`` is
+    replaced once. If no token can be obtained, the request is sent without
+    one (for example AWS IMDSv1).
+
+    Raises:
+        MetadataUnavailable: If no base URL answers or the service returns an
+            HTTP error.
+    """
+    token = _session_token(spec, timeout)
+    headers = dict(spec.request_headers)
+    if token is None or spec.auth is None:
+        return _send(spec, method, path, headers, timeout)
+    headers[spec.auth.apply_header] = token
+    try:
+        return _send(spec, method, path, headers, timeout)
+    except MetadataUnavailable as err:
+        if err.status != HTTP_UNAUTHORIZED:
+            raise
+    # The token expired or was revoked: get a new one and try once more.
+    _tokens.pop(spec.name, None)
+    token = _session_token(spec, timeout)
+    if token is None:
+        return _send(spec, method, path, dict(spec.request_headers), timeout)
+    headers[spec.auth.apply_header] = token
+    return _send(spec, method, path, headers, timeout)
 
 
 def fetch_document(
@@ -91,7 +162,7 @@ def fetch_document(
             HTTP error or a JSON body is invalid.
     """
     document = spec.documents[name]
-    response = _get(spec, document.path, spec.request_headers, timeout)
+    response = request(spec, document.path, timeout=timeout)
     return _parse(spec, name, document, response.body)
 
 

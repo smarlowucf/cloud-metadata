@@ -21,7 +21,7 @@ import pytest
 
 from cloud_metadata import engine
 from cloud_metadata.errors import MetadataUnavailable
-from cloud_metadata.providers._spec import Document, ProviderSpec
+from cloud_metadata.providers._spec import Auth, Document, ProviderSpec
 
 BASE = "http://169.254.169.254"
 
@@ -134,3 +134,164 @@ def test_http_error_does_not_try_other_base_urls(imds):
     with pytest.raises(MetadataUnavailable, match="HTTP 404"):
         engine.fetch_document(spec, "hostname")
     assert imds.count() == 1
+
+
+def aws_like_spec(**overrides):
+    return make_spec(
+        name="aws-like",
+        base_urls=(V4, V6),
+        request_headers={},
+        auth=Auth(
+            method="PUT",
+            path="/latest/api/token",
+            request_headers={"X-aws-ec2-metadata-token-ttl-seconds": "60"},
+            apply_header="X-aws-ec2-metadata-token",
+        ),
+        **overrides,
+    )
+
+
+def alibaba_like_spec():
+    return make_spec(
+        name="alibaba-like",
+        base_urls=("http://100.100.100.200",),
+        request_headers={},
+        auth=Auth(
+            method="PUT",
+            path="/latest/api/token",
+            request_headers={"X-aliyun-ecs-metadata-token-ttl-seconds": "21600"},
+            apply_header="X-aliyun-ecs-metadata-token",
+        ),
+    )
+
+
+TOKEN_URL = f"{V4}/latest/api/token"
+
+
+def test_aws_token_flow_sends_token_on_later_requests(imds):
+    imds.add("PUT", TOKEN_URL, "tok-1\n")
+    imds.add("GET", f"{V4}/hostname", "h")
+    spec = aws_like_spec()
+    assert engine.request(spec, "/hostname").body == "h"
+    token_headers = imds.headers_of(0)
+    assert imds.calls[0].get_method() == "PUT"
+    assert token_headers["x-aws-ec2-metadata-token-ttl-seconds"] == "60"
+    assert imds.headers_of(1)["x-aws-ec2-metadata-token"] == "tok-1"
+
+
+def test_alibaba_token_flow(imds):
+    base = "http://100.100.100.200"
+    imds.add("PUT", f"{base}/latest/api/token", "ali-tok")
+    imds.add("GET", f"{base}/hostname", "ali-host")
+    assert engine.request(alibaba_like_spec(), "/hostname").body == "ali-host"
+    assert imds.headers_of(1)["x-aliyun-ecs-metadata-token"] == "ali-tok"
+
+
+def test_token_is_requested_once_and_reused(imds):
+    imds.add("PUT", TOKEN_URL, "tok-1")
+    imds.add("GET", f"{V4}/a", "a")
+    imds.add("GET", f"{V4}/b", "b")
+    spec = aws_like_spec()
+    engine.request(spec, "/a")
+    engine.request(spec, "/b")
+    assert imds.count("PUT") == 1
+
+
+def test_static_headers_are_sent_with_token_request_and_requests(imds):
+    spec = aws_like_spec()
+    spec = make_spec(
+        name="hdr",
+        base_urls=(V4,),
+        request_headers={"X-Static": "1"},
+        auth=spec.auth,
+    )
+    imds.add("PUT", TOKEN_URL, "t")
+    imds.add("GET", f"{V4}/a", "a")
+    engine.request(spec, "/a")
+    assert imds.headers_of(0)["x-static"] == "1"
+    assert imds.headers_of(1)["x-static"] == "1"
+
+
+def test_token_request_falls_through_base_urls(imds):
+    imds.add("PUT", f"{V6}/latest/api/token", "tok-6")
+    imds.add("GET", f"{V6}/a", "a")
+    assert engine.request(aws_like_spec(), "/a").body == "a"
+    assert imds.headers_of(imds.count() - 1)["x-aws-ec2-metadata-token"] == "tok-6"
+
+
+def test_expired_token_is_refetched_once(imds):
+    imds.add("PUT", TOKEN_URL, "old")
+    imds.add("PUT", TOKEN_URL, "new")
+    imds.add("GET", f"{V4}/a", status=401)
+    imds.add("GET", f"{V4}/a", "a")
+    assert engine.request(aws_like_spec(), "/a").body == "a"
+    assert imds.count("PUT") == 2
+    assert imds.headers_of(imds.count() - 1)["x-aws-ec2-metadata-token"] == "new"
+
+
+def test_persistent_401_with_token_is_raised(imds):
+    imds.add("PUT", TOKEN_URL, "tok")
+    imds.add("GET", f"{V4}/a", status=401)
+    with pytest.raises(MetadataUnavailable, match="HTTP 401"):
+        engine.request(aws_like_spec(), "/a")
+    assert imds.count("PUT") == 2
+
+
+def test_other_http_error_with_token_is_not_retried(imds):
+    imds.add("PUT", TOKEN_URL, "tok")
+    imds.add("GET", f"{V4}/a", status=404)
+    with pytest.raises(MetadataUnavailable, match="HTTP 404"):
+        engine.request(aws_like_spec(), "/a")
+    assert imds.count("PUT") == 1
+
+
+@pytest.mark.parametrize(
+    "token_outcome",
+    [{"status": 403}, {"status": 404}, {}, {"body": "  "}],
+    ids=["forbidden", "not-found", "unreachable", "empty-token"],
+)
+def test_falls_back_to_plain_request_when_token_fails(imds, token_outcome):
+    if token_outcome:
+        imds.add("PUT", TOKEN_URL, **token_outcome)
+    imds.add("GET", f"{V4}/a", "plain")
+    assert engine.request(aws_like_spec(), "/a").body == "plain"
+    assert "x-aws-ec2-metadata-token" not in imds.headers_of(imds.count() - 1)
+
+
+def test_token_failure_is_cached_so_later_requests_skip_it(imds):
+    imds.add("PUT", TOKEN_URL, status=403)
+    imds.add("GET", f"{V4}/a", "a")
+    imds.add("GET", f"{V4}/b", "b")
+    spec = aws_like_spec()
+    engine.request(spec, "/a")
+    engine.request(spec, "/b")
+    assert imds.count("PUT") == 1
+
+
+def test_clear_cache_drops_token(imds):
+    imds.add("PUT", TOKEN_URL, "t")
+    imds.add("GET", f"{V4}/a", "a")
+    spec = aws_like_spec()
+    engine.request(spec, "/a")
+    engine.clear_cache()
+    engine.request(spec, "/a")
+    assert imds.count("PUT") == 2
+
+
+def test_spec_without_auth_never_sends_token_request(imds):
+    imds.add("GET", f"{BASE}/a", "a")
+    engine.request(make_spec(), "/a")
+    assert imds.count("PUT") == 0
+
+
+def test_request_supports_other_methods(imds):
+    imds.add("POST", f"{BASE}/a", "posted")
+    assert engine.request(make_spec(), "/a", method="POST").body == "posted"
+
+
+def test_fetch_document_uses_token_flow(imds):
+    imds.add("PUT", TOKEN_URL, "tok")
+    imds.add("GET", f"{V4}/identity", '{"a": 1}')
+    spec = aws_like_spec()
+    assert engine.fetch_document(spec, "identity") == {"a": 1}
+    assert imds.headers_of(1)["x-aws-ec2-metadata-token"] == "tok"
