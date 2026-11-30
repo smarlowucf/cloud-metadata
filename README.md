@@ -106,8 +106,10 @@ Known gaps:
   `public-ipv6` are unavailable. No external service is called to work around
   this.
 - **AWS:** EC2 has no private IPv6 address, so `private-ipv6` is unavailable.
-- **Google and Alibaba:** IPv6 is not mapped yet, so `private-ipv6` and
-  `public-ipv6` are unavailable there. See `DESIGN.md` section 6.
+- **Alibaba:** IPv6 is not mapped yet, so `private-ipv6` and `public-ipv6` are
+  unavailable there. See `DESIGN.md` section 6.
+- **Google:** internal and external IPv6 addresses share one field, so they
+  are told apart by range (`fd..` is private, `2...` is public).
 - **Azure:** `image-id` is only set for images that are addressed by resource
   ID (custom and gallery images). Marketplace images have an empty value.
 - **Azure and Google:** `zone` is empty on instances that are not in a zone.

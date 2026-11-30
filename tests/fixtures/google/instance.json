@@ -15,7 +15,11 @@
         }
       ],
       "ip": "10.128.0.5",
-      "network": "projects/123456789012/networks/default"
+      "network": "projects/123456789012/networks/default",
+      "ipv6s": [
+        "fd20:1a2b:3c4d::/96",
+        "2600:1900:4000:1a2b::/96"
+      ]
     }
   ],
   "zone": "projects/123456789012/zones/us-central1-a"

@@ -21,12 +21,15 @@
 
 JMESPath has no string splitting, so a few cloud responses (for example Google
 machine types and zones, which are full resource paths) need small helpers.
+Google also reports one IPv6 list for both internal and external addresses, so
+there are helpers that pick the private or the public one.
 These are the only non-data extension point for provider expressions.
 
 ``jmespath`` is imported only when :func:`get_options` is first called, so
 importing this module is cheap.
 """
 
+import ipaddress
 import re
 from functools import cache
 from typing import TYPE_CHECKING
@@ -35,6 +38,10 @@ if TYPE_CHECKING:
     import jmespath
 
 _ZONE_SUFFIX = re.compile(r"-[a-z]$")
+
+# Unique local addresses (private) and global unicast addresses (public).
+_IPV6_PRIVATE = ipaddress.IPv6Network("fc00::/7")
+_IPV6_PUBLIC = ipaddress.IPv6Network("2000::/3")
 
 
 def basename(path: str | None) -> str | None:
@@ -58,6 +65,42 @@ def strip_zone_suffix(zone: str | None) -> str | None:
     return _ZONE_SUFFIX.sub("", zone)
 
 
+def _first_ipv6_in(value: object, network: ipaddress.IPv6Network) -> str | None:
+    if value is None:
+        return None
+    entries = [value] if isinstance(value, str) else value
+    for entry in entries:
+        if not isinstance(entry, str):
+            continue
+        # An entry can be an address or a range such as ``fd20:1::/96``.
+        text = entry.strip().split("/", 1)[0]
+        try:
+            address = ipaddress.IPv6Address(text)
+        except ValueError:
+            continue
+        if address in network:
+            return text
+    return None
+
+
+def ipv6_private(value: str | list[object] | None) -> str | None:
+    """Return the first private (unique local, ``fc00::/7``) IPv6 address.
+
+    ``value`` is an address or range, or a list of them. A prefix length is
+    dropped. Returns ``None`` if there is no such address.
+    """
+    return _first_ipv6_in(value, _IPV6_PRIVATE)
+
+
+def ipv6_public(value: str | list[object] | None) -> str | None:
+    """Return the first public (global unicast, ``2000::/3``) IPv6 address.
+
+    ``value`` is an address or range, or a list of them. A prefix length is
+    dropped. Returns ``None`` if there is no such address.
+    """
+    return _first_ipv6_in(value, _IPV6_PUBLIC)
+
+
 @cache
 def get_options() -> "jmespath.Options":
     """Return JMESPath options with the custom functions registered."""
@@ -65,6 +108,7 @@ def get_options() -> "jmespath.Options":
     import jmespath.functions  # noqa: PLC0415
 
     string_or_null = {"types": ["string", "null"]}
+    address_list = {"types": ["array", "string", "null"]}
 
     class CloudMetadataFunctions(jmespath.functions.Functions):
         @jmespath.functions.signature(string_or_null)
@@ -74,5 +118,13 @@ def get_options() -> "jmespath.Options":
         @jmespath.functions.signature(string_or_null)
         def _func_strip_zone_suffix(self, zone):
             return strip_zone_suffix(zone)
+
+        @jmespath.functions.signature(address_list)
+        def _func_ipv6_private(self, value):
+            return ipv6_private(value)
+
+        @jmespath.functions.signature(address_list)
+        def _func_ipv6_public(self, value):
+            return ipv6_public(value)
 
     return jmespath.Options(custom_functions=CloudMetadataFunctions())

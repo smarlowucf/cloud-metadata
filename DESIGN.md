@@ -179,9 +179,9 @@ by captures from real instances:
 | region | `region` | `compute.location` | `strip_zone_suffix(basename(zone))` | `canonicalRegionName` | text document `region-id` |
 | zone | `availabilityZone` | `compute.zone` | `basename(zone)` | `availabilityDomain` | text document `zone-id` |
 | private-ipv4 | text document `local-ipv4` | `network.interface[0].ipv4.ipAddress[0].privateIpAddress` | `networkInterfaces[0].ip` | VNIC document, `[0].privateIp` | text document `private-ipv4` |
-| private-ipv6 | not exposed | `network.interface[0].ipv6.ipAddress[0].privateIpAddress` | not mapped | VNIC document, `[0].ipv6Addresses[0]` | not mapped |
+| private-ipv6 | not exposed | `network.interface[0].ipv6.ipAddress[0].privateIpAddress` | `ipv6_private(networkInterfaces[0].ipv6s)` | VNIC document, `[0].ipv6Addresses[0]` | not mapped |
 | public-ipv4 | text document `public-ipv4` | `network.interface[0].ipv4.ipAddress[0].publicIpAddress` | `networkInterfaces[0].accessConfigs[0].externalIp` | not exposed | text document `public-ipv4` |
-| public-ipv6 | text document `ipv6` | `network.interface[0].ipv6.ipAddress[0].publicIpAddress` | not mapped | not exposed | not mapped |
+| public-ipv6 | text document `ipv6` | `network.interface[0].ipv6.ipAddress[0].publicIpAddress` | `ipv6_public(networkInterfaces[0].ipv6s)` | not exposed | not mapped |
 | hostname | text document `hostname` | `compute.osProfile.computerName` | `hostname` | `hostname` | text document `hostname` |
 | image-id | `imageId` | `compute.storageProfile.imageReference.id`, empty for marketplace images | `image` | `image` | text document `image-id` |
 
@@ -196,9 +196,13 @@ Known gaps:
   `privateIp`, because `privateIp` holds the IPv6 address on an IPv6-only
   instance. EC2 has no private IPv6 address, so `private-ipv6` is unavailable.
   `public-ipv6` is the first IPv6 address of the primary interface.
-- Google IPv6 is not mapped. The documentation lists `ipv6` and `ipv6s` for a
-  network interface but not whether they hold the internal or the external
-  address. This needs a capture from a real instance with IPv6.
+- Google reports internal and external IPv6 addresses in the same
+  `ipv6s` field, depending on the subnet's IPv6 access type. They are told
+  apart by range: internal addresses are unique local (`fc00::/7`, Google uses
+  `fd20::/20`) and external ones are global unicast (`2000::/3`, Google uses
+  `2600:1900::/24`). The JSON shape of `ipv6s` (string or list, with or
+  without a prefix length) is not confirmed on a real instance, so the helpers
+  accept all of these.
 - Alibaba IPv6 is not mapped. The addresses are at
   `network/interfaces/macs/<mac>/ipv6s`, and the MAC address is only known at
   run time, while a spec path is static.
@@ -222,6 +226,9 @@ JMESPath has no string splitting. `functions.py` registers a small set of
 helpers through `jmespath.Options(custom_functions=...)`:
 
 - `basename(path)`: last `/` separated segment.
+- `ipv6_private(value)` and `ipv6_public(value)`: the first unique local
+  (`fc00::/7`) or global unicast (`2000::/3`) IPv6 address in a string or a
+  list, without any prefix length. Google reports both kinds in one field.
 - `strip_zone_suffix(zone)`: removes the trailing zone letter (for example,
   `us-central1-a` to `us-central1`).
 
@@ -435,8 +442,9 @@ The commit-level breakdown, with one pull request per phase, is in
   Python 3.11 and later flavours on SLE 15 SPx, Leap and Tumbleweed.
 - Replace the documentation-derived test fixtures with captures from real
   instances (section 14).
-- Map the IPv6 keys for Google and Alibaba. Google needs a capture to tell
-  internal from external addresses. Alibaba needs a way to build a path from
+- Confirm the Google `ipv6s` JSON shape with a capture from an instance that
+  has IPv6.
+- Map the IPv6 keys for Alibaba. It needs a way to build a path from
   the MAC address, for example a document that is fetched in two steps.
 - Check `public-ipv4` for Alibaba on an instance with an Elastic IP, to confirm
   that `public-ipv4` is the right path (section 6).

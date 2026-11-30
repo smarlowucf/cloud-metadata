@@ -35,7 +35,9 @@ EXPECTED = {
     "region": "us-central1",
     "zone": "us-central1-a",
     "private-ipv4": "10.128.0.5",
+    "private-ipv6": "fd20:1a2b:3c4d::",
     "public-ipv4": "203.0.113.30",
+    "public-ipv6": "2600:1900:4000:1a2b::",
     "hostname": "example-vm.us-central1-a.c.example-project.internal",
     "image-id": "projects/debian-cloud/global/images/debian-12-bookworm-v20260101",
 }
@@ -52,9 +54,9 @@ def test_every_standard_key_resolves(gce, key, value):
     assert engine.resolve(SPEC, key) == value
 
 
-def test_ipv6_keys_are_unmapped():
+def test_all_standard_keys_are_mapped():
     assert set(SPEC.keys) == set(EXPECTED)
-    assert set(STANDARD_KEYS) - set(SPEC.keys) == {"private-ipv6", "public-ipv6"}
+    assert set(SPEC.keys) == set(STANDARD_KEYS)
 
 
 def test_metadata_flavor_header_is_sent(gce):
@@ -96,8 +98,28 @@ def test_dmi_values():
     assert detect.match_dmi_text("Google", (SPEC,)) == "google"
 
 
-@pytest.mark.parametrize("key", ["private-ipv6", "public-ipv6"])
-def test_ipv6_keys_are_not_available(gce, key):
-    with pytest.raises(KeyNotAvailable, match=f"'{key}' is not available"):
-        engine.resolve(SPEC, key)
-    assert gce.count() == 0
+def test_instance_without_ipv6_has_no_ipv6_keys(imds):
+    imds.add_fixture("GET", DNS + PATH, "google", "instance-private.json")
+    for key in ("private-ipv6", "public-ipv6"):
+        with pytest.raises(KeyNotAvailable, match=key):
+            engine.resolve(SPEC, key)
+
+
+@pytest.mark.parametrize(
+    ("ipv6s", "private", "public"),
+    [
+        ('["fd20:1::/96"]', "fd20:1::", None),
+        ('["2600:1900:4000::/96"]', None, "2600:1900:4000::"),
+        ('"2600:1900:4000::5"', None, "2600:1900:4000::5"),
+        ("[]", None, None),
+    ],
+)
+def test_ipv6_is_classified_by_range(imds, ipv6s, private, public):
+    body = '{"networkInterfaces": [{"ip": "10.0.0.1", "ipv6s": %s}]}' % ipv6s  # noqa: UP031
+    imds.add("GET", DNS + PATH, body)
+    for key, expected in (("private-ipv6", private), ("public-ipv6", public)):
+        if expected is None:
+            with pytest.raises(KeyNotAvailable, match=key):
+                engine.resolve(SPEC, key)
+        else:
+            assert engine.resolve(SPEC, key) == expected
