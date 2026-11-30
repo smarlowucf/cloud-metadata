@@ -1,0 +1,101 @@
+# Copyright (c) 2026 SUSE LLC. All rights reserved.
+#
+# This file is part of cloud-metadata. cloud-metadata provides one command
+# and one Python API that return the same standard instance metadata on every
+# supported public cloud.
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+"""The ``cloud-metadata`` command line tool.
+
+Values are written to stdout on their own, so the output works in shell
+substitution. Messages go to stderr.
+"""
+
+import argparse
+import sys
+from collections.abc import Callable, Sequence
+
+import cloud_metadata as cm
+from cloud_metadata.errors import (
+    CloudMetadataError,
+    KeyNotAvailable,
+    MetadataUnavailable,
+    ProviderNotDetected,
+)
+
+PROG = "cloud-metadata"
+
+EXIT_OK = 0
+EXIT_ERROR = 1
+EXIT_PROVIDER = 2
+EXIT_KEY = 3
+EXIT_IMDS = 4
+
+
+def exit_code(error: BaseException) -> int:
+    """Map an exception to the process exit code."""
+    if isinstance(error, ProviderNotDetected):
+        return EXIT_PROVIDER
+    if isinstance(error, KeyNotAvailable):
+        return EXIT_KEY
+    if isinstance(error, MetadataUnavailable):
+        return EXIT_IMDS
+    return EXIT_ERROR
+
+
+def _provider(args: argparse.Namespace) -> int:
+    print(cm.detect_provider())
+    return EXIT_OK
+
+
+def _keys(args: argparse.Namespace) -> int:
+    for key in cm.keys():  # noqa: SIM118
+        print(key)
+    return EXIT_OK
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Build the argument parser."""
+    parser = argparse.ArgumentParser(
+        prog=PROG,
+        description="Print instance metadata in the same way on every public cloud.",
+    )
+    commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+    handlers: dict[str, Callable[[argparse.Namespace], int]] = {
+        "provider": _provider,
+        "keys": _keys,
+    }
+    helps = {
+        "provider": "print the detected cloud provider",
+        "keys": "print the standard keys the provider supports",
+    }
+    for name, handler in handlers.items():
+        sub = commands.add_parser(name, help=helps[name], description=helps[name])
+        sub.set_defaults(handler=handler)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the command line tool and return the exit code."""
+    args = build_parser().parse_args(argv)
+    try:
+        return args.handler(args)
+    except CloudMetadataError as err:
+        print(f"{PROG}: error: {err}", file=sys.stderr)
+        return exit_code(err)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

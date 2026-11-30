@@ -1,0 +1,143 @@
+# Copyright (c) 2026 SUSE LLC. All rights reserved.
+#
+# This file is part of cloud-metadata. cloud-metadata provides one command
+# and one Python API that return the same standard instance metadata on every
+# supported public cloud.
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+import os
+import subprocess
+import sys
+
+import pytest
+
+from cloud_metadata import cli, registry
+from cloud_metadata.providers._spec import Document, Probe, ProviderSpec
+
+BASE = "http://fake.test"
+
+
+@pytest.fixture
+def cloud(imds, monkeypatch, tmp_path):
+    """A fake provider that is detected through DMI."""
+    spec = ProviderSpec(
+        name="fakecloud",
+        dmi_match=("fakecloud",),
+        probes=(Probe("/probe"),),
+        base_urls=(BASE,),
+        documents={"instance": Document("/instance", "json")},
+        keys={
+            "region": ("instance", "region"),
+            "instance-id": ("instance", "id"),
+            "public-ip": ("instance", "ip"),
+        },
+    )
+    monkeypatch.setattr(registry, "_registry", {})
+    monkeypatch.setattr(registry, "_callbacks", list(registry._callbacks))
+    registry.register(spec)
+    (tmp_path / "sys_vendor").write_text("FakeCloud Inc")
+    monkeypatch.setenv("DMI_DIR_PATH", str(tmp_path))
+    monkeypatch.delenv("CLOUD_METADATA_PROVIDER", raising=False)
+    imds.add("GET", f"{BASE}/probe", "ok")
+    imds.add("GET", f"{BASE}/instance", '{"id": "i-1", "region": "r-1", "ip": ""}')
+    return imds
+
+
+def run(capsys, *argv):
+    code = cli.main(list(argv))
+    out, err = capsys.readouterr()
+    return code, out, err
+
+
+def test_provider_prints_bare_name(cloud, capsys):
+    assert run(capsys, "provider") == (0, "fakecloud\n", "")
+
+
+def test_provider_not_detected_exits_2(imds, capsys, monkeypatch, tmp_path):
+    monkeypatch.setattr(registry, "_registry", {})
+    monkeypatch.setenv("DMI_DIR_PATH", str(tmp_path))
+    monkeypatch.delenv("CLOUD_METADATA_PROVIDER", raising=False)
+    code, out, err = run(capsys, "provider")
+    assert code == 2
+    assert out == ""
+    assert err.startswith("cloud-metadata: error: could not detect")
+
+
+def test_keys_lists_one_per_line(cloud, capsys):
+    assert run(capsys, "keys") == (0, "instance-id\nregion\npublic-ip\n", "")
+
+
+def test_keys_uses_env_override(imds, capsys, monkeypatch):
+    monkeypatch.setenv("CLOUD_METADATA_PROVIDER", "oracle")
+    code, out, _ = run(capsys, "keys")
+    assert code == 0
+    assert "private-ip" in out.split()
+    assert "public-ip" not in out.split()
+    assert imds.count() == 0
+
+
+def test_command_is_required(capsys):
+    with pytest.raises(SystemExit) as info:
+        cli.main([])
+    assert info.value.code == 2
+    assert "required" in capsys.readouterr().err
+
+
+def test_unknown_command_is_a_usage_error(capsys):
+    with pytest.raises(SystemExit) as info:
+        cli.main(["frobnicate"])
+    assert info.value.code == 2
+
+
+def test_help_lists_commands(capsys):
+    with pytest.raises(SystemExit) as info:
+        cli.main(["--help"])
+    assert info.value.code == 0
+    out = capsys.readouterr().out
+    assert "provider" in out
+    assert "keys" in out
+
+
+@pytest.mark.parametrize(
+    ("error", "code"),
+    [
+        (cli.ProviderNotDetected("x"), 2),
+        (cli.KeyNotAvailable("x"), 3),
+        (cli.MetadataUnavailable("x"), 4),
+        (cli.CloudMetadataError("x"), 1),
+    ],
+)
+def test_exit_code(error, code):
+    assert cli.exit_code(error) == code
+
+
+def test_provider_and_keys_do_not_load_jmespath():
+    env = {**os.environ, "CLOUD_METADATA_PROVIDER": "amazon"}
+    code = (
+        "import sys\n"
+        "from cloud_metadata import cli\n"
+        "assert cli.main(['provider']) == 0\n"
+        "assert cli.main(['keys']) == 0\n"
+        "assert 'jmespath' not in sys.modules\n"
+    )
+    result = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", code],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.split() == ["amazon", *result.stdout.split()[1:]]

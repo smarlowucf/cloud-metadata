@@ -294,7 +294,7 @@ Done when: CLI tests check output and exit codes.
   Scope: `detect_provider`, `get`, `query`, `keys`, `providers`, `register`,
   `unregister`, with `__all__`. `get` and `query` accept keyword-only
   `provider=None` and `timeout=None` (see `DESIGN.md` section 9).
-- [ ] **27. CLI skeleton, `provider` and `keys`.**
+- [x] **27. CLI skeleton, `provider` and `keys`.**
   Files: `cli.py`, `tests/test_cli.py`.
   Scope: `main(argv=None) -> int`, argparse subcommands, stdout for values and
   stderr for messages, exit code mapping function. A test checks that
