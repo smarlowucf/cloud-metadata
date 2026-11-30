@@ -33,4 +33,14 @@ class KeyNotAvailable(CloudMetadataError):
 
 
 class MetadataUnavailable(CloudMetadataError):
-    """The metadata service is unreachable, timed out or returned an error."""
+    """The metadata service is unreachable, timed out or returned an error.
+
+    Attributes:
+        status: The HTTP status code if the service answered with one, else
+            ``None`` (unreachable or timed out).
+    """
+
+    def __init__(self, message: str = "", *, status: int | None = None) -> None:
+        """Store the message and the optional HTTP status."""
+        super().__init__(message)
+        self.status = status

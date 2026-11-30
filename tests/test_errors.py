@@ -45,3 +45,13 @@ def test_message_is_kept(exc):
 def test_base_error_catches_subclasses():
     with pytest.raises(CloudMetadataError):
         raise KeyNotAvailable("no value")
+
+
+def test_metadata_unavailable_status_defaults_to_none():
+    assert MetadataUnavailable("down").status is None
+
+
+def test_metadata_unavailable_keeps_status():
+    error = MetadataUnavailable("denied", status=403)
+    assert error.status == 403
+    assert str(error) == "denied"
