@@ -319,7 +319,14 @@ cloud-metadata raw [--document NAME]
 | 3 | Key not available |
 | 4 | IMDS failure |
 
-(Argparse usage errors also exit with 2, its default.)
+(Argparse usage errors also exit with 2, its default. An invalid JMESPath
+expression and an unknown `--document` name are treated as usage errors and
+also exit with 2. Any other `CloudMetadataError` exits with 1.)
+
+`get` prints strings as they are. `query` and `raw` print strings as they are
+and everything else as JSON; a `query` that matches nothing prints `null`.
+`--provider` skips detection and takes precedence over
+`CLOUD_METADATA_PROVIDER`. `--timeout` takes seconds greater than 0.
 
 ## 11. Quality and tooling
 
