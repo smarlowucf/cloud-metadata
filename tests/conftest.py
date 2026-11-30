@@ -24,7 +24,7 @@ import urllib.error
 
 import pytest
 
-from cloud_metadata import _http
+from cloud_metadata import _http, engine
 
 
 class FakeResponse:
@@ -90,3 +90,10 @@ def imds(monkeypatch):
     fake = FakeImds()
     monkeypatch.setattr(_http, "_OPENER", fake)
     return fake
+
+
+@pytest.fixture(autouse=True)
+def _clean_engine_cache():
+    engine.clear_cache()
+    yield
+    engine.clear_cache()

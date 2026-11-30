@@ -80,3 +80,57 @@ def test_unknown_document_raises_key_error():
 def test_spec_without_base_urls_is_metadata_unavailable():
     with pytest.raises(MetadataUnavailable, match="no base_urls"):
         engine.fetch_document(make_spec(base_urls=()), "identity")
+
+
+V4 = "http://169.254.169.254"
+V6 = "http://[fd00:ec2::254]"
+DNS = "http://metadata.example.internal"
+
+
+def test_falls_back_through_ipv4_ipv6_and_dns(imds):
+    spec = make_spec(base_urls=(V4, V6, DNS))
+    imds.add("GET", f"{DNS}/hostname", "from-dns")
+    assert engine.fetch_document(spec, "hostname") == "from-dns"
+    assert [req.full_url for req in imds.calls] == [
+        f"{V4}/hostname",
+        f"{V6}/hostname",
+        f"{DNS}/hostname",
+    ]
+
+
+def test_all_base_urls_failing_reports_last_error(imds):
+    spec = make_spec(base_urls=(V4, V6))
+    with pytest.raises(MetadataUnavailable, match="no metadata service") as info:
+        engine.fetch_document(spec, "hostname")
+    assert V6 in str(info.value)
+    assert isinstance(info.value.__cause__, MetadataUnavailable)
+    assert info.value.status is None
+
+
+def test_last_working_base_url_is_tried_first_next_time(imds):
+    spec = make_spec(base_urls=(V4, V6))
+    imds.add("GET", f"{V6}/hostname", "h")
+    imds.add("GET", f"{V6}/identity", "{}")
+    engine.fetch_document(spec, "hostname")
+    imds.calls.clear()
+    engine.fetch_document(spec, "identity")
+    assert [req.full_url for req in imds.calls] == [f"{V6}/identity"]
+
+
+def test_clear_cache_forgets_working_base_url(imds):
+    spec = make_spec(base_urls=(V4, V6))
+    imds.add("GET", f"{V6}/hostname", "h")
+    engine.fetch_document(spec, "hostname")
+    engine.clear_cache()
+    imds.calls.clear()
+    engine.fetch_document(spec, "hostname")
+    assert imds.calls[0].full_url == f"{V4}/hostname"
+
+
+def test_http_error_does_not_try_other_base_urls(imds):
+    spec = make_spec(base_urls=(V4, V6))
+    imds.add("GET", f"{V4}/hostname", status=404)
+    imds.add("GET", f"{V6}/hostname", "h")
+    with pytest.raises(MetadataUnavailable, match="HTTP 404"):
+        engine.fetch_document(spec, "hostname")
+    assert imds.count() == 1

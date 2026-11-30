@@ -154,7 +154,7 @@ Done when: the AWS and Alibaba token flows pass with mocked opener.
   Files: `engine.py`, `tests/test_engine.py`.
   Scope: send `request_headers`, return the parsed body for `json` and the
   stripped string for `text`.
-- [ ] **11. Try `base_urls` in order.**
+- [x] **11. Try `base_urls` in order.**
   Files: `engine.py`, `tests/test_engine.py`.
   Scope: fall back to the next base URL when one is unreachable. If all fail,
   raise `MetadataUnavailable` with the last error.
