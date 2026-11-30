@@ -316,12 +316,13 @@ Done when: CLI tests check output and exit codes.
 
 Done when: a fake provider is detected and queried with no engine change.
 
-- [ ] **31. Runtime registration test.**
+- [x] **31. Runtime registration test.**
   Files: `tests/test_extensibility.py`.
   Scope: `register()` a fake provider with a tmp DMI directory and mocked
   `urlopen`. It is detected and `get()` works. Also cover `replace=True`, the
   duplicate-name `ValueError`, `unregister`, and cache invalidation. Fix any
   engine or registry bug the test finds, in the same PR as a separate commit.
+  The test found no bugs, so the PR has no fix commit.
 
 ## PR 8: Quality (design phase 8)
 
