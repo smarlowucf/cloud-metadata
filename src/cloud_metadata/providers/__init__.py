@@ -22,9 +22,10 @@
 from collections.abc import Callable
 
 from cloud_metadata.errors import ProviderNotDetected
-from cloud_metadata.providers._spec import ProviderSpec
+from cloud_metadata.providers._spec import STANDARD_KEYS, ProviderSpec
 
 __all__ = [
+    "STANDARD_KEYS",
     "ProviderSpec",
     "add_change_callback",
     "get_spec",
@@ -108,3 +109,20 @@ def get_spec(name: str) -> ProviderSpec:
         known = ", ".join(_registry) or "none"
         msg = f"unknown provider {name!r} (registered: {known})"
         raise ProviderNotDetected(msg) from None
+
+
+def _register_builtins() -> None:
+    """Register the built-in providers in their fixed order."""
+    from cloud_metadata.providers import (  # noqa: PLC0415
+        alibaba,
+        amazon,
+        google,
+        microsoft,
+        oracle,
+    )
+
+    for module in (amazon, microsoft, google, oracle, alibaba):
+        register(module.SPEC)
+
+
+_register_builtins()
