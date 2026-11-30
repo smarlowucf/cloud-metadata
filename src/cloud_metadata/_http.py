@@ -34,6 +34,10 @@ from cloud_metadata.errors import MetadataUnavailable
 
 DEFAULT_TIMEOUT = 2.0
 
+# Metadata services are link-local, so a proxy from the environment
+# (``http_proxy`` and friends) must never be used.
+_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
 
 class Response(NamedTuple):
     """A successful (2xx) response."""
@@ -78,12 +82,12 @@ def request(
             the exception has the status code in ``status``.
     """
     check_scheme(url)
+    # The scheme was checked above, so S310 does not apply.
     req = urllib.request.Request(  # noqa: S310
         url, headers=dict(headers or {}), method=method
     )
     try:
-        # The scheme was checked above, so S310 does not apply.
-        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
+        with _OPENER.open(req, timeout=timeout) as resp:
             status = resp.status
             body = resp.read().decode("utf-8")
     except urllib.error.HTTPError as err:

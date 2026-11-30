@@ -142,8 +142,14 @@ every validation error.
 
 ## PR 3: Engine (design phase 3)
 
-Done when: the AWS and Alibaba token flows pass with mocked `urlopen`.
+Done when: the AWS and Alibaba token flows pass with mocked opener.
 
+- [x] **9b. Bypass proxies in the HTTP wrapper.**
+  Files: `_http.py`, `tests/test_http.py`, `DESIGN.md` (section 11).
+  Scope: use one opener with an empty `ProxyHandler`, so `http_proxy` and
+  similar variables never capture link-local metadata requests. Tests now
+  mock the opener instead of `urlopen`. Goes first because every engine test
+  depends on how requests are mocked.
 - [ ] **10. Fetch one document.**
   Files: `engine.py`, `tests/test_engine.py`.
   Scope: send `request_headers`, return the parsed body for `json` and the
@@ -223,7 +229,7 @@ until real captures are available (`DESIGN.md` section 14).
 - [ ] **19. Fixture layout and test helper.**
   Files: `tests/conftest.py`, `tests/fixtures/README.md`.
   Scope: a helper that serves files from `tests/fixtures/<provider>/` through
-  a mocked `urlopen`, keyed by URL path. A self-test of the helper uses a
+  a mocked opener, keyed by URL path. A self-test of the helper uses a
   throwaway fixture directory.
 - [ ] **20. `amazon`.**
   Files: `providers/amazon.py`, `tests/fixtures/amazon/*`,

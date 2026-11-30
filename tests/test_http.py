@@ -43,14 +43,14 @@ class FakeResponse:
         return False
 
 
-class UrlopenRecorder:
-    """Stands in for urlopen. Set ``result`` to a response or an exception."""
+class OpenerRecorder:
+    """Stands in for the opener. Set ``result`` to a response or an exception."""
 
     def __init__(self):
         self.result = FakeResponse(b"ok")
         self.calls = []
 
-    def __call__(self, req, timeout=None):
+    def open(self, req, timeout=None):
         self.calls.append((req, timeout))
         if isinstance(self.result, BaseException):
             raise self.result
@@ -59,8 +59,8 @@ class UrlopenRecorder:
 
 @pytest.fixture
 def urlopen(monkeypatch):
-    recorder = UrlopenRecorder()
-    monkeypatch.setattr(urllib.request, "urlopen", recorder)
+    recorder = OpenerRecorder()
+    monkeypatch.setattr(_http, "_OPENER", recorder)
     return recorder
 
 
@@ -170,3 +170,16 @@ def test_undecodable_body_maps_to_metadata_unavailable(urlopen):
     urlopen.result = FakeResponse(b"\xff\xfe")
     with pytest.raises(MetadataUnavailable, match="UTF-8"):
         _http.request("GET", "http://h/x")
+
+
+def test_opener_has_no_proxy_handlers(monkeypatch):
+    # With an empty ProxyHandler, build_opener registers no proxy handler and
+    # skips the default one that would read http_proxy from the environment.
+    monkeypatch.setenv("http_proxy", "http://proxy.invalid:3128")
+    fresh_default = urllib.request.build_opener()
+    assert any(
+        isinstance(h, urllib.request.ProxyHandler) for h in fresh_default.handlers
+    )
+    assert not any(
+        isinstance(h, urllib.request.ProxyHandler) for h in _http._OPENER.handlers
+    )
