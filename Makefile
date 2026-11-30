@@ -9,7 +9,7 @@ fmt:
 	poetry run ruff format
 
 test:
-	poetry run pytest
+	poetry run pytest --cov --cov-report=term-missing
 
 build:
 	poetry build

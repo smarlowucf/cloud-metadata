@@ -26,7 +26,7 @@ from collections.abc import Mapping
 
 from cloud_metadata import _http, functions, registry
 from cloud_metadata.errors import KeyNotAvailable, MetadataUnavailable
-from cloud_metadata.providers._spec import Document, ProviderSpec
+from cloud_metadata.providers._spec import Auth, Document, ProviderSpec
 
 logger = logging.getLogger(__name__)
 
@@ -119,11 +119,8 @@ def _send(
     raise MetadataUnavailable(msg) from last_error
 
 
-def _fetch_token(spec: ProviderSpec, timeout: float) -> str | None:
-    """Run the token flow. Returns None if the provider does not issue one."""
-    auth = spec.auth
-    if auth is None:
-        return None
+def _fetch_token(spec: ProviderSpec, auth: Auth, timeout: float) -> str | None:
+    """Run the token flow. Returns None if no token could be obtained."""
     headers = {**spec.request_headers, **auth.request_headers}
     try:
         response = _send(spec, auth.method, auth.path, headers, timeout)
@@ -138,7 +135,7 @@ def _session_token(spec: ProviderSpec, timeout: float) -> str | None:
     if spec.auth is None:
         return None
     if spec.name not in _tokens:
-        _tokens[spec.name] = _fetch_token(spec, timeout)
+        _tokens[spec.name] = _fetch_token(spec, spec.auth, timeout)
     return _tokens[spec.name]
 
 
