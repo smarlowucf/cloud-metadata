@@ -1,0 +1,24 @@
+[project]
+name = "cloud-metadata"
+version = "0.1.0"
+description = "One metadata command and Python API for every public cloud"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["jmespath"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+[project.scripts]
+cloud-metadata = "cloud_metadata.cli:main"
+
+[tool.poetry]
+packages = [{ include = "cloud_metadata", from = "src" }]
+
+[build-system]
+requires = ["poetry-core>=2"]
+build-backend = "poetry.core.masonry.api"
