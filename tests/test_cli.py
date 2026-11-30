@@ -266,3 +266,115 @@ def test_raw_unknown_document_exits_2(cloud, capsys):
 def test_raw_service_failure_exits_4(cloud, capsys):
     cloud.routes[("GET", f"{BASE}/instance")] = [(500, "")]
     assert run(capsys, "raw")[0] == 4
+
+
+def test_provider_option_skips_detection(cloud, capsys):
+    assert run(capsys, "get", "region", "--provider", "fakecloud") == (0, "r-1\n", "")
+    assert cloud.count("GET", f"{BASE}/probe") == 0
+
+
+def test_provider_option_wins_over_environment(cloud, capsys, monkeypatch):
+    monkeypatch.setenv("CLOUD_METADATA_PROVIDER", "nope")
+    assert run(capsys, "get", "region", "--provider", "fakecloud")[0] == 0
+
+
+@pytest.mark.parametrize(
+    "command",
+    [["get", "region"], ["keys"], ["query", "region"], ["raw"]],
+)
+def test_unknown_provider_name_exits_2(cloud, capsys, command):
+    code, out, err = run(capsys, *command, "--provider", "nope")
+    assert code == 2
+    assert out == ""
+    assert "unknown provider 'nope'" in err
+
+
+def test_provider_option_for_keys(imds, capsys):
+    code, out, _ = run(capsys, "keys", "--provider", "microsoft")
+    assert code == 0
+    assert "instance-id" in out.split()
+    assert imds.count() == 0
+
+
+def test_provider_command_has_no_provider_option(cloud, capsys):
+    with pytest.raises(SystemExit) as info:
+        cli.main(["provider", "--provider", "x"])
+    assert info.value.code == 2
+
+
+@pytest.mark.parametrize(
+    "command",
+    [["provider"], ["get", "region"], ["keys"], ["query", "region"], ["raw"]],
+)
+def test_timeout_is_passed_to_requests(cloud, capsys, command):
+    seen = []
+    original = cloud.open
+
+    def open_(req, timeout=None):
+        seen.append(timeout)
+        return original(req, timeout)
+
+    cloud.open = open_
+    code, _, _ = run(capsys, *command, "--timeout", "0.5")
+    assert code == 0
+    assert seen
+    assert set(seen) == {0.5}
+
+
+def test_default_timeout_is_two_seconds(cloud, capsys):
+    seen = []
+    original = cloud.open
+
+    def open_(req, timeout=None):
+        seen.append(timeout)
+        return original(req, timeout)
+
+    cloud.open = open_
+    run(capsys, "get", "region")
+    assert set(seen) == {2.0}
+
+
+@pytest.mark.parametrize("value", ["0", "-1", "abc", "nan", ""])
+def test_invalid_timeout_is_a_usage_error(capsys, value):
+    with pytest.raises(SystemExit) as info:
+        cli.main(["get", "region", "--timeout", value])
+    assert info.value.code == 2
+    assert "--timeout" in capsys.readouterr().err
+
+
+# The exit codes in DESIGN.md section 10.
+@pytest.mark.parametrize(
+    ("scenario", "code"),
+    [
+        ("success", 0),
+        ("provider-not-detected", 2),
+        ("unknown-provider-name", 2),
+        ("usage-error", 2),
+        ("key-not-available", 3),
+        ("imds-failure", 4),
+    ],
+)
+def test_exit_code_table(cloud, capsys, monkeypatch, scenario, code):
+    argv = ["get", "region"]
+    if scenario == "provider-not-detected":
+        monkeypatch.setattr(registry, "_registry", {})
+    elif scenario == "unknown-provider-name":
+        argv += ["--provider", "nope"]
+    elif scenario == "usage-error":
+        argv = ["get"]
+    elif scenario == "key-not-available":
+        argv = ["get", "zone"]
+    elif scenario == "imds-failure":
+        cloud.routes[("GET", f"{BASE}/instance")] = [(500, "")]
+    try:
+        actual = cli.main(argv)
+    except SystemExit as exit_:
+        actual = exit_.code
+    out, err = capsys.readouterr()
+    assert actual == code
+    if code == 0:
+        assert out == "r-1\n"
+        assert err == ""
+    else:
+        assert out == ""
+        assert err

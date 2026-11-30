@@ -306,7 +306,7 @@ Done when: CLI tests check output and exit codes.
   Files: `cli.py`, `tests/test_cli.py`.
   Scope: `query '<jmespath>' [--document NAME]` and `raw [--document NAME]`.
   Non-string results print as JSON.
-- [ ] **30. `--provider`, `--timeout` and exit-code table.**
+- [x] **30. `--provider`, `--timeout` and exit-code table.**
   Files: `cli.py`, `tests/test_cli.py`.
   Scope: options on the commands that need them, unknown provider name exits
   with 2, parametrised test over the exit-code table in `DESIGN.md`
