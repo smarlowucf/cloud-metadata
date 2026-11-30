@@ -106,7 +106,8 @@ Each provider is a `ProviderSpec` dataclass.
 | `documents` | Named documents: path and format (`json` or `text`). |
 | `keys` | Standard key to `(document, expression)`. |
 
-Example (illustrative, to be verified in phase 5):
+Example (the real definition is `providers/amazon.py`; it adds a `hostname`
+document and more keys):
 
 ```python
 ProviderSpec(
@@ -158,25 +159,33 @@ Standard keys for v1:
 A provider may leave a key unmapped. A mapped key whose value is empty on
 the instance also counts as unavailable. Both raise `KeyNotAvailable`.
 
-Planned mappings (best reading of each cloud's documentation, **unverified**;
-phase 5 confirms each against the live docs and recorded fixtures):
+Mappings, checked against each cloud's documentation (phase 5). The test
+fixtures are derived from that documentation and have not yet been replaced
+by captures from real instances:
 
 | Key | amazon | microsoft | google | oracle | alibaba |
 |---|---|---|---|---|---|
-| instance-id | `instanceId` | `compute.vmId` | `id` | `id` | `instance-id` |
-| instance-type | `instanceType` | `compute.vmSize` | `basename(machineType)` | `shape` | `instance-type` |
-| region | `region` | `compute.location` | `strip_zone_suffix(basename(zone))` | `canonicalRegionName` | `region-id` |
-| zone | `availabilityZone` | `compute.zone` | `basename(zone)` | `availabilityDomain` | `zone-id` |
-| private-ip | `privateIp` | `network.interface[0].ipv4.ipAddress[0].privateIpAddress` | `networkInterfaces[0].ip` | VNIC document, `[0].privateIp` | `private-ipv4` |
-| public-ip | text document `public-ipv4` | `network.interface[0].ipv4.ipAddress[0].publicIpAddress` | `networkInterfaces[0].accessConfigs[0].externalIp` | not exposed | text document `eipv4` |
+| instance-id | `instanceId` | `compute.vmId` | `id` | `id` | text document `instance-id` |
+| instance-type | `instanceType` | `compute.vmSize` | `basename(machineType)` | `shape` | text document `instance/instance-type` |
+| region | `region` | `compute.location` | `strip_zone_suffix(basename(zone))` | `canonicalRegionName` | text document `region-id` |
+| zone | `availabilityZone` | `compute.zone` | `basename(zone)` | `availabilityDomain` | text document `zone-id` |
+| private-ip | `privateIp` | `network.interface[0].ipv4.ipAddress[0].privateIpAddress` | `networkInterfaces[0].ip` | VNIC document, `[0].privateIp` | text document `private-ipv4` |
+| public-ip | text document `public-ipv4` | `network.interface[0].ipv4.ipAddress[0].publicIpAddress` | `networkInterfaces[0].accessConfigs[0].externalIp` | not exposed | text document `public-ipv4` |
 | hostname | text document `hostname` | `compute.osProfile.computerName` | `hostname` | `hostname` | text document `hostname` |
-| image-id | `imageId` | not always available | `image` | `image` | `image-id` |
+| image-id | `imageId` | `compute.storageProfile.imageReference.id`, empty for marketplace images | `image` | `image` | text document `image-id` |
 
 Known gaps:
 
 - OCI does not expose a public IP through IMDS, so `public-ip` is unavailable
   there. No external service is called to work around this.
-- Azure may not report an image ID in every configuration.
+- Azure reports an image ID only for images addressed by resource ID (custom
+  or gallery images). Marketplace images report an empty value, so `image-id`
+  is unavailable for them.
+- Alibaba `public-ip` uses `public-ipv4`, the public address of the primary
+  network interface. The `eipv4` path (an attached Elastic IP) is not mapped.
+- Google `zone` and `region` values come from resource paths and need the
+  helper functions below. An empty `hostname`, `image` or external IP is
+  reported as unavailable.
 - Some documents are plain text per path on AWS and Alibaba, and OCI keeps
   VNIC data on a separate endpoint. This is why the table names a document
   as well as an expression.
@@ -204,7 +213,7 @@ response format needs one.
 | alibaba | Token flow with header `X-aliyun-ecs-metadata-token`, fallback to plain requests, address `100.100.100.200` |
 
 These details come from provider documentation and the existing
-`provider.py`. Phase 5 verifies Oracle and Alibaba in particular.
+`provider.py`. Phase 5 checked these against the provider documentation.
 
 ## 8. Detection
 
@@ -317,11 +326,11 @@ cloud-metadata raw [--document NAME]
 - Python: `>=3.11`.
 - Lint and format: ruff, `target-version = "py311"`, `line-length = 88`.
   Rules selected: `E`, `F`, `I`, `UP`, `B`, `SIM`, `D`, `PL`, `RUF`, `S`, `PT`.
-- `S310` is ignored narrowly in `_http.py`, because `urlopen` is only called
+- `S310` is ignored narrowly in `_http.py`, because the opener is only called
   on URLs whose `http` scheme has been checked there.
 - Under `tests/`, `D`, `S101` and `PLR2004` are ignored.
-- Tests: pytest. Mock `urllib.request.urlopen` and use a temporary directory
-  for DMI files. No network access in the test suite.
+- Tests: pytest. Mock the `urllib` opener used by `_http.py` and use a
+  temporary directory for DMI files. No network access in the test suite.
 - Gates: `ruff check`, `ruff format --check`, `pytest`, `poetry build`. A
   `Makefile` target `check` runs them, and a GitHub Actions workflow runs it
   on every pull request. Both exist from phase 1.
@@ -356,7 +365,7 @@ The commit-level breakdown, with one pull request per phase, is in
 |---|---|---|
 | 1 | Design doc and scaffold: `pyproject.toml`, ruff and pytest config, empty package, Makefile and CI | `poetry build` and `ruff check` pass, and CI is green |
 | 2 | `_spec.py` with validation, `_http.py`, `errors.py` | Tests cover URL building (IPv4, IPv6, DNS), scheme rejection and validation errors |
-| 3 | Engine: auth flow, fetch, cache, JSON and text formats | AWS and Alibaba token flows pass with mocked `urlopen` |
+| 3 | Engine: auth flow, fetch, cache, JSON and text formats | AWS and Alibaba token flows pass with a mocked opener |
 | 4 | Registry and detection | Tests cover each cloud's DMI, IMDS confirm and fallback, `dmidecode`, unknown and cache invalidation |
 | 5 | Five provider modules, JMESPath helpers and fixtures | Every standard key resolves per fixture, and missing-key cases are asserted |
 | 6 | Public API and CLI | CLI tests check output and exit codes |
@@ -380,4 +389,3 @@ The commit-level breakdown, with one pull request per phase, is in
 - Confirm the exact spec macro for restricting flavours to Python 3.11 or
   later (phase 9).
 - Decide whether to add a `.changes` file (only needed for OBS builds).
-- Verify the Oracle and Alibaba endpoints and key mappings (phase 5).
