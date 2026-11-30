@@ -204,7 +204,7 @@ Done when: tests cover each cloud's DMI match, IMDS confirm and fallback,
   `register` and `unregister` clear the detection and document caches
   through a small callback list, so `providers` does not import `engine` or
   `detect`.
-- [ ] **16. DMI reading and matching.**
+- [x] **16. DMI reading and matching.**
   Files: `detect.py`, `tests/test_detect_dmi.py`.
   Scope: read `sys_vendor`, `product_name` and `chassis_asset_tag` from
   `DMI_DIR_PATH` (default `/sys/class/dmi/id`), compare lowercase with each
