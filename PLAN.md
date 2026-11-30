@@ -410,7 +410,7 @@ including Alibaba, whose metadata cannot tell public from private IPv6.
   Files: `providers/*.py`, fixtures, tests.
   Scope: `ipv6` is the first IPv6 address of the primary interface, scope not
   specified. Alibaba maps it through the `mac` document.
-- [ ] **43. Document the `ipv6` key.**
+- [x] **43. Document the `ipv6` key.**
   Files: `DESIGN.md`, `README.md`, `PLAN.md`.
 
 ---
