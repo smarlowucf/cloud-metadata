@@ -142,65 +142,83 @@ every validation error.
 
 ## PR 3: Engine (design phase 3)
 
-Done when: the AWS and Alibaba token flows pass with mocked `urlopen`.
+Done when: the AWS and Alibaba token flows pass with mocked opener.
 
-- [ ] **10. Fetch one document.**
+- [x] **9b. Bypass proxies in the HTTP wrapper.**
+  Files: `_http.py`, `tests/test_http.py`, `DESIGN.md` (section 11).
+  Scope: use one opener with an empty `ProxyHandler`, so `http_proxy` and
+  similar variables never capture link-local metadata requests. Tests now
+  mock the opener instead of `urlopen`. Goes first because every engine test
+  depends on how requests are mocked.
+- [x] **10. Fetch one document.**
   Files: `engine.py`, `tests/test_engine.py`.
   Scope: send `request_headers`, return the parsed body for `json` and the
   stripped string for `text`.
-- [ ] **11. Try `base_urls` in order.**
+- [x] **11. Try `base_urls` in order.**
   Files: `engine.py`, `tests/test_engine.py`.
   Scope: fall back to the next base URL when one is unreachable. If all fail,
   raise `MetadataUnavailable` with the last error.
-- [ ] **12. Token authentication flow.**
+- [x] **12. Token authentication flow.**
+  Files: `engine.py`, `tests/conftest.py`, `tests/test_engine.py`.
+  Scope: `engine.request(spec, path, method=..., timeout=...)` sends the token
+  request from `auth`, applies the token header to later requests, replaces a
+  token rejected with `401` once, and falls back to plain requests if the
+  token request fails (AWS IMDSv1, Alibaba). The token, or its failure, is
+  cached per provider until `clear_cache()`. The flow mirrors the
+  token-then-query logic of `check_aws_imds`. Detection probes reuse
+  `request()` in step 17.
+- [x] **12b. Hop-limit message.**
   Files: `engine.py`, `tests/test_engine.py`.
-  Scope: send the token request from `auth`, apply the token header to later
-  requests, fall back to plain requests if the token request fails (AWS
-  IMDSv1, Alibaba). If the failure looks like the AWS hop limit (timeout or
-  `403` on the token request while IMDSv1 also fails), the final error
-  message names the hop limit. Tests cover success, fallback and hop-limit
-  message. The flow mirrors the token-then-query logic of `check_aws_imds`.
-  Detection probes reuse this flow in step 17, so it must be callable
-  without a document (for example `engine.request(spec, path)`).
-- [ ] **13. Document cache and key resolution.**
+  Scope: when the token request timed out and the plain request then fails
+  with `401` or `403`, the error message names the AWS hop limit (typical in
+  containers with `HttpPutResponseHopLimit` of 1). Other failures keep the
+  generic message, and a timeout alone does not warn when the plain request
+  works.
+- [x] **13. Document cache and key resolution.**
   Files: `engine.py`, `tests/test_engine.py`.
-  Scope: cache documents per provider for the process, `resolve(spec, key)`
-  returning a string, lazy `import jmespath`, `None` expression means whole
-  body, unmapped key or empty value raises `KeyNotAvailable`. Add a test that
-  importing `engine` does not load `jmespath`.
-- [ ] **14. Custom JMESPath functions.**
+  Scope: cache documents per provider for the process (`get_document`),
+  `evaluate(spec, expression, document=None)` returning the raw value,
+  `resolve(spec, key)` returning a string (other values as compact JSON),
+  lazy `import jmespath`, `None` expression means whole body, unmapped key,
+  empty value or HTTP 404 on the document raises `KeyNotAvailable` (AWS
+  answers 404 for a missing `public-ipv4`). Invalid expressions raise
+  `ValueError`. Tests check in a subprocess that importing `engine` does not
+  load `jmespath`.
+- [x] **14. Custom JMESPath functions.**
   Files: `functions.py`, `engine.py`, `tests/test_functions.py`.
   Scope: `basename` and `strip_zone_suffix` registered through
   `jmespath.Options(custom_functions=...)`, used by the engine for all
-  expressions.
+  expressions. Both accept
+  `null` and return `null`, so a missing field becomes `KeyNotAvailable`
+  instead of a type error. Options are built lazily by `get_options()`.
 
 ## PR 4: Registry and detection (design phase 4)
 
 Done when: tests cover each cloud's DMI match, IMDS confirm and fallback,
 `dmidecode`, unknown, and cache invalidation.
 
-- [ ] **15. Registry.**
+- [x] **15. Registry.**
   Files: `providers/__init__.py`, `tests/test_registry.py`.
   Scope: ordered registry, `register(spec, replace=False)`, `unregister`,
   `providers()`. Duplicates raise `ValueError` unless `replace=True`.
   `register` and `unregister` clear the detection and document caches
   through a small callback list, so `providers` does not import `engine` or
   `detect`.
-- [ ] **16. DMI reading and matching.**
+- [x] **16. DMI reading and matching.**
   Files: `detect.py`, `tests/test_detect_dmi.py`.
   Scope: read `sys_vendor`, `product_name` and `chassis_asset_tag` from
   `DMI_DIR_PATH` (default `/sys/class/dmi/id`), compare lowercase with each
   spec's `dmi_match`. Return `str | None`. Ported from `check_dmi_files`:
   keep the copyright notice and skip unreadable files. Tests use `tmp_path`
   and fake specs.
-- [ ] **17. IMDS probe loop.**
+- [x] **17. IMDS probe loop.**
   Files: `detect.py`, `tests/test_detect_imds.py`.
   Scope: one function that sends each of a spec's `probes` through the
   engine request path from step 12 (headers and token flow, over every base
   URL) and returns true if any returns `200`. It replaces the three
   `check_*_imds` functions in the old code. Tests include an IMDSv2-only fake
   that answers `401` to unauthenticated requests. Mocked `urlopen`.
-- [ ] **18. Detection orchestration.**
+- [x] **18. Detection orchestration.**
   Files: `detect.py`, `tests/test_detect.py`.
   Scope: the order in `DESIGN.md` section 8: `CLOUD_METADATA_PROVIDER`
   override (must be registered), DMI, IMDS confirm (warn and trust DMI when
@@ -220,39 +238,39 @@ documentation, records fixtures, and removes the "unverified" wording for
 that column in `DESIGN.md` section 6. Fixtures stay documentation-derived
 until real captures are available (`DESIGN.md` section 14).
 
-- [ ] **19. Fixture layout and test helper.**
+- [x] **19. Fixture layout and test helper.**
   Files: `tests/conftest.py`, `tests/fixtures/README.md`.
   Scope: a helper that serves files from `tests/fixtures/<provider>/` through
-  a mocked `urlopen`, keyed by URL path. A self-test of the helper uses a
+  a mocked opener, keyed by URL path. A self-test of the helper uses a
   throwaway fixture directory.
-- [ ] **20. `amazon`.**
+- [x] **20. `amazon`.**
   Files: `providers/amazon.py`, `tests/fixtures/amazon/*`,
   `tests/providers/test_amazon.py`.
   Scope: all eight keys, IMDSv2 token flow and IMDSv1 fallback. Base URLs
   `169.254.169.254` and `[fd00:ec2::254]`, probe path `/latest/meta-data/`
   (from `check_aws_imds`).
-- [ ] **21. `microsoft`.**
+- [x] **21. `microsoft`.**
   Files: `providers/microsoft.py`, fixtures, test.
   Scope: `Metadata: true` header, `image-id` unavailable case. Base URLs
   `169.254.169.254` and `[::ffff:169.254.169.254]`, probe path
   `/metadata/instance?api-version=2021-02-01` (from `check_azure_imds`).
-- [ ] **22. `google`.**
+- [x] **22. `google`.**
   Files: `providers/google.py`, fixtures, test.
   Scope: `Metadata-Flavor: Google`, uses `basename` and `strip_zone_suffix`.
   Base URLs in order: `metadata.google.internal`, `169.254.169.254`,
   `[::ffff:169.254.169.254]`. Probe path `/computeMetadata/v1/` (from
   `check_gcp_imds`).
-- [ ] **23. `oracle`.**
+- [x] **23. `oracle`.**
   Files: `providers/oracle.py`, fixtures, test.
   Scope: `Authorization: Bearer Oracle`, `/opc/v2/` paths, separate VNIC
   document, `public-ip` raises `KeyNotAvailable`. Verifies the endpoints
   (open item in `DESIGN.md` section 15).
-- [ ] **24. `alibaba`.**
+- [x] **24. `alibaba`.**
   Files: `providers/alibaba.py`, fixtures, test.
   Scope: base address `100.100.100.200`, token flow with
   `X-aliyun-ecs-metadata-token`, plain fallback, text documents. Verifies the
   endpoints (open item in `DESIGN.md` section 15).
-- [ ] **25. Built-in registration and matrix test.**
+- [x] **25. Built-in registration and matrix test.**
   Files: `providers/__init__.py`, `tests/providers/test_matrix.py`.
   Scope: register the five providers at import time in the fixed order
   `amazon`, `microsoft`, `google`, `oracle`, `alibaba`. The matrix test

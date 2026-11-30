@@ -1,0 +1,124 @@
+# Copyright (c) 2026 SUSE LLC. All rights reserved.
+#
+# This file is part of cloud-metadata. cloud-metadata provides one command
+# and one Python API that return the same standard instance metadata on every
+# supported public cloud.
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+"""Every built-in provider resolves every standard key, or says why not."""
+
+import pytest
+
+from cloud_metadata import engine, providers
+from cloud_metadata._http import join_url
+from cloud_metadata.errors import KeyNotAvailable
+from cloud_metadata.providers import STANDARD_KEYS
+
+# provider -> document name -> fixture file in tests/fixtures/<provider>/
+FIXTURES = {
+    "amazon": {
+        "identity": "identity.json",
+        "public-ipv4": "public-ipv4.txt",
+        "hostname": "hostname.txt",
+    },
+    "microsoft": {"instance": "instance.json"},
+    "google": {"instance": "instance.json"},
+    "oracle": {"instance": "instance.json", "vnics": "vnics.json"},
+    "alibaba": {
+        "instance-id": "instance-id.txt",
+        "instance-type": "instance-type.txt",
+        "region-id": "region-id.txt",
+        "zone-id": "zone-id.txt",
+        "private-ipv4": "private-ipv4.txt",
+        "public-ipv4": "public-ipv4.txt",
+        "hostname": "hostname.txt",
+        "image-id": "image-id.txt",
+    },
+}
+
+# Standard keys that a provider cannot return for its fixture, and why.
+UNAVAILABLE = {
+    "oracle": {"public-ip"},  # IMDS does not expose a public IP
+    "microsoft": {"image-id"},  # marketplace images have an empty image ID
+}
+
+
+def test_builtin_providers_are_registered_in_a_fixed_order():
+    assert providers.providers() == (
+        "amazon",
+        "microsoft",
+        "google",
+        "oracle",
+        "alibaba",
+    )
+
+
+def test_every_builtin_has_fixtures_and_a_dmi_match_and_a_probe():
+    for spec in providers.specs():
+        assert spec.name in FIXTURES
+        assert spec.dmi_match, spec.name
+        assert spec.probes, spec.name
+        assert spec.base_urls, spec.name
+
+
+def test_standard_keys():
+    assert STANDARD_KEYS == (
+        "instance-id",
+        "instance-type",
+        "region",
+        "zone",
+        "private-ip",
+        "public-ip",
+        "hostname",
+        "image-id",
+    )
+
+
+@pytest.mark.parametrize("name", FIXTURES)
+def test_providers_only_map_standard_keys(name):
+    assert set(providers.get_spec(name).keys) <= set(STANDARD_KEYS)
+
+
+@pytest.mark.parametrize("name", FIXTURES)
+def test_unmapped_keys_are_exactly_the_declared_gaps(name):
+    spec = providers.get_spec(name)
+    unmapped = set(STANDARD_KEYS) - set(spec.keys)
+    assert unmapped <= UNAVAILABLE.get(name, set())
+
+
+@pytest.mark.parametrize("name", FIXTURES)
+def test_every_document_has_a_fixture(name):
+    spec = providers.get_spec(name)
+    assert set(spec.documents) == set(FIXTURES[name])
+
+
+@pytest.mark.parametrize("key", STANDARD_KEYS)
+@pytest.mark.parametrize("name", FIXTURES)
+def test_key_resolves_or_is_a_declared_gap(imds, name, key):
+    spec = providers.get_spec(name)
+    base = spec.base_urls[0]
+    if spec.auth:
+        imds.add(spec.auth.method, join_url(base, spec.auth.path), "fake-token")
+    for document, filename in FIXTURES[name].items():
+        url = join_url(base, spec.documents[document].path)
+        imds.add_fixture("GET", url, name, filename)
+    if key in UNAVAILABLE.get(name, set()):
+        with pytest.raises(KeyNotAvailable):
+            engine.resolve(spec, key)
+    else:
+        value = engine.resolve(spec, key)
+        assert isinstance(value, str)
+        assert value
+        assert value == value.strip()

@@ -1,0 +1,17 @@
+{
+  "accountId": "123456789012",
+  "architecture": "x86_64",
+  "availabilityZone": "eu-central-1a",
+  "billingProducts": null,
+  "devpayProductCodes": null,
+  "marketplaceProductCodes": null,
+  "imageId": "ami-0123456789abcdef0",
+  "instanceId": "i-0123456789abcdef0",
+  "instanceType": "t3.micro",
+  "kernelId": null,
+  "pendingTime": "2026-01-01T00:00:00Z",
+  "privateIp": "10.0.1.25",
+  "ramdiskId": null,
+  "region": "eu-central-1",
+  "version": "2017-09-30"
+}
