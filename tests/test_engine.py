@@ -537,3 +537,19 @@ def test_whole_body_evaluation_does_not_load_jmespath():
     )
     result = run_python(code)
     assert result.returncode == 0, result.stderr
+
+
+def test_engine_expressions_can_use_custom_functions(imds):
+    imds.add("GET", f"{BASE}/identity", '{"zone": "projects/1/zones/us-central1-a"}')
+    spec = make_spec(
+        documents={"identity": Document("/identity", "json")},
+        keys={
+            "zone": ("identity", "basename(zone)"),
+            "region": ("identity", "strip_zone_suffix(basename(zone))"),
+            "nothing": ("identity", "basename(missing)"),
+        },
+    )
+    assert engine.resolve(spec, "zone") == "us-central1-a"
+    assert engine.resolve(spec, "region") == "us-central1"
+    with pytest.raises(KeyNotAvailable):
+        engine.resolve(spec, "nothing")

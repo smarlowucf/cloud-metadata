@@ -24,7 +24,7 @@ import logging
 import urllib.error
 from collections.abc import Mapping
 
-from cloud_metadata import _http
+from cloud_metadata import _http, functions
 from cloud_metadata.errors import KeyNotAvailable, MetadataUnavailable
 from cloud_metadata.providers._spec import Document, ProviderSpec
 
@@ -272,7 +272,7 @@ def evaluate(
     import jmespath.exceptions  # noqa: PLC0415
 
     try:
-        return jmespath.search(expression, data)
+        return jmespath.search(expression, data, options=functions.get_options())
     except jmespath.exceptions.JMESPathError as err:
         msg = f"invalid expression {expression!r}: {err}"
         raise ValueError(msg) from err
