@@ -289,7 +289,7 @@ Done when: CLI tests check output and exit codes.
   and break `from cloud_metadata import providers`. The registry therefore
   moves to its own module, `providers()` becomes `registry.names()`, and
   `providers/` holds only data modules. No behaviour change.
-- [ ] **26. Public API.**
+- [x] **26. Public API.**
   Files: `__init__.py`, `tests/test_api.py`.
   Scope: `detect_provider`, `get`, `query`, `keys`, `providers`, `register`,
   `unregister`, with `__all__`. `get` and `query` accept keyword-only
