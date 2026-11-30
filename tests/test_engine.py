@@ -17,12 +17,16 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+import os
+import subprocess
+import sys
 import urllib.error
+from pathlib import Path
 
 import pytest
 
 from cloud_metadata import engine
-from cloud_metadata.errors import MetadataUnavailable
+from cloud_metadata.errors import KeyNotAvailable, MetadataUnavailable
 from cloud_metadata.providers._spec import Auth, Document, ProviderSpec
 
 BASE = "http://169.254.169.254"
@@ -349,3 +353,187 @@ def test_hop_limit_message_applies_to_later_requests_too(imds):
     for _ in range(2):
         with pytest.raises(MetadataUnavailable, match="hop limit"):
             engine.request(spec, "/a")
+
+
+def keyed_spec():
+    return make_spec(
+        documents={
+            "identity": Document("/identity", "json"),
+            "hostname": Document("/hostname", "text"),
+        },
+        keys={
+            "instance-id": ("identity", "instanceId"),
+            "private-ip": ("identity", "network[0].ip"),
+            "tags": ("identity", "tags"),
+            "empty": ("identity", "empty"),
+            "missing": ("identity", "nope"),
+            "hostname": ("hostname", None),
+            "whole": ("identity", None),
+            "port": ("identity", "port"),
+            "flag": ("identity", "flag"),
+        },
+    )
+
+
+IDENTITY = (
+    '{"instanceId": "i-1", "network": [{"ip": "10.0.0.5"}], '
+    '"tags": ["a", "b"], "empty": "", "port": 8080, "flag": false}'
+)
+
+
+@pytest.fixture
+def served(imds):
+    imds.add("GET", f"{BASE}/identity", IDENTITY)
+    imds.add("GET", f"{BASE}/hostname", "web-1\n")
+    return imds
+
+
+def test_resolve_json_expression(served):
+    assert engine.resolve(keyed_spec(), "instance-id") == "i-1"
+    assert engine.resolve(keyed_spec(), "private-ip") == "10.0.0.5"
+
+
+def test_resolve_text_document_uses_whole_body(served):
+    assert engine.resolve(keyed_spec(), "hostname") == "web-1"
+
+
+def test_resolve_non_string_values_become_json(served):
+    spec = keyed_spec()
+    assert engine.resolve(spec, "tags") == '["a","b"]'
+    assert engine.resolve(spec, "port") == "8080"
+    assert engine.resolve(spec, "flag") == "false"
+
+
+def test_resolve_whole_json_document(served):
+    value = engine.resolve(keyed_spec(), "whole")
+    assert '"instanceId":"i-1"' in value
+
+
+def test_unmapped_key_raises_key_not_available(imds):
+    with pytest.raises(KeyNotAvailable, match="'zone' is not available"):
+        engine.resolve(keyed_spec(), "zone")
+    assert imds.count() == 0
+
+
+@pytest.mark.parametrize("key", ["empty", "missing"])
+def test_empty_or_absent_value_raises_key_not_available(served, key):
+    with pytest.raises(KeyNotAvailable, match="no value"):
+        engine.resolve(keyed_spec(), key)
+
+
+def test_whitespace_only_text_is_empty(imds):
+    imds.add("GET", f"{BASE}/hostname", "  \n")
+    with pytest.raises(KeyNotAvailable, match="no value"):
+        engine.resolve(keyed_spec(), "hostname")
+
+
+def test_http_404_on_document_means_key_not_available(imds):
+    imds.add("GET", f"{BASE}/hostname", status=404)
+    with pytest.raises(KeyNotAvailable, match="no value"):
+        engine.resolve(keyed_spec(), "hostname")
+
+
+def test_other_failures_stay_metadata_unavailable(imds):
+    imds.add("GET", f"{BASE}/hostname", status=500)
+    with pytest.raises(MetadataUnavailable):
+        engine.resolve(keyed_spec(), "hostname")
+
+
+def test_documents_are_fetched_once_per_process(served):
+    spec = keyed_spec()
+    engine.resolve(spec, "instance-id")
+    engine.resolve(spec, "private-ip")
+    engine.resolve(spec, "tags")
+    assert served.count("GET", f"{BASE}/identity") == 1
+
+
+def test_failed_fetch_is_not_cached(imds):
+    imds.add("GET", f"{BASE}/hostname", status=500)
+    imds.add("GET", f"{BASE}/hostname", "web-1")
+    spec = keyed_spec()
+    with pytest.raises(MetadataUnavailable):
+        engine.resolve(spec, "hostname")
+    assert engine.resolve(spec, "hostname") == "web-1"
+
+
+def test_clear_cache_drops_documents(served):
+    spec = keyed_spec()
+    engine.resolve(spec, "instance-id")
+    engine.clear_cache()
+    engine.resolve(spec, "instance-id")
+    assert served.count("GET", f"{BASE}/identity") == 2
+
+
+def test_cache_is_per_provider(imds):
+    imds.add("GET", f"{BASE}/hostname", "one")
+    first = keyed_spec()
+    second = make_spec(
+        name="other",
+        documents={"hostname": Document("/hostname", "text")},
+        keys={"hostname": ("hostname", None)},
+    )
+    assert engine.resolve(first, "hostname") == "one"
+    imds.routes.clear()
+    imds.add("GET", f"{BASE}/hostname", "two")
+    assert engine.resolve(second, "hostname") == "two"
+
+
+def test_evaluate_defaults_to_primary_document(served):
+    assert engine.evaluate(keyed_spec(), "instanceId") == "i-1"
+
+
+def test_evaluate_named_document_and_whole_body(served):
+    spec = keyed_spec()
+    assert engine.evaluate(spec, None, "hostname") == "web-1"
+    assert engine.evaluate(spec, None)["instanceId"] == "i-1"
+
+
+def test_evaluate_returns_raw_values(served):
+    assert engine.evaluate(keyed_spec(), "tags") == ["a", "b"]
+
+
+def test_evaluate_invalid_expression_is_value_error(served):
+    with pytest.raises(ValueError, match="invalid expression"):
+        engine.evaluate(keyed_spec(), "instanceId[")
+
+
+def test_evaluate_without_documents_is_value_error():
+    with pytest.raises(ValueError, match="no documents"):
+        engine.evaluate(make_spec(documents={}), "x")
+
+
+def run_python(code):
+    src = Path(engine.__file__).resolve().parents[1]
+    env = {"PYTHONPATH": str(src), "PATH": os.environ.get("PATH", "")}
+    return subprocess.run(  # noqa: S603
+        [sys.executable, "-c", code],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_importing_engine_does_not_load_jmespath():
+    result = run_python(
+        "import sys\n"
+        "import cloud_metadata.engine\n"
+        "assert 'jmespath' not in sys.modules\n"
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_whole_body_evaluation_does_not_load_jmespath():
+    code = (
+        "import sys\n"
+        "from cloud_metadata import engine\n"
+        "from cloud_metadata.providers._spec import Document, ProviderSpec\n"
+        "spec = ProviderSpec(name='x', documents={'d': Document('/d', 'text')})\n"
+        "engine._documents[('x', 'd')] = 'value'\n"
+        "assert engine.evaluate(spec, None) == 'value'\n"
+        "assert 'jmespath' not in sys.modules\n"
+        "assert engine.evaluate(spec, 'foo') is None\n"
+        "assert 'jmespath' in sys.modules\n"
+    )
+    result = run_python(code)
+    assert result.returncode == 0, result.stderr
