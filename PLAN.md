@@ -197,7 +197,7 @@ Done when: the AWS and Alibaba token flows pass with mocked opener.
 Done when: tests cover each cloud's DMI match, IMDS confirm and fallback,
 `dmidecode`, unknown, and cache invalidation.
 
-- [ ] **15. Registry.**
+- [x] **15. Registry.**
   Files: `providers/__init__.py`, `tests/test_registry.py`.
   Scope: ordered registry, `register(spec, replace=False)`, `unregister`,
   `providers()`. Duplicates raise `ValueError` unless `replace=True`.
