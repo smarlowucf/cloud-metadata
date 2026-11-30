@@ -80,11 +80,11 @@ providers in phase 5.
 
 Done when: `poetry build` and `ruff check` pass, and CI is green.
 
-- [ ] **1. Repository hygiene.**
+- [x] **1. Repository hygiene.**
   Files: `.gitignore` (Python, Poetry, ruff and pytest caches, `dist/`),
   `LICENSE` (GPL-3.0-or-later).
   Tests: none (no code yet).
-- [ ] **2. Package metadata and empty package.**
+- [x] **2. Package metadata and empty package.**
   Files: `pyproject.toml` (`poetry-core>=2` backend, PEP 621 `[project]`,
   `requires-python = ">=3.11"`, `jmespath` dependency,
   `[project.scripts] cloud-metadata = "cloud_metadata.cli:main"`),
@@ -93,13 +93,13 @@ Done when: `poetry build` and `ruff check` pass, and CI is green.
   Note: the script entry point refers to `cli.py`, which does not exist until
   step 27. Nothing runs it before then, but do not install and run the script
   in the meantime.
-- [ ] **3. Ruff and pytest configuration.**
+- [x] **3. Ruff and pytest configuration.**
   Files: ruff and pytest sections in `pyproject.toml`
   (`target-version = "py311"`, `line-length = 88`, rules `E F I UP B SIM D PL
   RUF S PT`; per-file ignores for `tests/`: `D`, `S101`, `PLR2004`),
   `tests/test_import.py` (imports the package, checks `__version__`).
   Tests: the smoke test.
-- [ ] **4. Makefile and CI.**
+- [x] **4. Makefile and CI.**
   Files: `Makefile` (`lint`, `fmt`, `test`, `build`, `check`),
   `.github/workflows/ci.yml` (Python 3.11, runs `make check`).
   Done when: `make check` passes locally and in CI.
@@ -315,6 +315,8 @@ Done when: `rpmlint` is clean and a clean-venv install passes the smoke test.
   Files: `README.md`.
   Scope: install, CLI and API usage, provider and key table, known gaps (OCI
   public IP, Azure image ID), Python interpreter size note, exit codes.
+  Also add `readme = "README.md"` to `pyproject.toml` (left out in step 2
+  because `poetry build` fails while the file is missing).
 - [ ] **34. RPM spec.**
   Files: `python-cloud-metadata.spec`.
   Scope: as in `DESIGN.md` section 12. Resolves the Python 3.11 flavour
