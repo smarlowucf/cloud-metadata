@@ -265,7 +265,7 @@ until real captures are available (`DESIGN.md` section 14).
   Scope: `Authorization: Bearer Oracle`, `/opc/v2/` paths, separate VNIC
   document, `public-ip` raises `KeyNotAvailable`. Verifies the endpoints
   (open item in `DESIGN.md` section 15).
-- [ ] **24. `alibaba`.**
+- [x] **24. `alibaba`.**
   Files: `providers/alibaba.py`, fixtures, test.
   Scope: base address `100.100.100.200`, token flow with
   `X-aliyun-ecs-metadata-token`, plain fallback, text documents. Verifies the
