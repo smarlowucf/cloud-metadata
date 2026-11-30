@@ -61,7 +61,7 @@ definitions, which keeps the package simple.
 
 ## Resources
 
-- Detection code: `registration_engine/provider.py` in
+- Detection code: `src/registration_engine/provider.py` in
   [cloud-registration-engine](https://github.com/SUSE-Enceladus/cloud-registration-engine)
 - [JMESPath](https://jmespath.org/)
 - Design document: `DESIGN.md`

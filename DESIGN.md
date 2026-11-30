@@ -59,7 +59,9 @@ images this is a real cost. A Go implementation remains a possible follow-up.
 | `alibaba` | Alibaba Cloud ECS |
 
 The first three names match the constants in the existing
-`registration_engine/provider.py`, which is the source of the detection logic.
+`src/registration_engine/provider.py` of
+[cloud-registration-engine](https://github.com/SUSE-Enceladus/cloud-registration-engine),
+which is the source of the detection logic (see section 8).
 
 ## 4. Architecture
 
@@ -97,7 +99,7 @@ Each provider is a `ProviderSpec` dataclass.
 |---|---|
 | `name` | Unique provider name. Non-empty. |
 | `dmi_match` | Lowercase substrings matched against DMI values. |
-| `probes` | Endpoints used to confirm the provider during detection. |
+| `probes` | Paths used to confirm the provider during detection. Each path is resolved against `base_urls` and sent with the same headers and `auth` flow as a normal request. A `200` response counts as a match. |
 | `base_urls` | IMDS base URLs tried in order (IPv4, IPv6, DNS). |
 | `request_headers` | Static headers sent on every request. |
 | `auth` | Optional token flow (method, path, request headers, header to apply). |
@@ -110,8 +112,7 @@ Example (illustrative, to be verified in phase 5):
 ProviderSpec(
     name="amazon",
     dmi_match=("amazon", "ec2"),
-    probes=(Probe("http://169.254.169.254/latest/meta-data/"),
-            Probe("http://[fd00:ec2::254]/latest/meta-data/")),
+    probes=(Probe("/latest/meta-data/"),),
     base_urls=("http://169.254.169.254", "http://[fd00:ec2::254]"),
     auth=Auth(
         method="PUT",
@@ -130,8 +131,9 @@ ProviderSpec(
 )
 ```
 
-An expression of `None` means "use the whole body" and is used for `text`
-documents.
+An expression of `None` means "use the whole body". It is used for `text`
+documents. For a `json` document it means the whole parsed body, which is
+what `raw` returns.
 
 ### Validation
 
@@ -142,7 +144,8 @@ the offending field. Checks:
 - Every `keys` entry refers to a defined document.
 - A `json` document with an expression, or a `text` document without one,
   is accepted. A `text` document with an expression is rejected.
-- All URLs use the `http` scheme.
+- All `base_urls` use the `http` scheme.
+- Every probe and document path starts with `/`.
 - `auth` fields are complete and consistent.
 
 ## 6. Standard keys and mapping
@@ -205,16 +208,29 @@ These details come from provider documentation and the existing
 
 ## 8. Detection
 
-Ported from `provider.py` with these changes:
+Ported from `provider.py` in cloud-registration-engine (GPL-3.0-or-later,
+so the original copyright notice is kept on ported code). `check_dmi_files`
+and `check_dmidecode` carry over almost unchanged. The rest changes as
+follows:
 
 - The three near-identical `check_*_imds` functions become one loop over
-  `ProviderSpec` probes.
+  `ProviderSpec` probes. A probe goes through the normal request path
+  (headers and `auth` flow), not a bare `GET`. This matters on AWS: an
+  IMDSv2-only instance answers an unauthenticated `GET` with `401`, so the
+  probe must request a token first, as the original `check_aws_imds` does.
+- The original base URLs move into the specs as data: Azure uses
+  `169.254.169.254` and `[::ffff:169.254.169.254]`, Google tries
+  `metadata.google.internal` before the IP addresses, and AWS uses
+  `169.254.169.254` and `[fd00:ec2::254]`.
+- The original returns the string `"unknown"`. This package raises
+  `ProviderNotDetected`.
 - `requests` is replaced by `urllib`.
 - The registration-engine logger is replaced by `logging.getLogger(__name__)`.
 - Return annotations for the DMI and `dmidecode` checks become `str | None`.
   The original says `bool`.
 - DMI is checked first. It takes microseconds, while each failed IMDS probe
-  can wait out the timeout.
+  can wait out the timeout. The original probes IMDS first.
+- Oracle and Alibaba are new. The original supports only three clouds.
 
 Order:
 
@@ -237,12 +253,18 @@ import cloud_metadata as cm
 
 cm.detect_provider()                  # "amazon", "microsoft", ...
 cm.get("private-ip")                  # str
+cm.get("region", provider="google", timeout=5)
 cm.query("compute.tags")              # JMESPath against the provider's primary document
 cm.keys()                             # standard keys the current provider supports
 cm.providers()                        # tuple of registered provider names
 cm.register(spec, replace=False)      # add a provider at runtime
 cm.unregister("name")                 # remove a provider
 ```
+
+`get(key, *, provider=None, timeout=None)` and
+`query(expression, *, document=None, provider=None, timeout=None)` take the
+same options as the CLI. When `provider` is `None`, the detected provider is
+used. When `timeout` is `None`, the default of 2 seconds is used.
 
 ### Registry
 
@@ -289,16 +311,20 @@ cloud-metadata raw [--document NAME]
 
 ## 11. Quality and tooling
 
-- Build: `pyproject.toml` with the `poetry-core` backend, PEP 621 `[project]`
-  table and `[project.scripts]` for the CLI.
+- Build: `pyproject.toml` with the `poetry-core` backend (`>=2`, which is the
+  first release with PEP 621 `[project]` support), and `[project.scripts]`
+  for the CLI.
 - Python: `>=3.11`.
 - Lint and format: ruff, `target-version = "py311"`, `line-length = 88`.
   Rules selected: `E`, `F`, `I`, `UP`, `B`, `SIM`, `D`, `PL`, `RUF`, `S`, `PT`.
 - `S310` is ignored narrowly in `_http.py`, because `urlopen` is only called
   on URLs whose `http` scheme has been checked there.
+- Under `tests/`, `D`, `S101` and `PLR2004` are ignored.
 - Tests: pytest. Mock `urllib.request.urlopen` and use a temporary directory
   for DMI files. No network access in the test suite.
-- Gates: `ruff check`, `ruff format --check`, `pytest`, `poetry build`.
+- Gates: `ruff check`, `ruff format --check`, `pytest`, `poetry build`. A
+  `Makefile` target `check` runs them, and a GitHub Actions workflow runs it
+  on every pull request. Both exist from phase 1.
 - Licence: GPL-3.0-or-later with the SUSE copyright header on each source
   file, because the detection code derives from GPL-3.0-or-later code.
 
@@ -323,16 +349,19 @@ one, the spec is linted with `rpmlint` if available and noted as unbuilt.
 
 ## 13. Implementation phases
 
+The commit-level breakdown, with one pull request per phase, is in
+[`PLAN.md`](PLAN.md).
+
 | # | Phase | Done when |
 |---|---|---|
-| 1 | Design doc and scaffold: `pyproject.toml`, ruff and pytest config, empty package | `poetry build` and `ruff check` pass |
+| 1 | Design doc and scaffold: `pyproject.toml`, ruff and pytest config, empty package, Makefile and CI | `poetry build` and `ruff check` pass, and CI is green |
 | 2 | `_spec.py` with validation, `_http.py`, `errors.py` | Tests cover URL building (IPv4, IPv6, DNS), scheme rejection and validation errors |
 | 3 | Engine: auth flow, fetch, cache, JSON and text formats | AWS and Alibaba token flows pass with mocked `urlopen` |
 | 4 | Registry and detection | Tests cover each cloud's DMI, IMDS confirm and fallback, `dmidecode`, unknown and cache invalidation |
 | 5 | Five provider modules, JMESPath helpers and fixtures | Every standard key resolves per fixture, and missing-key cases are asserted |
 | 6 | Public API and CLI | CLI tests check output and exit codes |
 | 7 | Extensibility test: `register()` a fake provider at runtime | It is detected and queried with no engine change |
-| 8 | Quality gates and Makefile | All gates green |
+| 8 | Coverage report and Python version matrix in CI | All gates green on Python 3.11 to 3.13 |
 | 9 | README and multibuild spec | `rpmlint` is clean and a clean venv install passes a smoke test |
 
 ## 14. Risks
