@@ -2,6 +2,7 @@
 name = "cloud-metadata"
 version = "0.1.0"
 description = "One metadata command and Python API for every public cloud"
+readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"

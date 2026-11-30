@@ -1,0 +1,189 @@
+# cloud-metadata
+
+One command and one Python API that return the same standard instance
+metadata (instance ID, region, IP address, and so on) on every supported
+public cloud. The cloud is detected automatically.
+
+```
+$ cloud-metadata provider
+amazon
+$ cloud-metadata get private-ip
+10.0.1.25
+$ cloud-metadata get region
+eu-central-1
+```
+
+Supported clouds:
+
+| Provider name | Cloud |
+|---|---|
+| `amazon` | AWS EC2 |
+| `microsoft` | Azure |
+| `google` | Google Compute Engine |
+| `oracle` | Oracle Cloud Infrastructure |
+| `alibaba` | Alibaba Cloud ECS |
+
+## Install
+
+Python 3.11 or later is required. `jmespath` is the only dependency.
+
+```
+pip install cloud-metadata
+```
+
+On SUSE distributions, install the `python3*-cloud-metadata` package for your
+Python flavour. See [Packaging](#packaging).
+
+## Command line
+
+```
+cloud-metadata get <key> [--provider P] [--timeout N]
+cloud-metadata provider [--timeout N]
+cloud-metadata keys [--provider P] [--timeout N]
+cloud-metadata query '<jmespath>' [--document NAME] [--provider P] [--timeout N]
+cloud-metadata raw [--document NAME] [--provider P] [--timeout N]
+```
+
+- `get` prints one standard key.
+- `provider` prints the detected provider name.
+- `keys` prints the standard keys the provider supports.
+- `query` evaluates a [JMESPath](https://jmespath.org/) expression against a
+  metadata document. `raw` prints the document unchanged.
+- `--provider` skips detection. `--timeout` is in seconds (default 2).
+
+The value is printed on its own on stdout, so it works in shell substitution:
+
+```
+region=$(cloud-metadata get region) || exit 1
+```
+
+Strings are printed as they are. Other values from `query` and `raw` are
+printed as JSON. Messages go to stderr.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Success |
+| 2 | Provider not detected or unknown name, or a usage error |
+| 3 | Key not available |
+| 4 | The metadata service failed, timed out or cannot be reached |
+
+## Python API
+
+```python
+import cloud_metadata as cm
+
+cm.detect_provider()                  # "amazon", "microsoft", ...
+cm.get("private-ip")                  # str
+cm.get("region", provider="google", timeout=5)
+cm.query("compute.tags")              # JMESPath against the primary document
+cm.raw()                              # the primary document, unevaluated
+cm.keys()                             # standard keys the provider supports
+cm.providers()                        # registered provider names
+```
+
+Errors derive from `cloud_metadata.CloudMetadataError`:
+
+- `ProviderNotDetected`
+- `KeyNotAvailable`
+- `MetadataUnavailable`
+
+## Standard keys
+
+`instance-id`, `instance-type`, `region`, `zone`, `private-ip`, `public-ip`,
+`hostname`, `image-id`
+
+A provider may not support every key. A key whose value is empty on the
+instance is also unavailable. Both cases raise `KeyNotAvailable` and exit
+with code 3.
+
+Known gaps:
+
+- **Oracle:** IMDS does not expose a public IP address, so `public-ip` is
+  unavailable. No external service is called to work around this.
+- **Azure:** `image-id` is only set for images that are addressed by resource
+  ID (custom and gallery images). Marketplace images have an empty value.
+- **Azure and Google:** `zone` is empty on instances that are not in a zone.
+- **Alibaba:** `public-ip` is the public address of the primary network
+  interface (`public-ipv4`). An attached Elastic IP (`eipv4`) is not mapped.
+- **AWS in containers:** with IMDSv2 and a hop limit of 1, the token request
+  from inside a container times out. The error message then names the hop
+  limit. Raise `HttpPutResponseHopLimit` to 2 or allow IMDSv1.
+
+The test fixtures are derived from each cloud's documentation. They have not
+yet been replaced by captures from real instances.
+
+## Detection
+
+1. If `CLOUD_METADATA_PROVIDER` is set, that provider is used.
+2. The DMI files (`sys_vendor`, `product_name`, `chassis_asset_tag`) are
+   compared with each provider. A match is confirmed with the provider's
+   metadata service. If that fails, DMI is trusted and a warning is logged.
+3. If DMI is inconclusive, every provider's metadata service is probed in
+   registry order.
+4. As a last step, `dmidecode -s system-manufacturer` is tried.
+5. If nothing matches, `ProviderNotDetected` is raised.
+
+`DMI_DIR_PATH` overrides the DMI directory (default `/sys/class/dmi/id`), for
+testing. The result is cached for the life of the process. Each failed
+metadata probe can wait for the timeout, so use `--provider` or
+`CLOUD_METADATA_PROVIDER` where the cloud is known.
+
+The detection code is ported from
+[cloud-registration-engine](https://github.com/SUSE-Enceladus/cloud-registration-engine).
+
+## Adding a provider
+
+In the code base, a cloud is one data module in
+`src/cloud_metadata/providers/` and one line in `registry.py`. At runtime,
+register a `ProviderSpec` from Python:
+
+```python
+import cloud_metadata as cm
+
+cm.register(
+    cm.ProviderSpec(
+        name="examplecloud",
+        dmi_match=("examplecloud",),
+        probes=(cm.Probe("/v1/"),),
+        base_urls=("http://169.254.169.254",),
+        documents={"instance": cm.Document("/v1/instance", "json")},
+        keys={"instance-id": ("instance", "id")},
+    )
+)
+cm.get("instance-id", provider="examplecloud")
+```
+
+`register()` validates the spec and raises `ValueError` for a duplicate name
+unless `replace=True` is given. The command line only knows the built-in
+providers. `DESIGN.md` describes the spec in detail.
+
+## Requirements and limits
+
+The package needs a Python interpreter. For minimal or container images this
+is a real cost. A Go implementation that uses the same key table remains a
+possible follow-up.
+
+Metadata requests never use a proxy from the environment, because metadata
+services are link-local.
+
+## Packaging
+
+`python-cloud-metadata.spec` is a SUSE multibuild Python spec. It builds the
+package for each Python flavour that is 3.11 or later and installs
+`/usr/bin/cloud-metadata` through `update-alternatives`. It is described in
+`DESIGN.md` section 12.
+
+## Development
+
+```
+poetry install
+make check      # ruff, ruff format --check, pytest with coverage, poetry build
+make fmt        # fix lint findings and format
+```
+
+The test suite uses no network access. See `DESIGN.md` for the design and
+`PLAN.md` for the implementation plan.
+
+## License
+
+GPL-3.0-or-later. See `LICENSE`.
