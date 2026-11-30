@@ -150,7 +150,7 @@ Done when: the AWS and Alibaba token flows pass with mocked opener.
   similar variables never capture link-local metadata requests. Tests now
   mock the opener instead of `urlopen`. Goes first because every engine test
   depends on how requests are mocked.
-- [ ] **10. Fetch one document.**
+- [x] **10. Fetch one document.**
   Files: `engine.py`, `tests/test_engine.py`.
   Scope: send `request_headers`, return the parsed body for `json` and the
   stripped string for `text`.
