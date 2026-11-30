@@ -1,0 +1,354 @@
+# cloud-metadata design
+
+Status: draft. Origin: Hackweek project "Multi-cloud lightweight metadata CLI".
+
+## 1. Purpose
+
+Provide one command and one Python API that return the same standard
+metadata values (instance ID, region, IP address, and so on) on every
+supported public cloud. The cloud is detected automatically.
+
+Existing cloud-specific tools each have a different interface. This package
+hides those differences behind a table that maps standard keys to
+per-cloud JMESPath expressions.
+
+### Deviation from the Hackweek description
+
+The Hackweek text asks for Go and Plugin Oriented Programming (POP). This
+implementation uses Python and does not use POP, because the existing Python
+packages that will consume the API can import it directly.
+
+To keep the footprint small:
+
+- `jmespath` is the only runtime dependency.
+- HTTP uses `urllib` from the standard library.
+- `jmespath` is imported lazily, so commands that do not evaluate
+  expressions (`provider`, `keys`) do not load it.
+
+The package still needs a Python interpreter. For minimal or container
+images this is a real cost. A Go implementation remains a possible follow-up.
+
+## 2. Goals and non-goals
+
+### Goals
+
+- Identical CLI and API for standard keys on every cloud.
+- Automatic cloud detection.
+- A simple per-cloud JMESPath-style mapping table.
+- Python 3.11 or later, ruff-clean, built with `poetry-core` from `pyproject.toml`.
+- Adding a cloud means adding one data module and one registry line.
+- Plugging a provider in at runtime with `register()`.
+
+### Non-goals (v1)
+
+- POP or any plugin framework.
+- Entry-point based discovery of third-party providers. The group name is
+  not reserved either.
+- Loading providers from config files (TOML or JSON).
+- Writing metadata, or any call to an external service.
+- Registering providers from the CLI. `register()` is Python-only.
+
+## 3. Supported clouds
+
+| Provider name | Cloud |
+|---|---|
+| `amazon` | AWS EC2 |
+| `microsoft` | Azure |
+| `google` | Google Compute Engine |
+| `oracle` | Oracle Cloud Infrastructure |
+| `alibaba` | Alibaba Cloud ECS |
+
+The first three names match the constants in the existing
+`registration_engine/provider.py`, which is the source of the detection logic.
+
+## 4. Architecture
+
+```
+pyproject.toml
+python-cloud-metadata.spec
+src/cloud_metadata/
+  __init__.py     # get, detect_provider, query, keys, register, unregister, providers
+  _http.py        # urllib wrapper, http-only scheme check
+  errors.py       # exception hierarchy
+  engine.py       # auth flow, document fetch and cache, key resolution
+  detect.py       # DMI first, then IMDS probes, then dmidecode
+  functions.py    # custom JMESPath helpers
+  providers/
+    __init__.py   # ordered registry, register/unregister
+    _spec.py      # ProviderSpec, Probe, Auth, Document, validation
+    amazon.py microsoft.py google.py oracle.py alibaba.py   # data only
+  cli.py
+tests/
+  fixtures/<provider>/...
+```
+
+Rules:
+
+- Provider modules contain data only. No engine or detection code is
+  provider-specific.
+- `engine.py` and `detect.py` work from `ProviderSpec` objects only.
+- `functions.py` is the only non-data extension point for expressions.
+
+## 5. Provider specification
+
+Each provider is a `ProviderSpec` dataclass.
+
+| Field | Meaning |
+|---|---|
+| `name` | Unique provider name. Non-empty. |
+| `dmi_match` | Lowercase substrings matched against DMI values. |
+| `probes` | Endpoints used to confirm the provider during detection. |
+| `base_urls` | IMDS base URLs tried in order (IPv4, IPv6, DNS). |
+| `request_headers` | Static headers sent on every request. |
+| `auth` | Optional token flow (method, path, request headers, header to apply). |
+| `documents` | Named documents: path and format (`json` or `text`). |
+| `keys` | Standard key to `(document, expression)`. |
+
+Example (illustrative, to be verified in phase 5):
+
+```python
+ProviderSpec(
+    name="amazon",
+    dmi_match=("amazon", "ec2"),
+    probes=(Probe("http://169.254.169.254/latest/meta-data/"),
+            Probe("http://[fd00:ec2::254]/latest/meta-data/")),
+    base_urls=("http://169.254.169.254", "http://[fd00:ec2::254]"),
+    auth=Auth(
+        method="PUT",
+        path="/latest/api/token",
+        request_headers={"X-aws-ec2-metadata-token-ttl-seconds": "60"},
+        apply_header="X-aws-ec2-metadata-token",
+    ),
+    documents={
+        "identity": Document("/latest/dynamic/instance-identity/document", "json"),
+        "public-ipv4": Document("/latest/meta-data/public-ipv4", "text"),
+    },
+    keys={
+        "instance-id": ("identity", "instanceId"),
+        "public-ip": ("public-ipv4", None),
+    },
+)
+```
+
+An expression of `None` means "use the whole body" and is used for `text`
+documents.
+
+### Validation
+
+`ProviderSpec` validates itself when constructed or registered. Errors name
+the offending field. Checks:
+
+- `name` is non-empty.
+- Every `keys` entry refers to a defined document.
+- A `json` document with an expression, or a `text` document without one,
+  is accepted. A `text` document with an expression is rejected.
+- All URLs use the `http` scheme.
+- `auth` fields are complete and consistent.
+
+## 6. Standard keys and mapping
+
+Standard keys for v1:
+
+`instance-id`, `instance-type`, `region`, `zone`, `private-ip`,
+`public-ip`, `hostname`, `image-id`
+
+A provider may leave a key unmapped. A mapped key whose value is empty on
+the instance also counts as unavailable. Both raise `KeyNotAvailable`.
+
+Planned mappings (best reading of each cloud's documentation, **unverified**;
+phase 5 confirms each against the live docs and recorded fixtures):
+
+| Key | amazon | microsoft | google | oracle | alibaba |
+|---|---|---|---|---|---|
+| instance-id | `instanceId` | `compute.vmId` | `id` | `id` | `instance-id` |
+| instance-type | `instanceType` | `compute.vmSize` | `basename(machineType)` | `shape` | `instance-type` |
+| region | `region` | `compute.location` | `strip_zone_suffix(basename(zone))` | `canonicalRegionName` | `region-id` |
+| zone | `availabilityZone` | `compute.zone` | `basename(zone)` | `availabilityDomain` | `zone-id` |
+| private-ip | `privateIp` | `network.interface[0].ipv4.ipAddress[0].privateIpAddress` | `networkInterfaces[0].ip` | VNIC document, `[0].privateIp` | `private-ipv4` |
+| public-ip | text document `public-ipv4` | `network.interface[0].ipv4.ipAddress[0].publicIpAddress` | `networkInterfaces[0].accessConfigs[0].externalIp` | not exposed | text document `eipv4` |
+| hostname | text document `hostname` | `compute.osProfile.computerName` | `hostname` | `hostname` | text document `hostname` |
+| image-id | `imageId` | not always available | `image` | `image` | `image-id` |
+
+Known gaps:
+
+- OCI does not expose a public IP through IMDS, so `public-ip` is unavailable
+  there. No external service is called to work around this.
+- Azure may not report an image ID in every configuration.
+- Some documents are plain text per path on AWS and Alibaba, and OCI keeps
+  VNIC data on a separate endpoint. This is why the table names a document
+  as well as an expression.
+
+### Custom JMESPath functions
+
+JMESPath has no string splitting. `functions.py` registers a small set of
+helpers through `jmespath.Options(custom_functions=...)`:
+
+- `basename(path)`: last `/` separated segment.
+- `strip_zone_suffix(zone)`: removes the trailing zone letter (for example,
+  `us-central1-a` to `us-central1`).
+
+These are the only logic that is not data. Add a helper only when a cloud's
+response format needs one.
+
+## 7. Authentication
+
+| Provider | Request requirements |
+|---|---|
+| amazon | IMDSv2 token through `PUT`, fallback to IMDSv1 if the token request fails |
+| microsoft | Header `Metadata: true` |
+| google | Header `Metadata-Flavor: Google` |
+| oracle | Header `Authorization: Bearer Oracle`, `/opc/v2/` paths |
+| alibaba | Token flow with header `X-aliyun-ecs-metadata-token`, fallback to plain requests, address `100.100.100.200` |
+
+These details come from provider documentation and the existing
+`provider.py`. Phase 5 verifies Oracle and Alibaba in particular.
+
+## 8. Detection
+
+Ported from `provider.py` with these changes:
+
+- The three near-identical `check_*_imds` functions become one loop over
+  `ProviderSpec` probes.
+- `requests` is replaced by `urllib`.
+- The registration-engine logger is replaced by `logging.getLogger(__name__)`.
+- Return annotations for the DMI and `dmidecode` checks become `str | None`.
+  The original says `bool`.
+- DMI is checked first. It takes microseconds, while each failed IMDS probe
+  can wait out the timeout.
+
+Order:
+
+1. If `CLOUD_METADATA_PROVIDER` is set, use it. The name must be registered.
+2. Read DMI files (`sys_vendor`, `product_name`, `chassis_asset_tag`) and
+   compare them with each spec's `dmi_match`. `DMI_DIR_PATH` overrides the
+   directory, for tests.
+3. If DMI identifies a provider, confirm with that provider's IMDS probes.
+   If the probes fail, trust DMI and log a warning.
+4. If DMI is inconclusive, probe every provider's IMDS in registry order.
+5. If still unknown, try `dmidecode -s system-manufacturer`.
+6. If nothing matches, raise `ProviderNotDetected`.
+
+The result is cached for the life of the process.
+
+## 9. Public API
+
+```python
+import cloud_metadata as cm
+
+cm.detect_provider()                  # "amazon", "microsoft", ...
+cm.get("private-ip")                  # str
+cm.query("compute.tags")              # JMESPath against the provider's primary document
+cm.keys()                             # standard keys the current provider supports
+cm.providers()                        # tuple of registered provider names
+cm.register(spec, replace=False)      # add a provider at runtime
+cm.unregister("name")                 # remove a provider
+```
+
+### Registry
+
+- Built-in providers are registered at import time, in a fixed order.
+  Runtime registrations follow in registration order.
+- `register()` validates the spec. A duplicate name raises `ValueError`
+  unless `replace=True`.
+- `register()` and `unregister()` clear the detection cache and the
+  document cache.
+- Primary document: the first document defined in the spec. `query()` and
+  `raw` use it unless a document name is given.
+
+### Errors
+
+```
+CloudMetadataError
+  ProviderNotDetected
+  KeyNotAvailable
+  MetadataUnavailable      # IMDS unreachable, timed out, or returned an error
+```
+
+## 10. CLI
+
+```
+cloud-metadata get <key> [--provider P] [--timeout N]
+cloud-metadata provider
+cloud-metadata keys
+cloud-metadata query '<jmespath>' [--document NAME]
+cloud-metadata raw [--document NAME]
+```
+
+- Output is the bare value on stdout, so it works in shell substitution.
+- Messages go to stderr.
+- The CLI only knows built-in providers.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Success |
+| 2 | Provider not detected or unknown name |
+| 3 | Key not available |
+| 4 | IMDS failure |
+
+(Argparse usage errors also exit with 2, its default.)
+
+## 11. Quality and tooling
+
+- Build: `pyproject.toml` with the `poetry-core` backend, PEP 621 `[project]`
+  table and `[project.scripts]` for the CLI.
+- Python: `>=3.11`.
+- Lint and format: ruff, `target-version = "py311"`, `line-length = 88`.
+  Rules selected: `E`, `F`, `I`, `UP`, `B`, `SIM`, `D`, `PL`, `RUF`, `S`, `PT`.
+- `S310` is ignored narrowly in `_http.py`, because `urlopen` is only called
+  on URLs whose `http` scheme has been checked there.
+- Tests: pytest. Mock `urllib.request.urlopen` and use a temporary directory
+  for DMI files. No network access in the test suite.
+- Gates: `ruff check`, `ruff format --check`, `pytest`, `poetry build`.
+- Licence: GPL-3.0-or-later with the SUSE copyright header on each source
+  file, because the detection code derives from GPL-3.0-or-later code.
+
+## 12. Packaging
+
+SUSE multibuild Python spec, `python-cloud-metadata.spec`:
+
+- `%python_subpackages` generates the per-flavour packages.
+- The package requires Python 3.11 or later. The spec must skip older
+  default Pythons such as the 3.6 on SLE 15. The exact macro for this is
+  checked in phase 9.
+- BuildRequires: `%{python_module pip}`, `%{python_module poetry-core}`,
+  `%{python_module jmespath}`, and `%{python_module pytest}` for `%check`.
+- Build with `%pyproject_wheel`, install with `%pyproject_install`.
+- The CLI uses `update-alternatives` through `%python_clone` and
+  `%python_install_alternative`, so `/usr/bin/cloud-metadata` works with
+  any installed flavour.
+- `%check` runs the test suite with no network.
+
+A real build needs a SUSE build host (`osc build` or `rpmbuild`). Without
+one, the spec is linted with `rpmlint` if available and noted as unbuilt.
+
+## 13. Implementation phases
+
+| # | Phase | Done when |
+|---|---|---|
+| 1 | Design doc and scaffold: `pyproject.toml`, ruff and pytest config, empty package | `poetry build` and `ruff check` pass |
+| 2 | `_spec.py` with validation, `_http.py`, `errors.py` | Tests cover URL building (IPv4, IPv6, DNS), scheme rejection and validation errors |
+| 3 | Engine: auth flow, fetch, cache, JSON and text formats | AWS and Alibaba token flows pass with mocked `urlopen` |
+| 4 | Registry and detection | Tests cover each cloud's DMI, IMDS confirm and fallback, `dmidecode`, unknown and cache invalidation |
+| 5 | Five provider modules, JMESPath helpers and fixtures | Every standard key resolves per fixture, and missing-key cases are asserted |
+| 6 | Public API and CLI | CLI tests check output and exit codes |
+| 7 | Extensibility test: `register()` a fake provider at runtime | It is detected and queried with no engine change |
+| 8 | Quality gates and Makefile | All gates green |
+| 9 | README and multibuild spec | `rpmlint` is clean and a clean venv install passes a smoke test |
+
+## 14. Risks
+
+| Risk | Mitigation |
+|---|---|
+| IMDS response shapes are unverified | Build fixtures from each cloud's documentation, and replace them with real captures when instances are available |
+| OCI has no public IP in IMDS | Report `KeyNotAvailable` and document it |
+| AWS IMDSv2 hop limit blocks tokens in containers | Raise `MetadataUnavailable` with a message that names the hop limit |
+| Failed probes wait for the timeout | DMI-first ordering, a `--timeout` option and a 2-second default |
+| Python interpreter size in minimal images | State it in the README. A Go version is a possible follow-up |
+| Multibuild spec cannot be built without SUSE tooling | Lint with `rpmlint`, and say the build is untested if no host is available |
+
+## 15. Open items
+
+- Confirm the exact spec macro for restricting flavours to Python 3.11 or
+  later (phase 9).
+- Decide whether to add a `.changes` file (only needed for OBS builds).
+- Verify the Oracle and Alibaba endpoints and key mappings (phase 5).
