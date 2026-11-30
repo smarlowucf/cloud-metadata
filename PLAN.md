@@ -281,6 +281,14 @@ until real captures are available (`DESIGN.md` section 14).
 
 Done when: CLI tests check output and exit codes.
 
+- [x] **25b. Move the registry to `registry.py`.**
+  Files: `registry.py` (moved from `providers/__init__.py`), `engine.py`,
+  `detect.py`, tests.
+  Scope: the public API in step 26 defines a function `cloud_metadata.providers()`,
+  which would hide the `cloud_metadata.providers` subpackage as an attribute
+  and break `from cloud_metadata import providers`. The registry therefore
+  moves to its own module, `providers()` becomes `registry.names()`, and
+  `providers/` holds only data modules. No behaviour change.
 - [ ] **26. Public API.**
   Files: `__init__.py`, `tests/test_api.py`.
   Scope: `detect_provider`, `get`, `query`, `keys`, `providers`, `register`,

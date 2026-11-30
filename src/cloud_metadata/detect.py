@@ -31,7 +31,7 @@ import subprocess
 from collections.abc import Iterable
 from pathlib import Path
 
-from cloud_metadata import _http, engine, providers
+from cloud_metadata import _http, engine, registry
 from cloud_metadata.errors import MetadataUnavailable, ProviderNotDetected
 from cloud_metadata.providers._spec import ProviderSpec
 
@@ -52,7 +52,7 @@ def clear_cache() -> None:
     _detected = None
 
 
-providers.add_change_callback(clear_cache)
+registry.add_change_callback(clear_cache)
 
 
 def match_dmi_text(text: str, specs: Iterable[ProviderSpec]) -> str | None:
@@ -76,7 +76,7 @@ def check_dmi_files(specs: Iterable[ProviderSpec] | None = None) -> str | None:
     Returns:
         The provider name, or ``None`` if nothing matches.
     """
-    candidates = tuple(providers.specs() if specs is None else specs)
+    candidates = tuple(registry.specs() if specs is None else specs)
     base_dir = Path(os.environ.get("DMI_DIR_PATH", DEFAULT_DMI_DIR))
     for file_name in DMI_FILES:
         try:
@@ -113,7 +113,7 @@ def check_dmidecode(specs: Iterable[ProviderSpec] | None = None) -> str | None:
         The provider name, or ``None`` if nothing matches, ``dmidecode`` is not
         installed, fails, or times out.
     """
-    candidates = tuple(providers.specs() if specs is None else specs)
+    candidates = tuple(registry.specs() if specs is None else specs)
     try:
         result = subprocess.run(
             ["dmidecode", "-s", "system-manufacturer"],  # noqa: S607
@@ -151,7 +151,7 @@ def detect_provider(*, timeout: float = _http.DEFAULT_TIMEOUT) -> str:
     global _detected  # noqa: PLW0603
     override = os.environ.get(PROVIDER_ENV)
     if override:
-        return providers.get_spec(override).name
+        return registry.get_spec(override).name
     if _detected is not None:
         return _detected
     name = _detect(timeout)
@@ -162,7 +162,7 @@ def detect_provider(*, timeout: float = _http.DEFAULT_TIMEOUT) -> str:
 def _detect(timeout: float) -> str:
     name = check_dmi_files()
     if name is not None:
-        if check_imds(providers.get_spec(name), timeout=timeout):
+        if check_imds(registry.get_spec(name), timeout=timeout):
             logger.info("Detected %s via DMI and metadata service", name)
         else:
             logger.warning(
@@ -171,7 +171,7 @@ def _detect(timeout: float) -> str:
                 name,
             )
         return name
-    for spec in providers.specs():
+    for spec in registry.specs():
         if check_imds(spec, timeout=timeout):
             logger.info("Detected %s via metadata service", spec.name)
             return spec.name
@@ -181,7 +181,7 @@ def _detect(timeout: float) -> str:
         return name
     msg = (
         "could not detect a cloud provider (registered: "
-        f"{', '.join(providers.providers()) or 'none'}); "
+        f"{', '.join(registry.names()) or 'none'}); "
         f"set {PROVIDER_ENV} to override"
     )
     raise ProviderNotDetected(msg)

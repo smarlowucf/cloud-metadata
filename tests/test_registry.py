@@ -19,15 +19,15 @@
 
 import pytest
 
-from cloud_metadata import engine, providers
+from cloud_metadata import engine, registry
 from cloud_metadata.errors import ProviderNotDetected
 from cloud_metadata.providers._spec import Document, ProviderSpec
 
 
 @pytest.fixture(autouse=True)
 def _isolated_registry(monkeypatch):
-    monkeypatch.setattr(providers, "_registry", {})
-    monkeypatch.setattr(providers, "_callbacks", list(providers._callbacks))
+    monkeypatch.setattr(registry, "_registry", {})
+    monkeypatch.setattr(registry, "_callbacks", list(registry._callbacks))
 
 
 def spec(name):
@@ -35,75 +35,75 @@ def spec(name):
 
 
 def test_empty_registry():
-    assert providers.providers() == ()
-    assert providers.specs() == ()
+    assert registry.names() == ()
+    assert registry.specs() == ()
 
 
 def test_register_keeps_registration_order():
     for name in ("b", "a", "c"):
-        providers.register(spec(name))
-    assert providers.providers() == ("b", "a", "c")
-    assert [s.name for s in providers.specs()] == ["b", "a", "c"]
+        registry.register(spec(name))
+    assert registry.names() == ("b", "a", "c")
+    assert [s.name for s in registry.specs()] == ["b", "a", "c"]
 
 
 def test_get_spec():
     a = spec("a")
-    providers.register(a)
-    assert providers.get_spec("a") is a
+    registry.register(a)
+    assert registry.get_spec("a") is a
 
 
 def test_get_spec_unknown_lists_registered_names():
-    providers.register(spec("a"))
+    registry.register(spec("a"))
     with pytest.raises(ProviderNotDetected, match=r"'nope'.*registered: a"):
-        providers.get_spec("nope")
+        registry.get_spec("nope")
 
 
 def test_duplicate_name_raises_value_error():
-    providers.register(spec("a"))
+    registry.register(spec("a"))
     with pytest.raises(ValueError, match=r"name.*'a'.*already registered"):
-        providers.register(spec("a"))
+        registry.register(spec("a"))
 
 
 def test_replace_keeps_position_and_swaps_spec():
-    providers.register(spec("a"))
-    providers.register(spec("b"))
+    registry.register(spec("a"))
+    registry.register(spec("b"))
     new = ProviderSpec(name="a", dmi_match=("x",))
-    providers.register(new, replace=True)
-    assert providers.providers() == ("a", "b")
-    assert providers.get_spec("a") is new
+    registry.register(new, replace=True)
+    assert registry.names() == ("a", "b")
+    assert registry.get_spec("a") is new
 
 
 def test_register_rejects_non_spec():
     with pytest.raises(TypeError, match="ProviderSpec"):
-        providers.register({"name": "a"})
+        registry.register({"name": "a"})
 
 
 def test_unregister():
-    providers.register(spec("a"))
-    providers.register(spec("b"))
-    providers.unregister("a")
-    assert providers.providers() == ("b",)
+    registry.register(spec("a"))
+    registry.register(spec("b"))
+    registry.unregister("a")
+    assert registry.names() == ("b",)
 
 
 def test_unregister_unknown_raises():
     with pytest.raises(ProviderNotDetected, match="unknown provider 'a'"):
-        providers.unregister("a")
+        registry.unregister("a")
 
 
 def test_reregistering_after_unregister_goes_last():
-    providers.register(spec("a"))
-    providers.register(spec("b"))
-    providers.unregister("a")
-    providers.register(spec("a"))
-    assert providers.providers() == ("b", "a")
+    registry.register(spec("a"))
+    registry.register(spec("b"))
+    registry.unregister("a")
+    registry.register(spec("a"))
+    assert registry.names() == ("b", "a")
 
 
 def test_callbacks_run_on_register_replace_and_unregister():
     calls = []
-    providers.add_change_callback(lambda: calls.append(1))
-    providers.register(spec("a"))
-    providers.register(spec("a"), replace=True)
-    providers.unregister("a")
+    registry.add_change_callback(lambda: calls.append(1))
+    registry.register(spec("a"))
+    registry.register(spec("a"), replace=True)
+    registry.unregister("a")
     assert len(calls) == 3
 
 
@@ -113,18 +113,18 @@ def test_callback_is_not_added_twice():
     def callback():
         calls.append(1)
 
-    providers.add_change_callback(callback)
-    providers.add_change_callback(callback)
-    providers.register(spec("a"))
+    registry.add_change_callback(callback)
+    registry.add_change_callback(callback)
+    registry.register(spec("a"))
     assert calls == [1]
 
 
 def test_failed_register_does_not_notify():
-    providers.register(spec("a"))
+    registry.register(spec("a"))
     calls = []
-    providers.add_change_callback(lambda: calls.append(1))
+    registry.add_change_callback(lambda: calls.append(1))
     with pytest.raises(ValueError, match="already registered"):
-        providers.register(spec("a"))
+        registry.register(spec("a"))
     assert calls == []
 
 
@@ -135,11 +135,11 @@ def test_changes_clear_engine_caches(imds):
         base_urls=("http://h",),
         documents={"d": Document("/d", "text")},
     )
-    providers.register(first)
+    registry.register(first)
     assert engine.fetch_document(first, "d") == "one"
     engine._documents[("a", "d")] = "stale"
-    providers.register(first, replace=True)
+    registry.register(first, replace=True)
     assert engine._documents == {}
     engine._documents[("a", "d")] = "stale"
-    providers.unregister("a")
+    registry.unregister("a")
     assert engine._documents == {}
