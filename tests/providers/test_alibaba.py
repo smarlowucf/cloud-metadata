@@ -21,6 +21,7 @@ import pytest
 
 from cloud_metadata import detect, engine
 from cloud_metadata.errors import KeyNotAvailable
+from cloud_metadata.providers._spec import STANDARD_KEYS
 from cloud_metadata.providers.alibaba import SPEC
 
 BASE = "http://100.100.100.200"
@@ -33,8 +34,8 @@ CASES = {
     "instance-type": ("instance/instance-type", "instance-type.txt", "ecs.g6e.large"),
     "region": ("region-id", "region-id.txt", "cn-hangzhou"),
     "zone": ("zone-id", "zone-id.txt", "cn-hangzhou-i"),
-    "private-ip": ("private-ipv4", "private-ipv4.txt", "192.168.0.10"),
-    "public-ip": ("public-ipv4", "public-ipv4.txt", "203.0.113.40"),
+    "private-ipv4": ("private-ipv4", "private-ipv4.txt", "192.168.0.10"),
+    "public-ipv4": ("public-ipv4", "public-ipv4.txt", "203.0.113.40"),
     "hostname": ("hostname", "hostname.txt", "iZbp1example0123456"),
     "image-id": (
         "image-id",
@@ -67,8 +68,9 @@ def test_every_standard_key_resolves(ecs, key):
     assert engine.resolve(SPEC, key) == CASES[key][2]
 
 
-def test_all_standard_keys_are_mapped():
+def test_ipv6_keys_are_unmapped():
     assert set(SPEC.keys) == set(CASES)
+    assert set(STANDARD_KEYS) - set(SPEC.keys) == {"private-ipv6", "public-ipv6"}
 
 
 def test_token_flow(ecs):
@@ -88,14 +90,14 @@ def test_plain_requests_when_token_mode_is_unavailable(imds):
 
 def test_missing_public_ip_is_not_available(ecs):
     ecs.routes[("GET", f"{META}/public-ipv4")] = [(404, "")]
-    with pytest.raises(KeyNotAvailable, match="public-ip"):
-        engine.resolve(SPEC, "public-ip")
+    with pytest.raises(KeyNotAvailable, match="public-ipv4"):
+        engine.resolve(SPEC, "public-ipv4")
 
 
 def test_empty_public_ip_is_not_available(ecs):
     ecs.routes[("GET", f"{META}/public-ipv4")] = [(200, "\n")]
-    with pytest.raises(KeyNotAvailable, match="public-ip"):
-        engine.resolve(SPEC, "public-ip")
+    with pytest.raises(KeyNotAvailable, match="public-ipv4"):
+        engine.resolve(SPEC, "public-ipv4")
 
 
 def test_each_key_is_its_own_request(ecs):
@@ -115,3 +117,10 @@ def test_detected_through_probe(ecs):
 )
 def test_dmi_values(value, expected):
     assert detect.match_dmi_text(value, (SPEC,)) == expected
+
+
+@pytest.mark.parametrize("key", ["private-ipv6", "public-ipv6"])
+def test_ipv6_keys_are_not_available(ecs, key):
+    with pytest.raises(KeyNotAvailable, match=f"'{key}' is not available"):
+        engine.resolve(SPEC, key)
+    assert ecs.count() == 0

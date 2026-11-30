@@ -7,7 +7,7 @@ public cloud. The cloud is detected automatically.
 ```
 $ cloud-metadata provider
 amazon
-$ cloud-metadata get private-ip
+$ cloud-metadata get private-ipv4
 10.0.1.25
 $ cloud-metadata get region
 eu-central-1
@@ -73,7 +73,7 @@ printed as JSON. Messages go to stderr.
 import cloud_metadata as cm
 
 cm.detect_provider()                  # "amazon", "microsoft", ...
-cm.get("private-ip")                  # str
+cm.get("private-ipv4")                  # str
 cm.get("region", provider="google", timeout=5)
 cm.query("compute.tags")              # JMESPath against the primary document
 cm.raw()                              # the primary document, unevaluated
@@ -89,7 +89,7 @@ Errors derive from `cloud_metadata.CloudMetadataError`:
 
 ## Standard keys
 
-`instance-id`, `instance-type`, `region`, `zone`, `private-ip`, `public-ip`,
+`instance-id`, `instance-type`, `region`, `zone`, `private-ipv4`, `public-ipv4`,
 `hostname`, `image-id`
 
 A provider may not support every key. A key whose value is empty on the
@@ -98,12 +98,12 @@ with code 3.
 
 Known gaps:
 
-- **Oracle:** IMDS does not expose a public IP address, so `public-ip` is
+- **Oracle:** IMDS does not expose a public IP address, so `public-ipv4` is
   unavailable. No external service is called to work around this.
 - **Azure:** `image-id` is only set for images that are addressed by resource
   ID (custom and gallery images). Marketplace images have an empty value.
 - **Azure and Google:** `zone` is empty on instances that are not in a zone.
-- **Alibaba:** `public-ip` is the public address of the primary network
+- **Alibaba:** `public-ipv4` is the public address of the primary network
   interface (`public-ipv4`). An attached Elastic IP (`eipv4`) is not mapped.
 - **AWS in containers:** with IMDSv2 and a hop limit of 1, the token request
   from inside a container times out. The error message then names the hop

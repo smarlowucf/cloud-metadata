@@ -21,6 +21,7 @@ import pytest
 
 from cloud_metadata import detect, engine
 from cloud_metadata.errors import KeyNotAvailable, MetadataUnavailable
+from cloud_metadata.providers._spec import STANDARD_KEYS
 from cloud_metadata.providers.oracle import SPEC
 
 BASE = "http://169.254.169.254"
@@ -30,7 +31,8 @@ EXPECTED = {
     "instance-type": "VM.Standard.E4.Flex",
     "region": "us-phoenix-1",
     "zone": "Uocm:PHX-AD-1",
-    "private-ip": "10.0.0.2",
+    "private-ipv4": "10.0.0.2",
+    "private-ipv6": "fd00:db8:0:1::2",
     "hostname": "example-instance",
     "image-id": "ocid1.image.oc1.phx.aaaaaaaaexample",
 }
@@ -48,19 +50,28 @@ def test_standard_keys_resolve(oci, key, value):
     assert engine.resolve(SPEC, key) == value
 
 
-def test_all_other_standard_keys_are_mapped():
+def test_only_public_addresses_are_unmapped():
     assert set(SPEC.keys) == set(EXPECTED)
+    assert set(STANDARD_KEYS) - set(SPEC.keys) == {"public-ipv4", "public-ipv6"}
 
 
-def test_public_ip_is_not_available_and_makes_no_request(oci):
-    with pytest.raises(KeyNotAvailable, match="'public-ip' is not available"):
-        engine.resolve(SPEC, "public-ip")
+@pytest.mark.parametrize("key", ["public-ipv4", "public-ipv6"])
+def test_public_addresses_are_not_available_and_make_no_request(oci, key):
+    with pytest.raises(KeyNotAvailable, match=f"'{key}' is not available"):
+        engine.resolve(SPEC, key)
     assert oci.count() == 0
+
+
+def test_ipv4_only_vnic_has_no_private_ipv6(imds):
+    imds.add("GET", f"{BASE}/opc/v2/vnics/", '[{"privateIp": "10.0.0.2"}]')
+    assert engine.resolve(SPEC, "private-ipv4") == "10.0.0.2"
+    with pytest.raises(KeyNotAvailable, match="private-ipv6"):
+        engine.resolve(SPEC, "private-ipv6")
 
 
 def test_authorization_header_and_v2_paths(oci):
     engine.resolve(SPEC, "instance-id")
-    engine.resolve(SPEC, "private-ip")
+    engine.resolve(SPEC, "private-ipv4")
     assert [r.full_url for r in oci.calls] == [
         f"{BASE}/opc/v2/instance/",
         f"{BASE}/opc/v2/vnics/",
@@ -87,7 +98,7 @@ def test_instance_keys_do_not_need_the_vnic_endpoint(imds):
 def test_missing_vnic_document_means_key_not_available(imds):
     imds.add("GET", f"{BASE}/opc/v2/vnics/", status=404)
     with pytest.raises(KeyNotAvailable):
-        engine.resolve(SPEC, "private-ip")
+        engine.resolve(SPEC, "private-ipv4")
 
 
 def test_unreachable_is_metadata_unavailable(imds):
@@ -97,8 +108,8 @@ def test_unreachable_is_metadata_unavailable(imds):
 
 def test_empty_vnic_list_has_no_private_ip(imds):
     imds.add("GET", f"{BASE}/opc/v2/vnics/", "[]")
-    with pytest.raises(KeyNotAvailable, match="private-ip"):
-        engine.resolve(SPEC, "private-ip")
+    with pytest.raises(KeyNotAvailable, match="private-ipv4"):
+        engine.resolve(SPEC, "private-ipv4")
 
 
 def test_detected_through_probe(oci):
