@@ -317,11 +317,11 @@ cloud-metadata raw [--document NAME]
 - Python: `>=3.11`.
 - Lint and format: ruff, `target-version = "py311"`, `line-length = 88`.
   Rules selected: `E`, `F`, `I`, `UP`, `B`, `SIM`, `D`, `PL`, `RUF`, `S`, `PT`.
-- `S310` is ignored narrowly in `_http.py`, because `urlopen` is only called
+- `S310` is ignored narrowly in `_http.py`, because the opener is only called
   on URLs whose `http` scheme has been checked there.
 - Under `tests/`, `D`, `S101` and `PLR2004` are ignored.
-- Tests: pytest. Mock `urllib.request.urlopen` and use a temporary directory
-  for DMI files. No network access in the test suite.
+- Tests: pytest. Mock the `urllib` opener used by `_http.py` and use a
+  temporary directory for DMI files. No network access in the test suite.
 - Gates: `ruff check`, `ruff format --check`, `pytest`, `poetry build`. A
   `Makefile` target `check` runs them, and a GitHub Actions workflow runs it
   on every pull request. Both exist from phase 1.
@@ -356,7 +356,7 @@ The commit-level breakdown, with one pull request per phase, is in
 |---|---|---|
 | 1 | Design doc and scaffold: `pyproject.toml`, ruff and pytest config, empty package, Makefile and CI | `poetry build` and `ruff check` pass, and CI is green |
 | 2 | `_spec.py` with validation, `_http.py`, `errors.py` | Tests cover URL building (IPv4, IPv6, DNS), scheme rejection and validation errors |
-| 3 | Engine: auth flow, fetch, cache, JSON and text formats | AWS and Alibaba token flows pass with mocked `urlopen` |
+| 3 | Engine: auth flow, fetch, cache, JSON and text formats | AWS and Alibaba token flows pass with a mocked opener |
 | 4 | Registry and detection | Tests cover each cloud's DMI, IMDS confirm and fallback, `dmidecode`, unknown and cache invalidation |
 | 5 | Five provider modules, JMESPath helpers and fixtures | Every standard key resolves per fixture, and missing-key cases are asserted |
 | 6 | Public API and CLI | CLI tests check output and exit codes |
