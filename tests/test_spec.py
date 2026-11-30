@@ -178,3 +178,86 @@ def test_auth_apply_header_must_be_set(header):
     auth = Auth(method="PUT", path="/t", apply_header=header)
     with pytest.raises(ValueError, match=r"auth.apply_header"):
         ProviderSpec(name="x", auth=auth)
+
+
+MAC_PATH = "/net/{mac}/ipv6s"
+
+
+def test_document_params_are_accepted():
+    spec = ProviderSpec(
+        name="x",
+        documents={
+            "mac": Document("/mac", "text"),
+            "ipv6s": Document(MAC_PATH, "text", params={"mac": "mac"}),
+        },
+    )
+    assert spec.documents["ipv6s"].params == {"mac": "mac"}
+
+
+def test_document_params_default_to_empty():
+    assert not Document("/d", "json").params
+
+
+def test_placeholder_without_param_is_rejected():
+    with pytest.raises(ValueError, match=r"documents\['d'\].params.*'mac'"):
+        ProviderSpec(name="x", documents={"d": Document(MAC_PATH, "text")})
+
+
+def test_param_without_placeholder_is_rejected():
+    with pytest.raises(ValueError, match=r"documents\['d'\].params"):
+        ProviderSpec(
+            name="x",
+            documents={
+                "mac": Document("/mac", "text"),
+                "d": Document("/d", "text", params={"mac": "mac"}),
+            },
+        )
+
+
+def test_param_must_reference_a_defined_document():
+    with pytest.raises(ValueError, match=r"params\['mac'\]: unknown document 'nope'"):
+        ProviderSpec(
+            name="x",
+            documents={"d": Document(MAC_PATH, "text", params={"mac": "nope"})},
+        )
+
+
+def test_param_must_reference_a_text_document():
+    with pytest.raises(ValueError, match=r"params\['mac'\].*must be a text"):
+        ProviderSpec(
+            name="x",
+            documents={
+                "mac": Document("/mac", "json"),
+                "d": Document(MAC_PATH, "text", params={"mac": "mac"}),
+            },
+        )
+
+
+def test_param_cannot_reference_itself():
+    with pytest.raises(ValueError, match="depends on itself"):
+        ProviderSpec(
+            name="x",
+            documents={"d": Document(MAC_PATH, "text", params={"mac": "d"})},
+        )
+
+
+def test_param_cycles_are_rejected():
+    with pytest.raises(ValueError, match="depends on itself"):
+        ProviderSpec(
+            name="x",
+            documents={
+                "a": Document("/a/{b}", "text", params={"b": "b"}),
+                "b": Document("/b/{a}", "text", params={"a": "a"}),
+            },
+        )
+
+
+def test_chained_params_are_accepted():
+    ProviderSpec(
+        name="x",
+        documents={
+            "a": Document("/a", "text"),
+            "b": Document("/b/{a}", "text", params={"a": "a"}),
+            "c": Document("/c/{b}", "text", params={"b": "b"}),
+        },
+    )

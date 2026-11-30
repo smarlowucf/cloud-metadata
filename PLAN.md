@@ -71,6 +71,7 @@ Rules for ported code:
 | 8 | Quality | 32 | Coverage and Python version matrix |
 | 9 | Docs and packaging | 33-35 | README, RPM spec, smoke test |
 | 10 | IPv4 and IPv6 keys | 36-39 | Address family is part of the key name |
+| 11 | Scope-less `ipv6` key | 40-43 | One IPv6 key that works on every cloud |
 
 Phase 4 uses fake specs in its tests, so detection does not wait for the real
 providers in phase 5.
@@ -387,6 +388,30 @@ and the gaps are documented.
   unique local (`fc00::/7`) or global unicast (`2000::/3`) address from
   `networkInterfaces[0].ipv6s`. The JSON shape is unconfirmed, so the helpers
   accept a string or a list, with or without a prefix length.
+
+## PR 11: scope-less `ipv6` key (after PR 10)
+
+Done when: every provider returns an IPv6 address through one `ipv6` key,
+including Alibaba, whose metadata cannot tell public from private IPv6.
+
+- [x] **40. Dependent document paths.**
+  Files: `providers/_spec.py`, `engine.py`, tests.
+  Scope: `Document(path, format, params)`. A path placeholder such as `{mac}`
+  is filled from a `text` document named in `params`. Validation rejects
+  mismatched placeholders, unknown or non-text documents and cycles. The
+  engine fetches the dependency first, caches it, and URL-quotes the value so
+  it cannot change the path.
+- [ ] **41. Text expressions and `first_ipv6`.**
+  Files: `providers/_spec.py`, `functions.py`, tests.
+  Scope: a key may have an expression on a `text` document (`@` is the
+  string). `first_ipv6` accepts a string or list and strips brackets, quotes
+  and a prefix length.
+- [ ] **42. `ipv6` key on all providers.**
+  Files: `providers/*.py`, fixtures, tests.
+  Scope: `ipv6` is the first IPv6 address of the primary interface, scope not
+  specified. Alibaba maps it through the `mac` document.
+- [ ] **43. Document the `ipv6` key.**
+  Files: `DESIGN.md`, `README.md`, `PLAN.md`.
 
 ---
 
