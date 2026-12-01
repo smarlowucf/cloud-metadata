@@ -229,7 +229,7 @@ func (e *encoder) encode(value any, level int) error {
 	case float64:
 		e.buf.WriteString(Float(v))
 	case json.Number:
-		e.buf.WriteString(v.String())
+		e.buf.WriteString(numberText(v))
 	case []any:
 		return e.array(v, level)
 	case map[string]any:
@@ -319,9 +319,33 @@ func writeString(b *bytes.Buffer, s string) {
 	b.WriteByte('"')
 }
 
+// numberText writes a number that was read from JSON the way Python writes
+// it: an integer exactly, however large, and a number with a fraction or an
+// exponent as the float it is, so "1.50" is 1.5 and "1e3" is 1000.0.
+func numberText(n json.Number) string {
+	text := n.String()
+	if strings.ContainsAny(text, ".eE") {
+		f, _ := strconv.ParseFloat(text, 64) // out of range gives +-Inf, like Python
+		return FloatRepr(f)
+	}
+	if strings.Trim(text, "-0") == "" {
+		return "0" // Python reads -0 as the integer 0
+	}
+	return text
+}
+
 // Float formats f like Python's repr(float), except that a value with no
 // fractional part below 1e16 has no ".0" (see Encode).
 func Float(f float64) string {
+	if f == math.Trunc(f) && math.Abs(f) < 1e16 {
+		return strconv.FormatInt(int64(f), 10)
+	}
+	return FloatRepr(f)
+}
+
+// FloatRepr is Python's repr(float), written as json.dumps does for NaN and
+// the infinities.
+func FloatRepr(f float64) string {
 	switch {
 	case math.IsNaN(f):
 		return "NaN"
@@ -330,7 +354,10 @@ func Float(f float64) string {
 	case math.IsInf(f, -1):
 		return "-Infinity"
 	case f == math.Trunc(f) && math.Abs(f) < 1e16:
-		return strconv.FormatInt(int64(f), 10)
+		if f == 0 && math.Signbit(f) {
+			return "-0.0"
+		}
+		return strconv.FormatInt(int64(f), 10) + ".0"
 	}
 	// Shortest digits that round-trip, as d.ddde±XX.
 	text := strconv.FormatFloat(f, 'e', -1, 64)

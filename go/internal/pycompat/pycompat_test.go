@@ -83,6 +83,15 @@ func TestFloatMatchesPython(t *testing.T) {
 	}
 }
 
+func TestFloatReprMatchesPythonExactly(t *testing.T) {
+	for _, tc := range load(t).Floats {
+		f := math.Float64frombits(tc.Bits)
+		if got := FloatRepr(f); got != tc.Repr {
+			t.Errorf("FloatRepr(%v) = %q, want %q", f, got, tc.Repr)
+		}
+	}
+}
+
 func TestStrings(t *testing.T) {
 	for _, tc := range load(t).Strings {
 		if got := Repr(tc.Value); got != tc.Repr {

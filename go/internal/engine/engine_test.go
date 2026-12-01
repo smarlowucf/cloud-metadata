@@ -655,7 +655,7 @@ func TestResolveOtherFailuresPropagate(t *testing.T) {
 	}
 }
 
-func TestRawKeepsServiceOrderAndNumberText(t *testing.T) {
+func TestRawKeepsServiceOrderAndWritesNumbersLikePython(t *testing.T) {
 	e := newEnv(t, baseSpec())
 	e.serve("a.test", map[string]string{
 		"/json": `{"z": 1.0, "a": [1e2, 12345678901234567890], "m": {"y": null, "b": "\u00e9"}}`,
@@ -666,7 +666,7 @@ func TestRawKeepsServiceOrderAndNumberText(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, err := pycompat.Encode(raw, false)
-	if err != nil || got != `{"z":1.0,"a":[1e2,12345678901234567890],"m":{"y":null,"b":"\u00e9"}}` {
+	if err != nil || got != `{"z":1.0,"a":[100.0,12345678901234567890],"m":{"y":null,"b":"\u00e9"}}` {
 		t.Errorf("got %s, %v", got, err)
 	}
 	if text, err := e.eng.Raw(e.spec, ptr("text"), timeout); err != nil || text != "plain" {
