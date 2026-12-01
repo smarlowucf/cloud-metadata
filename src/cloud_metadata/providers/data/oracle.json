@@ -1,0 +1,73 @@
+{
+  "name": "oracle",
+  "notes": [
+    "Oracle Cloud Infrastructure instance metadata service (IMDS v2).",
+    "Endpoints, header and field names follow https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/gettingmetadata.htm The instance and its VNICs are separate documents. IPv4 and dual stack VNICs use 169.254.169.254; IPv6-only VNICs use [fd00:c1::a9fe:a9fe].",
+    "OCI does not expose a public IP address through IMDS, so public-ipv4 and public-ipv6 are not mapped and are unavailable. The VNIC's ipv6Addresses are documented as private IPv6 addresses, so they map to private-ipv6. No external service is called to work around the missing public addresses."
+  ],
+  "dmi_match": [
+    "oraclecloud"
+  ],
+  "probes": [
+    {
+      "path": "/opc/v2/instance/"
+    }
+  ],
+  "base_urls": [
+    "http://169.254.169.254",
+    "http://[fd00:c1::a9fe:a9fe]"
+  ],
+  "request_headers": {
+    "Authorization": "Bearer Oracle"
+  },
+  "documents": [
+    {
+      "name": "instance",
+      "path": "/opc/v2/instance/",
+      "format": "json"
+    },
+    {
+      "name": "vnics",
+      "path": "/opc/v2/vnics/",
+      "format": "json"
+    }
+  ],
+  "keys": {
+    "instance-id": {
+      "document": "instance",
+      "expression": "id"
+    },
+    "instance-type": {
+      "document": "instance",
+      "expression": "shape"
+    },
+    "region": {
+      "document": "instance",
+      "expression": "canonicalRegionName"
+    },
+    "zone": {
+      "document": "instance",
+      "expression": "availabilityDomain"
+    },
+    "private-ipv4": {
+      "document": "vnics",
+      "expression": "[0].privateIp"
+    },
+    "private-ipv6": {
+      "document": "vnics",
+      "expression": "[0].ipv6Addresses[0]"
+    },
+    "ipv6": {
+      "document": "vnics",
+      "expression": "[0].ipv6Addresses[0]"
+    },
+    "hostname": {
+      "document": "instance",
+      "expression": "hostname"
+    },
+    "image-id": {
+      "document": "instance",
+      "expression": "image"
+    }
+  }
+}
