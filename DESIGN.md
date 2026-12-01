@@ -609,7 +609,34 @@ named addresses over `net.Pipe`, and `nettest.Scenario` replays a fake service
 that is described as data, with the rules of `FakeImds` in
 `tests/conftest.py`.
 
-Not run yet: the race detector (it needs a C compiler) and a Go linter.
+The race detector and `govulncheck` have been run and are clean. No Go linter
+such as `staticcheck` has been run.
+
+### Checks and CI
+
+`make go-check` runs `gofmt`, `go vet` and `go test`. `make go-race` adds the
+race detector, which needs gcc and the race runtime (on openSUSE the
+`go1.27-race` package, or the official Go tarball). `make go-vuln` runs
+`govulncheck`, `make go-build` makes the static binary, `make image` builds the
+container image with podman or docker, and `make rpm-sources` makes the RPM
+sources. `make check-all` runs the Python and the Go checks.
+
+`.github/workflows/ci.yml` has four jobs:
+
+| Job | What it does |
+|---|---|
+| `check` | The Python gates on Python 3.11 to 3.13. This includes the tests that the Go test corpora and the RPM specs are up to date. |
+| `go` | `make go-check`, the race detector, `govulncheck` and a static build, which fails if the binary needs a dynamic loader. |
+| `image` | Builds the container image and runs it: help, a key list, exit statuses 3 and 2, and the user. It needs `go` to pass first. |
+| `rpm-sources` | Makes the RPM sources twice and compares them. It does not build the RPM. |
+
+**The workflow has not run.** It was checked as YAML, and the shell of each step
+was run locally (the Make targets, the static check, the exit statuses), but
+not on GitHub. Things that may need a fix on the first run: `govulncheck` is
+installed at `@latest`, not a pinned version; `check` runs the corpus tests on
+Python 3.11 and 3.12, but only the CLI corpus was ever compared on 3.13 (it is
+skipped on other versions) and the other two only ran there; and `image` has
+never built the image.
 
 ### Differences from the Python tool
 
