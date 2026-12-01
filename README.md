@@ -208,8 +208,13 @@ package for each Python flavour that is 3.11 or later and installs
 `python-cloud-metadata.changes` is the changelog for OBS. The details are in
 `DESIGN.md` section 12.
 
-**The spec has not been built or linted yet.** Build it with `osc build` and
-run `rpmlint` on the result before relying on it.
+The Go version has its own spec, `cloud-metadata.spec`. Make its sources with
+`go/scripts/make-rpm-sources.sh`. The two packages install the same
+`/usr/bin/cloud-metadata`, so they conflict, and a system has one or the
+other. `DESIGN.md` section 12 has the details.
+
+**Neither spec has been built or linted yet.** Build them with `osc build` and
+run `rpmlint` on the results before relying on them.
 
 ## Development
 

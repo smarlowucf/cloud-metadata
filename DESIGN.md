@@ -449,6 +449,46 @@ on the result before relying on it.
 `python-cloud-metadata.changes` is the changelog for OBS builds. The spec has
 no `%changelog` section, as is usual for SUSE packages.
 
+### Native package
+
+`cloud-metadata.spec` packages the Go version (section 16) as `cloud-metadata`.
+It is a plain spec with no `golang-packaging` macros:
+
+- `BuildRequires: golang(API) >= 1.22`, the version in `go/go.mod`.
+- `Source0` is a git archive of the tree and `Source1` is `vendor.tar.xz`, the
+  Go modules, so that the build needs no network. Make both with
+  `go/scripts/make-rpm-sources.sh [DIR]`. The output is reproducible: the same
+  commit and Go give the same files.
+- `%build` runs `go build` with `-mod=vendor`, `GOTOOLCHAIN=local` and
+  `CGO_ENABLED=0`. `%check` runs `go test ./...`.
+- The binary is built as PIE, which is SUSE's hardening default. Unlike the
+  container build, such a binary is **not** static: it needs the dynamic
+  loader and so a libc. That is fine on a host, and it does not run in an
+  image without libc, which is why `go/Containerfile` builds without PIE.
+- The license is `GPL-3.0-or-later AND Apache-2.0 AND BSD-3-Clause`, because of
+  `go-jmespath` and `golang.org/x/exp`. Their license files are shipped with
+  `%license`.
+
+The two packages ship the same `/usr/bin/cloud-metadata`, so they conflict.
+`cloud-metadata` has `Conflicts: cloud-metadata-python`, and every Python
+flavour has `Provides: cloud-metadata-python` and `Conflicts: cloud-metadata`.
+The Python flavours must not conflict with each other, so none of them
+conflicts with `cloud-metadata-python`. `tests/test_packaging.py` checks this
+and that both specs have the version of `pyproject.toml`, that the Go version
+in the spec matches `go.mod`, and that the spec and the script name the
+sources alike.
+
+**Not built or linted.** There is no `rpmbuild`, `rpmspec` or `rpmlint` on the
+machine that this was written on. What was checked: the shell sections of the
+spec (`%prep`, `%build`, `%install`, `%check`) ran from the generated sources
+with the macros expanded by hand, `go test` passed in `%check`, the build
+worked with no module cache and no network, and every `%files` entry exists.
+Not checked: that rpm accepts the spec, `golang(API)` as a provide of the Go
+package on SLE and Leap, that `%python_subpackages` leaves `Conflicts:
+cloud-metadata` and `Provides: cloud-metadata-python` as they are in each
+flavour, the rpmlint output, and an install of both packages on one system.
+Build both with `osc build` and fix what turns up.
+
 ## 13. Implementation phases
 
 The commit-level breakdown, with one pull request per phase, is in
@@ -496,7 +536,7 @@ The commit-level breakdown, with one pull request per phase, is in
 `go/` is a Go implementation of the command line tool, for minimal container
 images that have no Python interpreter. It covers the CLI only: `get`,
 `provider`, `keys`, `query` and `raw`, with the same exit codes. There is no
-Go library API and no `register()`. The RPM is not done yet.
+Go library API and no `register()`. It has its own RPM, `cloud-metadata.spec`.
 
 ### Layout
 
