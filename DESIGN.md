@@ -549,9 +549,16 @@ are committed under `testdata/`:
 
 The CLI corpus covers usage errors and help text at terminal widths from 11 to
 200, every standard key and document of every provider, token and hop limit
-failures, base URL fallback, detection and the override. Rerun a generator
-after changing the behaviour that it records, and review the diff of the
-corpus: a changed expectation is a changed behaviour. The text of a
+failures, base URL fallback, detection and the override.
+
+A corpus that is out of date would let the Go tests pass against old
+expectations, so `tests/test_go_corpora.py` rebuilds each corpus in memory and
+fails if the committed file differs. It runs with the normal Python tests. If
+it fails, run the generator that the message names and review the diff: a
+changed expectation is a changed behaviour. The test skips where `go/` is not
+present (an sdist, so the RPM `%check`), and it skips the CLI corpus on a
+Python minor version other than the one in the file, because argparse lays out
+usage and help differently from one minor version to the next. The text of a
 connection error and of a JSON or JMESPath syntax error differs between the
 two HTTP and JSON libraries, so the CLI test cuts those parts off on both
 sides (`normalize` in the corpus).
