@@ -146,8 +146,8 @@ DOCUMENTS = [
 ]
 
 
-def main() -> None:
-    """Write the corpus file."""
+def build() -> str:
+    """Return the text of the corpus file."""
     corpus = {
         "floats": [
             {
@@ -190,7 +190,12 @@ def main() -> None:
             ]
         ],
     }
-    OUT.write_text(json.dumps(corpus, indent=1, ensure_ascii=True) + "\n")
+    return json.dumps(corpus, indent=1, ensure_ascii=True) + "\n"
+
+
+def main() -> None:
+    """Write the corpus file."""
+    OUT.write_text(build())
     print(f"wrote {OUT} ({OUT.stat().st_size} bytes)")
 
 

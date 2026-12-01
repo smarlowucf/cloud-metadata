@@ -285,15 +285,21 @@ def dialect_expressions() -> None:
             CASES[-1]["why"] = f"dialect {path}"
 
 
-def main() -> None:
-    """Write the corpus file."""
+def build() -> str:
+    """Return the text of the corpus file."""
+    CASES.clear()
     provider_expressions()
     dialect_expressions()
     string_functions()
     address_functions()
     fuzz(seed=20260101, count=250)
+    return json.dumps(CASES, separators=(",", ":"), ensure_ascii=True) + "\n"
+
+
+def main() -> None:
+    """Write the corpus file."""
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(CASES, separators=(",", ":"), ensure_ascii=True) + "\n")
+    OUT.write_text(build())
     failed = sum(not c["ok"] for c in CASES)
     print(
         f"wrote {OUT} ({OUT.stat().st_size} bytes): {len(CASES)} cases, {failed} errors"

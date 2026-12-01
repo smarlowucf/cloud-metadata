@@ -36,6 +36,7 @@ off, in the same way on both sides. The output is deterministic.
 import contextlib
 import io
 import json
+import logging
 import os
 import re
 import sys
@@ -236,11 +237,20 @@ def run(
         _http._OPENER = FakeOpener(SCENARIOS.get(scenario_name, []))
         out, err = io.StringIO(), io.StringIO()
         code = 0
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            try:
-                code = cli.main(args)
-            except SystemExit as exit_:
-                code = exit_.code if isinstance(exit_.code, int) else 1
+        # The tool logs warnings without configuring logging, so they reach
+        # stderr through the last-resort handler, which only runs if the root
+        # logger has no handlers. A caller such as pytest may have added some.
+        root = logging.getLogger()
+        handlers = root.handlers[:]
+        root.handlers.clear()
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                try:
+                    code = cli.main(args)
+                except SystemExit as exit_:
+                    code = exit_.code if isinstance(exit_.code, int) else 1
+        finally:
+            root.handlers[:] = handlers
         for key, value in saved.items():
             if value is None:
                 os.environ.pop(key, None)
@@ -552,25 +562,30 @@ def detection_cases() -> None:
     run(["provider"], scenario_name=only("google"), dmi={"sys_vendor": "Amazon EC2"})
 
 
-def main() -> None:
-    """Write the corpus file."""
+def build() -> str:
+    """Return the text of the corpus file."""
+    CASES.clear()
+    SCENARIOS.clear()
     offline_cases()
     provider_cases()
     variant_cases()
     detection_cases()
-    OUT.parent.mkdir(parents=True, exist_ok=True)
     corpus = {
-        "python": sys.version.split()[0],
+        # argparse lays out usage and help differently from one minor version to
+        # the next, so the corpus is only valid for the one that wrote it.
+        "python": "{}.{}".format(*sys.version_info[:2]),
         "normalize": NORMALIZE,
         "scenarios": SCENARIOS,
         "cases": CASES,
     }
-    OUT.write_text(
-        json.dumps(corpus, indent=0, sort_keys=True, ensure_ascii=True) + "\n"
-    )
-    print(
-        f"wrote {OUT} ({OUT.stat().st_size} bytes): {len(CASES)} cases, {len(SCENARIOS)} scenarios"
-    )
+    return json.dumps(corpus, indent=0, sort_keys=True, ensure_ascii=True) + "\n"
+
+
+def main() -> None:
+    """Write the corpus file."""
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(build())
+    print(f"wrote {OUT} ({OUT.stat().st_size} bytes): {len(CASES)} cases")
 
 
 if __name__ == "__main__":
