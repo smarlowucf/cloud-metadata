@@ -43,6 +43,13 @@ BuildRequires:  %{python_module pytest}
 BuildRequires:  fdupes
 BuildRequires:  python-rpm-macros
 Requires:       python-jmespath
+# cloud-metadata is the Go version of the command, which also provides
+# /usr/bin/cloud-metadata. It conflicts with cloud-metadata-python, so a
+# system has one or the other. The Python flavours do not conflict with each
+# other: they all provide cloud-metadata-python and none of them conflicts
+# with it.
+Conflicts:      cloud-metadata
+Provides:       cloud-metadata-python
 Requires(post): update-alternatives
 Requires(postun):update-alternatives
 BuildArch:      noarch
