@@ -21,7 +21,9 @@ package nettest
 
 import (
 	"context"
+	"errors"
 	"io"
+	"net"
 	"net/http"
 	"strings"
 	"testing"
@@ -113,5 +115,99 @@ func TestClosedServerRefusesAndIsReleased(t *testing.T) {
 	}
 	if (&pipeListener{}).Addr().String() != "pipe" {
 		t.Error("listener address")
+	}
+}
+
+func scenarioClient(routes []Route) (*http.Client, *Scenario) {
+	s := NewScenario(routes)
+	return &http.Client{Transport: s}, s
+}
+
+func TestScenarioAnswersRoutesAndRefusesTheRest(t *testing.T) {
+	client, s := scenarioClient([]Route{
+		{Method: "GET", URL: "http://a.test/x", Outcomes: []Outcome{{Status: 200, Body: "ok"}}},
+		{Method: "GET", URL: "http://a.test/missing", Outcomes: []Outcome{{Status: 404}}},
+	})
+	resp, err := client.Get("http://a.test/x")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != 200 || string(body) != "ok" {
+		t.Errorf("got %d %q", resp.StatusCode, body)
+	}
+	if resp, _ := client.Get("http://a.test/missing"); resp.StatusCode != 404 {
+		t.Errorf("status %d", resp.StatusCode)
+	}
+	for _, url := range []string{"http://a.test/other", "http://b.test/x"} {
+		if _, err := client.Get(url); err == nil || !strings.Contains(err.Error(), "connection refused") {
+			t.Errorf("%s: got %v", url, err)
+		}
+	}
+	// The method is part of the route.
+	if _, err := client.Post("http://a.test/x", "text/plain", nil); err == nil {
+		t.Error("POST has no route")
+	}
+	if got := s.Calls(); len(got) != 5 || got[0] != "GET http://a.test/x" || got[4] != "POST http://a.test/x" {
+		t.Errorf("calls %v", got)
+	}
+}
+
+func TestScenarioOutcomesRunInOrderAndTheLastRepeats(t *testing.T) {
+	client, _ := scenarioClient([]Route{{Method: "GET", URL: "http://a.test/", Outcomes: []Outcome{
+		{Status: 200, Body: "one"}, {Status: 500}, {Error: "unreachable"}, {Status: 200, Body: "last"},
+	}}})
+	var got []string
+	for i := 0; i < 6; i++ {
+		resp, err := client.Get("http://a.test/")
+		if err != nil {
+			got = append(got, "error")
+			continue
+		}
+		body, _ := io.ReadAll(resp.Body)
+		got = append(got, string(body)+"/"+strings.TrimSpace(resp.Status[:3]))
+	}
+	if strings.Join(got, " ") != "one/200 /500 error last/200 last/200 last/200" {
+		t.Errorf("got %v", got)
+	}
+}
+
+func TestScenarioRequiredHeader(t *testing.T) {
+	client, _ := scenarioClient([]Route{{
+		Method: "GET", URL: "http://a.test/", RequireHeader: "X-Token",
+		Outcomes: []Outcome{{Status: 200, Body: "ok"}},
+	}})
+	if resp, _ := client.Get("http://a.test/"); resp.StatusCode != 401 {
+		t.Errorf("without the header: %d", resp.StatusCode)
+	}
+	req, _ := http.NewRequest("GET", "http://a.test/", nil)
+	req.Header.Set("x-token", "t")
+	if resp, _ := client.Do(req); resp.StatusCode != 200 {
+		t.Errorf("with the header: %d", resp.StatusCode)
+	}
+}
+
+func TestScenarioTimeoutIsATimeout(t *testing.T) {
+	client, _ := scenarioClient([]Route{{Method: "GET", URL: "http://a.test/", Outcomes: []Outcome{{Error: "timeout"}}}})
+	_, err := client.Get("http://a.test/")
+	var netErr net.Error
+	if !errors.As(err, &netErr) || !netErr.Timeout() {
+		t.Errorf("got %v", err)
+	}
+	if !(timeoutError{}).Temporary() || (timeoutError{}).Error() != "timed out" {
+		t.Error("timeoutError")
+	}
+}
+
+func TestScenarioUnknownOutcomeAndEmptyRoute(t *testing.T) {
+	client, _ := scenarioClient([]Route{
+		{Method: "GET", URL: "http://a.test/bad", Outcomes: []Outcome{{Error: "nonsense"}}},
+		{Method: "GET", URL: "http://a.test/empty"},
+	})
+	if _, err := client.Get("http://a.test/bad"); err == nil || !strings.Contains(err.Error(), "unknown outcome error") {
+		t.Errorf("got %v", err)
+	}
+	if _, err := client.Get("http://a.test/empty"); err == nil || !strings.Contains(err.Error(), "connection refused") {
+		t.Errorf("a route with no outcomes cannot connect: %v", err)
 	}
 }
