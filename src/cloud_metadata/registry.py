@@ -115,17 +115,11 @@ def get_spec(name: str) -> ProviderSpec:
 
 
 def _register_builtins() -> None:
-    """Register the built-in providers in their fixed order."""
-    from cloud_metadata.providers import (  # noqa: PLC0415
-        alibaba,
-        amazon,
-        google,
-        microsoft,
-        oracle,
-    )
+    """Register the built-in providers, in the order of the data index."""
+    from cloud_metadata.providers._loader import load_builtins  # noqa: PLC0415
 
-    for module in (amazon, microsoft, google, oracle, alibaba):
-        register(module.SPEC)
+    for spec in load_builtins():
+        register(spec)
 
 
 _register_builtins()

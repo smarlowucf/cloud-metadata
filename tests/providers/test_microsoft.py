@@ -19,10 +19,11 @@
 
 import pytest
 
-from cloud_metadata import detect, engine
+from cloud_metadata import detect, engine, registry
 from cloud_metadata.errors import KeyNotAvailable, MetadataUnavailable
 from cloud_metadata.providers._spec import STANDARD_KEYS
-from cloud_metadata.providers.microsoft import SPEC
+
+SPEC = registry.get_spec("microsoft")
 
 V4 = "http://169.254.169.254"
 V6 = "http://[::ffff:169.254.169.254]"
