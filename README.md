@@ -67,6 +67,25 @@ printed as JSON. Messages go to stderr.
 | 3 | Key not available |
 | 4 | The metadata service failed, timed out or cannot be reached |
 
+## Container image
+
+`go/` has a Go version of the command line tool that reads the same provider
+tables, and `go/Containerfile` packages it on SUSE's `bci-micro` image:
+
+```
+podman build -t cloud-metadata -f go/Containerfile go
+podman run --rm --network host cloud-metadata get region
+```
+
+It has `get`, `provider`, `keys`, `query` and `raw` with the same exit codes,
+but no Python API. A few results differ from the Python tool, mostly the order
+of keys in objects that an expression builds. On AWS, a container needs an
+IMDS hop limit of 2 or host networking. `DESIGN.md` section 16 lists the
+differences and what a container needs.
+
+**The image has not been built or run yet**, because the machine it was
+written on has no container runtime.
+
 ## Python API
 
 ```python
@@ -175,8 +194,8 @@ providers. `DESIGN.md` describes the spec in detail.
 ## Requirements and limits
 
 The package needs a Python interpreter. For minimal or container images this
-is a real cost. A Go implementation that uses the same key table remains a
-possible follow-up.
+is a real cost, so the command line tool is also available as a static Go
+binary in a minimal container image. See [Container image](#container-image).
 
 Metadata requests never use a proxy from the environment, because metadata
 services are link-local.
