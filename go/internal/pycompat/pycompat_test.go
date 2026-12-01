@@ -20,10 +20,10 @@
 package pycompat
 
 import (
-	"bytes"
 	"encoding/json"
 	"math"
 	"os"
+	"reflect"
 	"testing"
 )
 
@@ -198,9 +198,100 @@ func TestTemplateErrors(t *testing.T) {
 	}
 }
 
+func TestDecodeJSONRecordsDocumentOrder(t *testing.T) {
+	value, orders, err := DecodeJSON(`{"z": 1, "a": {"y": 2, "b": [{"q": 1, "c": 2}]}, "m": {}}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := value.(map[string]any)
+	inner := root["a"].(map[string]any)
+	deep := inner["b"].([]any)[0].(map[string]any)
+	if !reflect.DeepEqual(orders.Keys(root), []string{"z", "a", "m"}) ||
+		!reflect.DeepEqual(orders.Keys(inner), []string{"y", "b"}) ||
+		!reflect.DeepEqual(orders.Keys(deep), []string{"q", "c"}) {
+		t.Errorf("orders: %v", orders)
+	}
+	got, err := EncodeWith(value, orders, false)
+	if err != nil || got != `{"z":1,"a":{"y":2,"b":[{"q":1,"c":2}]},"m":{}}` {
+		t.Errorf("EncodeWith = %s, %v", got, err)
+	}
+	// An object the document did not have is written sorted.
+	built := map[string]any{"b": 1.0, "a": 2.0}
+	if got, _ := EncodeWith(built, orders, false); got != `{"a":2,"b":1}` {
+		t.Errorf("built object: %s", got)
+	}
+	if !reflect.DeepEqual(Orders(nil).Keys(built), []string{"a", "b"}) {
+		t.Error("a nil Orders must sort")
+	}
+}
+
+func TestDecodeJSONDuplicateKeyKeepsFirstPositionAndLastValue(t *testing.T) {
+	value, orders, err := DecodeJSON(`{"a": 1, "b": 2, "a": 3}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := value.(map[string]any)
+	if m["a"] != 3.0 || !reflect.DeepEqual(orders.Keys(m), []string{"a", "b"}) {
+		t.Errorf("got %v %v", m, orders.Keys(m))
+	}
+}
+
 func TestEncodeWritesNothingOnError(t *testing.T) {
-	var b bytes.Buffer
-	if err := encode(&b, struct{}{}, false, 0); err == nil {
+	var e encoder
+	if err := e.encode(struct{}{}, 0); err == nil {
 		t.Error("want an error")
+	}
+}
+
+func TestDecodeJSONKeepsLargeIntegersExact(t *testing.T) {
+	value, _, err := DecodeJSON(`{
+		"id": 1234567890123456789, "neg": -1234567890123456789, "huge": 12345678901234567890123,
+		"safe": 9007199254740992, "over": 9007199254740993, "small": 42, "zero": -0,
+		"float": 0.1, "whole": 1.0, "exp": 1e3, "list": [1, 12345678901234567890], "s": "1", "n": null, "b": true}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	obj := value.(map[string]any)
+	for key, want := range map[string]any{
+		"id":    json.Number("1234567890123456789"),
+		"neg":   json.Number("-1234567890123456789"),
+		"huge":  json.Number("12345678901234567890123"),
+		"safe":  float64(9007199254740992),
+		"over":  json.Number("9007199254740993"),
+		"small": float64(42),
+		"zero":  float64(0),
+		"float": 0.1,
+		"whole": 1.0,
+		"exp":   1000.0,
+		"s":     "1",
+		"n":     nil,
+		"b":     true,
+	} {
+		if obj[key] != want {
+			t.Errorf("%s = %#v, want %#v", key, obj[key], want)
+		}
+	}
+	list := obj["list"].([]any)
+	if list[0] != float64(1) || list[1] != json.Number("12345678901234567890") {
+		t.Errorf("list = %#v", list)
+	}
+	got, err := Encode(obj["id"], false)
+	if err != nil || got != "1234567890123456789" {
+		t.Errorf("Encode = %s, %v", got, err)
+	}
+}
+
+func TestDecodeJSONOutOfRangeFloatIsInfinity(t *testing.T) {
+	value, _, err := DecodeJSON("1e999")
+	if err != nil || !math.IsInf(value.(float64), 1) {
+		t.Errorf("got %v, %v", value, err)
+	}
+}
+
+func TestDecodeJSONRejectsBadJSON(t *testing.T) {
+	for _, body := range []string{"", "{", `{"a":}`, "1 2", `{"a":1}}`, "nope"} {
+		if _, _, err := DecodeJSON(body); err == nil {
+			t.Errorf("DecodeJSON(%q) succeeded", body)
+		}
 	}
 }
