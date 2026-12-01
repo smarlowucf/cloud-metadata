@@ -54,7 +54,8 @@ The original idea was a compiled Go tool to keep images and containers as
 small as possible. This implementation uses Python instead, because several
 existing Python packages need to call the API directly. The cost is that a
 Python interpreter is required, which matters for minimal container images.
-A Go implementation using the same key table remains a possible follow-up.
+A Go implementation of the CLI, which reads the same provider tables, is in
+`go/` (see `DESIGN.md`, section 16).
 
 Plugin Oriented Programming (POP) is not used. Providers are plain data
 definitions, which keeps the package simple.
