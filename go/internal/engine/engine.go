@@ -1,0 +1,449 @@
+// Copyright (c) 2026 SUSE LLC. All rights reserved.
+//
+// This file is part of cloud-metadata. cloud-metadata provides one command
+// and one Python API that return the same standard instance metadata on every
+// supported public cloud.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+// Package engine fetches metadata documents and resolves standard keys for a
+// provider. It is the port of src/cloud_metadata/engine.py.
+//
+// An Engine remembers what it learned in one run: which base URL answers, the
+// session token and the documents it fetched. It is not safe for concurrent
+// use.
+package engine
+
+import (
+	"fmt"
+	"io"
+	"sort"
+	"time"
+
+	"github.com/smarlowucf/cloud-metadata/go/internal/errs"
+	"github.com/smarlowucf/cloud-metadata/go/internal/functions"
+	"github.com/smarlowucf/cloud-metadata/go/internal/httpx"
+	"github.com/smarlowucf/cloud-metadata/go/internal/pycompat"
+	"github.com/smarlowucf/cloud-metadata/go/internal/spec"
+)
+
+// HTTP statuses that the token flow looks at.
+const (
+	statusUnauthorized = 401
+	statusNotFound     = 404
+)
+
+// A token request that times out, followed by one of these answers to the plain
+// request, points at an AWS hop limit that is too low.
+var hopLimitStatuses = []int{401, 403}
+
+// HopLimitHint explains a likely AWS hop limit failure.
+const HopLimitHint = "the token request timed out and the plain request was rejected; " +
+	"if this runs in a container on AWS, the IMDS hop limit (HttpPutResponseHopLimit) " +
+	"may be too low, so raise it to 2 or allow IMDSv1"
+
+// Logger receives warnings.
+type Logger interface {
+	Warnf(format string, args ...any)
+}
+
+type writerLogger struct{ w io.Writer }
+
+func (l writerLogger) Warnf(format string, args ...any) {
+	fmt.Fprintf(l.w, format+"\n", args...)
+}
+
+// NewLogger returns a Logger that writes each warning as a line to w. Python's
+// logging does the same by default: the bare message on stderr.
+func NewLogger(w io.Writer) Logger { return writerLogger{w} }
+
+type documentKey struct{ provider, name string }
+
+type document struct {
+	format string
+	body   string
+	value  any
+	orders pycompat.Orders
+}
+
+// Engine talks to metadata services.
+type Engine struct {
+	http *httpx.Client
+	log  Logger
+
+	workingBaseURL map[string]string
+	// A token of "" is a token flow that failed, so plain requests are used.
+	tokens      map[string]string
+	hasToken    map[string]bool
+	tokenErrors map[string]error
+	documents   map[documentKey]*document
+}
+
+// New returns an Engine that sends requests with client.
+func New(client *httpx.Client, log Logger) *Engine {
+	return &Engine{
+		http:           client,
+		log:            log,
+		workingBaseURL: map[string]string{},
+		tokens:         map[string]string{},
+		hasToken:       map[string]bool{},
+		tokenErrors:    map[string]error{},
+		documents:      map[documentKey]*document{},
+	}
+}
+
+func (e *Engine) orderedBaseURLs(s *spec.Spec) []string {
+	urls := append([]string(nil), s.BaseURLs...)
+	last, ok := e.workingBaseURL[s.Name]
+	if !ok {
+		return urls
+	}
+	for i, url := range urls {
+		if url == last {
+			return append([]string{last}, append(urls[:i:i], urls[i+1:]...)...)
+		}
+	}
+	return urls
+}
+
+func isUnavailable(err error) bool { return errs.Is(err, errs.MetadataUnavailable) }
+
+// send sends a request to the first base URL that answers.
+//
+// Only connection-level failures move on to the next base URL. If a service
+// answers with an HTTP error, that error is returned straight away, because the
+// other base URLs lead to the same service.
+func (e *Engine) send(
+	s *spec.Spec, method, path string, headers map[string]string, timeout time.Duration,
+) (httpx.Response, error) {
+	urls := e.orderedBaseURLs(s)
+	if len(urls) == 0 {
+		return httpx.Response{}, errs.Unavailable(0, nil, "%s: no base_urls to query", s.Name)
+	}
+	var lastError error
+	for _, baseURL := range urls {
+		full, err := httpx.JoinURL(baseURL, path)
+		if err != nil {
+			return httpx.Response{}, err
+		}
+		response, err := e.http.Do(method, full, headers, timeout)
+		if err != nil {
+			if isUnavailable(err) && errs.StatusOf(err) == 0 {
+				lastError = err
+				continue
+			}
+			return httpx.Response{}, err
+		}
+		e.workingBaseURL[s.Name] = baseURL
+		return response, nil
+	}
+	return httpx.Response{}, errs.Unavailable(0, lastError,
+		"%s: no metadata service reachable (%v)", s.Name, lastError)
+}
+
+func merged(maps ...map[string]string) map[string]string {
+	out := map[string]string{}
+	for _, m := range maps {
+		for key, value := range m {
+			out[key] = value
+		}
+	}
+	return out
+}
+
+// fetchToken runs the token flow. ok is false if no token could be obtained.
+func (e *Engine) fetchToken(
+	s *spec.Spec, timeout time.Duration,
+) (token string, ok bool, err error) {
+	headers := merged(s.RequestHeaders, s.Auth.RequestHeaders)
+	response, err := e.send(s, s.Auth.Method, s.Auth.Path, headers, timeout)
+	if err != nil {
+		if !isUnavailable(err) {
+			return "", false, err
+		}
+		e.log.Warnf("%s: token request failed (%v)", s.Name, err)
+		e.tokenErrors[s.Name] = err
+		return "", false, nil
+	}
+	token = pycompat.Strip(response.Body)
+	return token, token != "", nil
+}
+
+func (e *Engine) sessionToken(s *spec.Spec, timeout time.Duration) (string, bool, error) {
+	if s.Auth == nil {
+		return "", false, nil
+	}
+	if !e.hasToken[s.Name] {
+		token, ok, err := e.fetchToken(s, timeout)
+		if err != nil {
+			return "", false, err
+		}
+		if !ok {
+			token = ""
+		}
+		e.tokens[s.Name], e.hasToken[s.Name] = token, true
+	}
+	token := e.tokens[s.Name]
+	return token, token != "", nil
+}
+
+// sendWithoutToken sends a plain request, explaining a likely AWS hop limit
+// failure.
+func (e *Engine) sendWithoutToken(
+	s *spec.Spec, method, path string, headers map[string]string, timeout time.Duration,
+) (httpx.Response, error) {
+	response, err := e.send(s, method, path, headers, timeout)
+	if err == nil || !isUnavailable(err) {
+		return response, err
+	}
+	status := errs.StatusOf(err)
+	if httpx.IsTimeout(e.tokenErrors[s.Name]) && containsInt(hopLimitStatuses, status) {
+		return response, errs.Unavailable(status, err, "%s: %v; %s", s.Name, err, HopLimitHint)
+	}
+	return response, err
+}
+
+func containsInt(list []int, value int) bool {
+	for _, item := range list {
+		if item == value {
+			return true
+		}
+	}
+	return false
+}
+
+// Request sends one request to the provider, applying its headers and token
+// flow.
+//
+// If the provider has an auth flow, a token is requested first and sent in
+// ApplyHeader. A token that the service rejects with 401 is replaced once. If
+// no token can be obtained, the request is sent without one (for example AWS
+// IMDSv1).
+func (e *Engine) Request(
+	s *spec.Spec, method, path string, timeout time.Duration,
+) (httpx.Response, error) {
+	token, ok, err := e.sessionToken(s, timeout)
+	if err != nil {
+		return httpx.Response{}, err
+	}
+	if !ok {
+		return e.sendWithoutToken(s, method, path, merged(s.RequestHeaders), timeout)
+	}
+	headers := merged(s.RequestHeaders)
+	headers[s.Auth.ApplyHeader] = token
+	response, err := e.send(s, method, path, headers, timeout)
+	if err == nil || !isUnavailable(err) || errs.StatusOf(err) != statusUnauthorized {
+		return response, err
+	}
+	// The token expired or was revoked: get a new one and try once more.
+	delete(e.hasToken, s.Name)
+	delete(e.tokens, s.Name)
+	token, ok, err = e.sessionToken(s, timeout)
+	if err != nil {
+		return httpx.Response{}, err
+	}
+	if !ok {
+		return e.sendWithoutToken(s, method, path, merged(s.RequestHeaders), timeout)
+	}
+	headers[s.Auth.ApplyHeader] = token
+	return e.send(s, method, path, headers, timeout)
+}
+
+func unknownDocument(name string) error {
+	return errs.New(errs.Usage, "unknown document %s", pycompat.Repr(name))
+}
+
+// resolvePath fills the placeholders of a document path from other documents.
+func (e *Engine) resolvePath(
+	s *spec.Spec, doc spec.Document, timeout time.Duration,
+) (string, error) {
+	params := make([]string, 0, len(doc.Params))
+	for param := range doc.Params {
+		params = append(params, param)
+	}
+	sort.Strings(params)
+	values := map[string]string{}
+	for _, param := range params {
+		fetched, err := e.document(s, doc.Params[param], timeout)
+		if err != nil {
+			return "", err
+		}
+		// A value from the service must not be able to change the path.
+		values[param] = pycompat.QuotePath(fetched.value.(string))
+	}
+	path, err := pycompat.Format(doc.Path, values)
+	if err != nil {
+		return "", errs.New(errs.Usage, "%s: document %s: %v", s.Name, pycompat.Repr(doc.Name), err)
+	}
+	return path, nil
+}
+
+func (e *Engine) parse(s *spec.Spec, doc spec.Document, body string) (*document, error) {
+	if doc.Format == spec.FormatText {
+		return &document{format: doc.Format, body: body, value: pycompat.Strip(body)}, nil
+	}
+	value, orders, err := pycompat.DecodeJSON(body)
+	if err != nil {
+		return nil, errs.Unavailable(0, err, "%s: document %s is not valid JSON: %v",
+			s.Name, pycompat.Repr(doc.Name), err)
+	}
+	return &document{format: doc.Format, body: body, value: value, orders: orders}, nil
+}
+
+// document returns a document, fetching it only the first time.
+func (e *Engine) document(s *spec.Spec, name string, timeout time.Duration) (*document, error) {
+	key := documentKey{s.Name, name}
+	if cached, ok := e.documents[key]; ok {
+		return cached, nil
+	}
+	doc, ok := s.Document(name)
+	if !ok {
+		return nil, unknownDocument(name)
+	}
+	path, err := e.resolvePath(s, doc, timeout)
+	if err != nil {
+		return nil, err
+	}
+	response, err := e.Request(s, "GET", path, timeout)
+	if err != nil {
+		return nil, err
+	}
+	fetched, err := e.parse(s, doc, response.Body)
+	if err != nil {
+		return nil, err
+	}
+	e.documents[key] = fetched
+	return fetched, nil
+}
+
+// Result is the value of an expression, with what is needed to write it the
+// way Python does.
+type Result struct {
+	Value  any
+	orders pycompat.Orders
+}
+
+// String returns the value if it is a string.
+func (r Result) String() (string, bool) {
+	text, ok := r.Value.(string)
+	return text, ok
+}
+
+// JSON writes the value as JSON: compact, or indented by two spaces.
+func (r Result) JSON(indent bool) (string, error) {
+	return pycompat.EncodeWith(r.Value, r.orders, indent)
+}
+
+func (e *Engine) documentName(s *spec.Spec, name *string) (string, error) {
+	if name != nil {
+		return *name, nil
+	}
+	primary, err := s.PrimaryDocument()
+	if err != nil {
+		return "", errs.New(errs.Usage, "%v", err)
+	}
+	return primary, nil
+}
+
+// Evaluate evaluates a JMESPath expression against a document. A nil document
+// is the primary document, and a nil expression returns the whole document.
+func (e *Engine) Evaluate(
+	s *spec.Spec, expression, documentName *string, timeout time.Duration,
+) (Result, error) {
+	name, err := e.documentName(s, documentName)
+	if err != nil {
+		return Result{}, err
+	}
+	fetched, err := e.document(s, name, timeout)
+	if err != nil {
+		return Result{}, err
+	}
+	if expression == nil {
+		return Result{fetched.value, fetched.orders}, nil
+	}
+	value, err := functions.Search(*expression, fetched.value, fetched.orders)
+	if err != nil {
+		return Result{}, err
+	}
+	return Result{value, fetched.orders}, nil
+}
+
+// Raw returns a document as the service sent it: a string for a text document,
+// and for a JSON document its objects in the order of the service and its
+// numbers as written. Encode it with pycompat.Encode.
+func (e *Engine) Raw(s *spec.Spec, documentName *string, timeout time.Duration) (any, error) {
+	name, err := e.documentName(s, documentName)
+	if err != nil {
+		return nil, err
+	}
+	fetched, err := e.document(s, name, timeout)
+	if err != nil {
+		return nil, err
+	}
+	if fetched.format == spec.FormatText {
+		return fetched.value, nil
+	}
+	return pycompat.DecodeOrdered(fetched.body)
+}
+
+func isEmpty(value any) bool {
+	switch v := value.(type) {
+	case nil:
+		return true
+	case string:
+		return v == ""
+	case []any:
+		return len(v) == 0
+	case map[string]any:
+		return len(v) == 0
+	}
+	return false
+}
+
+// Resolve returns the value of a standard key as a string. Strings are
+// returned as they are and other values as compact JSON.
+//
+// It returns a KeyNotAvailable error if the provider does not map the key, the
+// value is empty, or the service has no such document (HTTP 404), and a
+// MetadataUnavailable error if the service cannot be reached or fails.
+func (e *Engine) Resolve(s *spec.Spec, key string, timeout time.Duration) (string, error) {
+	mapping, ok := s.Keys[key]
+	if !ok {
+		return "", errs.New(errs.KeyNotAvailable, "%s: key %s is not available", s.Name, pycompat.Repr(key))
+	}
+	noValue := func(cause error) error {
+		err := errs.New(errs.KeyNotAvailable, "%s: key %s has no value on this instance",
+			s.Name, pycompat.Repr(key))
+		err.Cause = cause
+		return err
+	}
+	result, err := e.Evaluate(s, mapping.Expression, &mapping.Document, timeout)
+	if err != nil {
+		if isUnavailable(err) && errs.StatusOf(err) == statusNotFound {
+			return "", noValue(err)
+		}
+		return "", err
+	}
+	value := result.Value
+	if text, ok := value.(string); ok {
+		value = pycompat.Strip(text)
+	}
+	if isEmpty(value) {
+		return "", noValue(nil)
+	}
+	if text, ok := value.(string); ok {
+		return text, nil
+	}
+	return pycompat.EncodeWith(value, result.orders, false)
+}
