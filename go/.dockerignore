@@ -1,0 +1,7 @@
+# The build needs the module files and the sources. Everything else only
+# makes the context bigger and the cache less useful.
+Containerfile
+.dockerignore
+**/testdata
+**/*_test.go
+scripts

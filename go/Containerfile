@@ -1,0 +1,85 @@
+# Copyright (c) 2026 SUSE LLC. All rights reserved.
+#
+# This file is part of cloud-metadata. cloud-metadata provides one command
+# and one Python API that return the same standard instance metadata on every
+# supported public cloud.
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+# The cloud-metadata command in a minimal container image.
+#
+# Build from the go/ directory, which is the build context:
+#
+#   podman build -t cloud-metadata -f go/Containerfile go
+#   docker build -t cloud-metadata -f go/Containerfile go
+#
+# Use it:
+#
+#   podman run --rm --network host cloud-metadata provider
+#   podman run --rm --network host cloud-metadata get region
+#
+# See "Container image" in DESIGN.md for what a container needs to reach the
+# metadata service on each cloud.
+
+ARG GO_IMAGE=registry.suse.com/bci/golang:1.27
+ARG BASE_IMAGE=registry.suse.com/bci/bci-micro:15.7
+
+# --- Build ---------------------------------------------------------------
+
+FROM ${GO_IMAGE} AS build
+
+# Use the Go that is in the image, and never download another one.
+ENV GOTOOLCHAIN=local \
+    GOFLAGS=-mod=readonly \
+    CGO_ENABLED=0
+
+WORKDIR /src
+
+# The module files first, so that the download is cached until they change.
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+
+# A static binary with no file paths or debug information in it. The provider
+# tables are embedded, so the image needs no data files. The check fails the
+# build if the binary needs a libc: ldd fails on a static binary, and the final
+# image has no libc.
+RUN go build -trimpath -buildvcs=false -ldflags "-s -w" \
+        -o /out/cloud-metadata ./cmd/cloud-metadata \
+    && if ldd /out/cloud-metadata >/dev/null 2>&1; then \
+         echo "cloud-metadata is not a static binary" >&2; exit 1; \
+       fi
+
+# --- Image ---------------------------------------------------------------
+
+FROM ${BASE_IMAGE}
+
+ARG BASE_IMAGE
+LABEL org.opencontainers.image.title="cloud-metadata" \
+      org.opencontainers.image.description="One metadata command for every public cloud" \
+      org.opencontainers.image.licenses="GPL-3.0-or-later" \
+      org.opencontainers.image.source="https://github.com/smarlowucf/cloud-metadata" \
+      org.opencontainers.image.vendor="SUSE LLC" \
+      org.opencontainers.image.base.name="${BASE_IMAGE}"
+
+COPY --from=build /out/cloud-metadata /usr/bin/cloud-metadata
+
+# The files that detection reads under /sys/class/dmi/id are readable by every
+# user, and the metadata services need no privileges. A number needs no entry
+# in /etc/passwd. The user is "nobody" on SUSE.
+USER 65534:65534
+
+ENTRYPOINT ["/usr/bin/cloud-metadata"]
+CMD ["--help"]
