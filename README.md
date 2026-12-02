@@ -98,6 +98,7 @@ cm.query("compute.tags")              # JMESPath against the primary document
 cm.raw()                              # the primary document, unevaluated
 cm.keys()                             # standard keys the provider supports
 cm.providers()                        # registered provider names
+cm.clear_cache()                      # forget cached documents and the detected provider
 ```
 
 Errors derive from `cloud_metadata.CloudMetadataError`:

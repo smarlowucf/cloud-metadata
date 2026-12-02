@@ -55,6 +55,7 @@ __all__ = [
     "Probe",
     "ProviderNotDetected",
     "ProviderSpec",
+    "clear_cache",
     "detect_provider",
     "get",
     "keys",
@@ -152,6 +153,16 @@ def keys(
     mapped = _spec(provider, timeout).keys
     standard = tuple(key for key in STANDARD_KEYS if key in mapped)
     return standard + tuple(key for key in mapped if key not in STANDARD_KEYS)
+
+
+def clear_cache() -> None:
+    """Forget the cached documents, tokens and the detected provider.
+
+    The next call contacts the metadata service again. Providers that are
+    registered or removed clear the caches on their own.
+    """
+    engine.clear_cache()
+    detect.clear_cache()
 
 
 def providers() -> tuple[str, ...]:

@@ -70,7 +70,8 @@ which is the source of the detection logic (see section 8).
 pyproject.toml
 python-cloud-metadata.spec
 src/cloud_metadata/
-  __init__.py     # get, detect_provider, query, keys, register, unregister, providers
+  __init__.py     # get, detect_provider, query, keys, register, unregister, providers,
+                  # clear_cache
   _http.py        # urllib wrapper, http-only scheme check
   errors.py       # exception hierarchy
   engine.py       # auth flow, document fetch and cache, key resolution
@@ -360,6 +361,7 @@ cm.keys()                             # standard keys the current provider suppo
 cm.providers()                        # tuple of registered provider names
 cm.register(spec, replace=False)      # add a provider at runtime
 cm.unregister("name")                 # remove a provider
+cm.clear_cache()                      # forget cached documents, tokens, detection
 ```
 
 `get(key, *, provider=None, timeout=None)` and

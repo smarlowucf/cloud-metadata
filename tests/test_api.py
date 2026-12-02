@@ -70,6 +70,7 @@ def test_public_names():
         "providers",
         "register",
         "unregister",
+        "clear_cache",
     ):
         assert callable(getattr(cm, name))
         assert name in cm.__all__
@@ -212,3 +213,12 @@ def test_importing_the_package_does_not_load_jmespath():
         check=False,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_clear_cache_makes_the_next_call_fetch_again(cloud):
+    # The service answers host-1 first and host-2 afterwards.
+    cloud.add("GET", f"{BASE}/hostname", "host-2\n")
+    assert cm.get("hostname") == "host-1"
+    assert cm.get("hostname") == "host-1"
+    cm.clear_cache()
+    assert cm.get("hostname") == "host-2"
