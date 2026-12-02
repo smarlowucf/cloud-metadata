@@ -1,0 +1,113 @@
+{
+  "name": "alibaba",
+  "notes": [
+    "Alibaba Cloud ECS instance metadata service (token mode with fallback).",
+    "The service answers one plain-text value per path under /latest/meta-data/, so every key has its own text document. Paths, the token flow and the address follow https://www.alibabacloud.com/help/en/ecs/user-guide/view-instance-metadata",
+    "public-ipv4 is the public address of the primary network interface. eipv4 (an attached Elastic IP) is not mapped.",
+    "IPv6 addresses are at network/interfaces/macs/<mac>/ipv6s, so the mac document is fetched first and put into the path. Nothing in the metadata says whether an address is public or private, so only the scope-less ipv6 key is mapped and private-ipv6 and public-ipv6 stay unavailable. The format of ipv6s is not confirmed on a real instance (the documentation shows an unquoted [2408:...]), so first_ipv6 reads it as text."
+  ],
+  "dmi_match": [
+    "alibaba"
+  ],
+  "probes": [
+    {
+      "path": "/latest/meta-data/"
+    }
+  ],
+  "base_urls": [
+    "http://100.100.100.200"
+  ],
+  "auth": {
+    "method": "PUT",
+    "path": "/latest/api/token",
+    "apply_header": "X-aliyun-ecs-metadata-token",
+    "request_headers": {
+      "X-aliyun-ecs-metadata-token-ttl-seconds": "21600"
+    }
+  },
+  "documents": [
+    {
+      "name": "instance-id",
+      "path": "/latest/meta-data/instance-id",
+      "format": "text"
+    },
+    {
+      "name": "instance-type",
+      "path": "/latest/meta-data/instance/instance-type",
+      "format": "text"
+    },
+    {
+      "name": "region-id",
+      "path": "/latest/meta-data/region-id",
+      "format": "text"
+    },
+    {
+      "name": "zone-id",
+      "path": "/latest/meta-data/zone-id",
+      "format": "text"
+    },
+    {
+      "name": "private-ipv4",
+      "path": "/latest/meta-data/private-ipv4",
+      "format": "text"
+    },
+    {
+      "name": "public-ipv4",
+      "path": "/latest/meta-data/public-ipv4",
+      "format": "text"
+    },
+    {
+      "name": "hostname",
+      "path": "/latest/meta-data/hostname",
+      "format": "text"
+    },
+    {
+      "name": "mac",
+      "path": "/latest/meta-data/mac",
+      "format": "text"
+    },
+    {
+      "name": "ipv6s",
+      "path": "/latest/meta-data/network/interfaces/macs/{mac}/ipv6s",
+      "format": "text",
+      "params": {
+        "mac": "mac"
+      }
+    },
+    {
+      "name": "image-id",
+      "path": "/latest/meta-data/image-id",
+      "format": "text"
+    }
+  ],
+  "keys": {
+    "instance-id": {
+      "document": "instance-id"
+    },
+    "instance-type": {
+      "document": "instance-type"
+    },
+    "region": {
+      "document": "region-id"
+    },
+    "zone": {
+      "document": "zone-id"
+    },
+    "private-ipv4": {
+      "document": "private-ipv4"
+    },
+    "public-ipv4": {
+      "document": "public-ipv4"
+    },
+    "hostname": {
+      "document": "hostname"
+    },
+    "ipv6": {
+      "document": "ipv6s",
+      "expression": "first_ipv6(@)"
+    },
+    "image-id": {
+      "document": "image-id"
+    }
+  }
+}

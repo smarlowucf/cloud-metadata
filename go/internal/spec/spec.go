@@ -1,0 +1,318 @@
+// Copyright (c) 2026 SUSE LLC. All rights reserved.
+//
+// This file is part of cloud-metadata. cloud-metadata provides one command
+// and one Python API that return the same standard instance metadata on every
+// supported public cloud.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+// Package spec describes cloud providers: how to detect each one, how to
+// reach its metadata service and how its documents map to the standard keys.
+//
+// The built-in providers are the JSON files in the data directory, which is a
+// copy of src/cloud_metadata/providers/data in the Python package. Run
+// go/scripts/sync-data.sh after changing the originals.
+package spec
+
+import (
+	"fmt"
+	"net/url"
+	"sort"
+	"strings"
+
+	"github.com/smarlowucf/cloud-metadata/go/internal/pycompat"
+)
+
+// StandardKeys are the keys every provider can map, in the order that the
+// keys command lists them.
+var StandardKeys = []string{
+	"instance-id",
+	"instance-type",
+	"region",
+	"zone",
+	"private-ipv4",
+	"private-ipv6",
+	"public-ipv4",
+	"public-ipv6",
+	"ipv6",
+	"hostname",
+	"image-id",
+}
+
+// Document formats.
+const (
+	FormatJSON = "json"
+	FormatText = "text"
+)
+
+// Probe is a path that confirms a provider during detection.
+type Probe struct {
+	Path string
+}
+
+// Auth is a token flow: request a token, then send it on later requests.
+type Auth struct {
+	Method         string
+	Path           string
+	ApplyHeader    string
+	RequestHeaders map[string]string
+}
+
+// Document is a named metadata document. A path can contain placeholders such
+// as {mac}. Params maps each placeholder to the name of a text document whose
+// body is put in its place.
+type Document struct {
+	Name   string
+	Path   string
+	Format string
+	Params map[string]string
+}
+
+// KeyMapping says where a standard key comes from. A nil Expression means the
+// whole document.
+type KeyMapping struct {
+	Document   string
+	Expression *string
+}
+
+// Spec is everything the engine and detection need to know about a provider.
+type Spec struct {
+	Name           string
+	DMIMatch       []string
+	Probes         []Probe
+	BaseURLs       []string
+	RequestHeaders map[string]string
+	Auth           *Auth
+	// Documents are in definition order. The first one is the primary document.
+	Documents []Document
+	Keys      map[string]KeyMapping
+}
+
+// Document returns the document with the given name.
+func (s *Spec) Document(name string) (Document, bool) {
+	for _, doc := range s.Documents {
+		if doc.Name == name {
+			return doc, true
+		}
+	}
+	return Document{}, false
+}
+
+// PrimaryDocument returns the name of the first document.
+func (s *Spec) PrimaryDocument() (string, error) {
+	if len(s.Documents) == 0 {
+		return "", fmt.Errorf("%s: the provider defines no documents", s.Name)
+	}
+	return s.Documents[0].Name, nil
+}
+
+// KeyNames returns the keys the provider maps: the standard keys first, in
+// StandardKeys order, then any others sorted by name.
+func (s *Spec) KeyNames() []string {
+	var names, others []string
+	for _, key := range StandardKeys {
+		if _, ok := s.Keys[key]; ok {
+			names = append(names, key)
+		}
+	}
+	for key := range s.Keys {
+		if !contains(StandardKeys, key) {
+			others = append(others, key)
+		}
+	}
+	sort.Strings(others)
+	return append(names, others...)
+}
+
+func contains(list []string, value string) bool {
+	for _, item := range list {
+		if item == value {
+			return true
+		}
+	}
+	return false
+}
+
+var (
+	authMethods     = []string{"GET", "POST", "PUT"}
+	documentFormats = []string{FormatJSON, FormatText}
+)
+
+// Validate checks the spec. Errors name the bad field the way the Python
+// ProviderSpec does.
+func (s *Spec) Validate() error {
+	for _, check := range []func() error{
+		s.checkName, s.checkBaseURLs, s.checkProbes, s.checkAuth,
+		s.checkDocuments, s.checkKeys,
+	} {
+		if err := check(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *Spec) checkName() error {
+	if pycompat.Strip(s.Name) == "" {
+		return fmt.Errorf("name: must be a non-empty string")
+	}
+	return nil
+}
+
+func (s *Spec) checkBaseURLs() error {
+	for i, raw := range s.BaseURLs {
+		u, err := url.Parse(raw)
+		if err != nil || u.Scheme != "http" || u.Host == "" {
+			return fmt.Errorf("base_urls[%d]: must be an http URL, got %s", i, pycompat.Repr(raw))
+		}
+	}
+	return nil
+}
+
+func checkPath(field, path string) error {
+	if !strings.HasPrefix(path, "/") {
+		return fmt.Errorf("%s: must start with '/', got %s", field, pycompat.Repr(path))
+	}
+	return nil
+}
+
+func (s *Spec) checkProbes() error {
+	for i, probe := range s.Probes {
+		if err := checkPath(fmt.Sprintf("probes[%d].path", i), probe.Path); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *Spec) checkAuth() error {
+	auth := s.Auth
+	if auth == nil {
+		return nil
+	}
+	if !contains(authMethods, auth.Method) {
+		return fmt.Errorf("auth.method: must be one of %v, got %s", authMethods, pycompat.Repr(auth.Method))
+	}
+	if err := checkPath("auth.path", auth.Path); err != nil {
+		return err
+	}
+	if pycompat.Strip(auth.ApplyHeader) == "" {
+		return fmt.Errorf("auth.apply_header: must be a non-empty header name")
+	}
+	return nil
+}
+
+func (s *Spec) checkDocuments() error {
+	for _, doc := range s.Documents {
+		where := "documents[" + pycompat.Repr(doc.Name) + "]"
+		if !contains(documentFormats, doc.Format) {
+			return fmt.Errorf("%s.format: must be one of %v, got %s", where, documentFormats, pycompat.Repr(doc.Format))
+		}
+		if err := checkPath(where+".path", doc.Path); err != nil {
+			return err
+		}
+		if err := s.checkParams(where, doc); err != nil {
+			return err
+		}
+	}
+	return s.checkParamCycles()
+}
+
+func (s *Spec) checkParams(where string, doc Document) error {
+	names, err := pycompat.Placeholders(doc.Path)
+	if err != nil {
+		return fmt.Errorf("%s.path: %v", where, err)
+	}
+	placeholders := map[string]bool{}
+	for _, name := range names {
+		placeholders[name] = true
+	}
+	if !sameKeys(placeholders, doc.Params) {
+		return fmt.Errorf("%s.params: placeholders %s in the path do not match params %s",
+			where, reprList(sortedKeys(placeholders)), reprList(sortedKeys(doc.Params)))
+	}
+	for _, param := range sortedKeys(doc.Params) {
+		target := doc.Params[param]
+		here := fmt.Sprintf("%s.params[%s]", where, pycompat.Repr(param))
+		referenced, ok := s.Document(target)
+		if !ok {
+			return fmt.Errorf("%s: unknown document %s", here, pycompat.Repr(target))
+		}
+		if referenced.Format != FormatText {
+			return fmt.Errorf("%s: document %s must be a text document", here, pycompat.Repr(target))
+		}
+	}
+	return nil
+}
+
+func (s *Spec) checkParamCycles() error {
+	for _, start := range s.Documents {
+		seen := map[string]bool{}
+		pending := []string{start.Name}
+		for len(pending) > 0 {
+			current := pending[len(pending)-1]
+			pending = pending[:len(pending)-1]
+			doc, _ := s.Document(current)
+			for _, target := range doc.Params {
+				if target == start.Name {
+					return fmt.Errorf("documents[%s].params: depends on itself", pycompat.Repr(start.Name))
+				}
+				if !seen[target] {
+					seen[target] = true
+					pending = append(pending, target)
+				}
+			}
+		}
+	}
+	return nil
+}
+
+func (s *Spec) checkKeys() error {
+	for _, key := range sortedKeys(s.Keys) {
+		mapping := s.Keys[key]
+		if _, ok := s.Document(mapping.Document); !ok {
+			return fmt.Errorf("keys[%s]: unknown document %s", pycompat.Repr(key), pycompat.Repr(mapping.Document))
+		}
+	}
+	return nil
+}
+
+func sortedKeys[V any](m map[string]V) []string {
+	keys := make([]string, 0, len(m))
+	for key := range m {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+func sameKeys[A, B any](a map[string]A, b map[string]B) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for key := range a {
+		if _, ok := b[key]; !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func reprList(items []string) string {
+	quoted := make([]string, len(items))
+	for i, item := range items {
+		quoted[i] = pycompat.Repr(item)
+	}
+	return "[" + strings.Join(quoted, ", ") + "]"
+}

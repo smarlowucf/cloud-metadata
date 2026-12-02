@@ -474,7 +474,7 @@ The commit-level breakdown, with one pull request per phase, is in
 | OCI has no public IP in IMDS | Report `KeyNotAvailable` and document it |
 | AWS IMDSv2 hop limit blocks tokens in containers | Raise `MetadataUnavailable` with a message that names the hop limit |
 | Failed probes wait for the timeout | DMI-first ordering, a `--timeout` option and a 2-second default |
-| Python interpreter size in minimal images | State it in the README. A Go version is a possible follow-up |
+| Python interpreter size in minimal images | State it in the README. The Go port in `go/` (section 16) is a static binary |
 | Multibuild spec cannot be built without SUSE tooling | Lint with `rpmlint`, and say the build is untested if no host is available |
 
 ## 15. Open items
@@ -490,3 +490,112 @@ The commit-level breakdown, with one pull request per phase, is in
   that has IPv6.
 - Check `public-ipv4` for Alibaba on an instance with an Elastic IP, to confirm
   that `public-ipv4` is the right path (section 6).
+
+## 16. Go port
+
+`go/` is a Go implementation of the command line tool, for minimal container
+images that have no Python interpreter. It covers the CLI only: `get`,
+`provider`, `keys`, `query` and `raw`, with the same exit codes. There is no
+Go library API and no `register()`. The container image and the RPM are not
+done yet.
+
+### Layout
+
+```
+go/
+  cmd/cloud-metadata/    main
+  internal/
+    cli/        argument parsing and help text (argparse's), commands, exit codes
+    detect/     override, DMI files, metadata probes, dmidecode if on PATH
+    engine/     base URLs, token flow, documents, key resolution
+    functions/  the custom JMESPath functions, and keys/values/merge/to_string
+    httpx/      http-only client, no proxy from the environment
+    spec/       provider types, the loader and validation, the registry
+    pycompat/   the Python behaviours that show in the output
+    errs/       the error kinds that the exit codes come from
+    nettest/    in-memory network and scenarios, for tests
+  scripts/      sync-data.sh and the generators for the test corpora
+```
+
+The Go code follows the Python modules one for one. State that the Python
+code keeps in module globals (the working base URL, the session token, the
+documents) lives in an `Engine` value.
+
+### Shared provider data
+
+The providers are the JSON files in `src/cloud_metadata/providers/data`. The
+Go tool embeds a copy in `go/internal/spec/data`, because `go:embed` cannot
+reach outside the module. After changing the originals, run
+`go/scripts/sync-data.sh`. The `spec` tests fail if the copy is out of date or
+if `StandardKeys` differs from `STANDARD_KEYS`.
+
+### Dependencies
+
+One: [`go-jmespath`](https://github.com/jmespath-community/go-jmespath)
+(Apache-2.0), pinned in `go/go.mod`. It follows the JMESPath Community
+dialect, which is not the dialect of the Python `jmespath` package.
+
+### Tests
+
+The Go tests do not need Python and do not use the network. They compare the
+Go tool with the Python tool through corpora that Python generated and that
+are committed under `testdata/`:
+
+| Generator (`poetry run python go/scripts/...`) | Corpus | What it compares |
+|---|---|---|
+| `gen_pycompat_corpus.py` | `pycompat` | repr, quoting, `json.dumps` output |
+| `gen_functions_corpus.py` | `functions` | about 4,400 expression results |
+| `gen_cli_corpus.py` | `cli` | stdout, stderr and exit status of about 390 command lines |
+
+The CLI corpus covers usage errors and help text at terminal widths from 11 to
+200, every standard key and document of every provider, token and hop limit
+failures, base URL fallback, detection and the override.
+
+A corpus that is out of date would let the Go tests pass against old
+expectations, so `tests/test_go_corpora.py` rebuilds each corpus in memory and
+fails if the committed file differs. It runs with the normal Python tests. If
+it fails, run the generator that the message names and review the diff: a
+changed expectation is a changed behaviour. The test skips where `go/` is not
+present (an sdist, so the RPM `%check`), and it skips the CLI corpus on a
+Python minor version other than the one in the file, because argparse lays out
+usage and help differently from one minor version to the next. The text of a
+connection error and of a JSON or JMESPath syntax error differs between the
+two HTTP and JSON libraries, so the CLI test cuts those parts off on both
+sides (`normalize` in the corpus).
+
+The sandbox that these tests were written in refuses loopback connections to
+ephemeral ports, so no test starts a server. `nettest` serves handlers on
+named addresses over `net.Pipe`, and `nettest.Scenario` replays a fake service
+that is described as data, with the rules of `FakeImds` in
+`tests/conftest.py`.
+
+Not run yet: the race detector (it needs a C compiler) and a Go linter.
+
+### Differences from the Python tool
+
+Everything in the CLI corpus is identical. These are not, because the Go
+JMESPath library works differently from the Python one:
+
+- **Object order.** Python keeps the order of the document. A Go map has none.
+  An object that comes from the document is written in document order,
+  because its key order is recorded by identity when it is decoded, and so are
+  the results of `keys`, `values`, `merge` and `to_string`. Two cases cannot
+  be fixed without changing the library: an object that an expression builds,
+  such as `{b: x, a: y}`, is written with sorted keys, and the object wildcard
+  `*` (for example `query '*'`) returns its values in a different order on
+  every run. Use an explicit path or `values(@)` where the order matters.
+- **Whole-number floats.** `query` and `get` write `2.0` as `2`, because the
+  library needs a `float64` for every number. `raw` does not use the library
+  and writes `2.0`. A number such as `1.50` is written as `1.5` by both.
+- **Large integers.** An integer beyond 2^53, such as the 19-digit ID of a
+  Google instance, is kept exact and printed exactly. Selecting it works, and
+  so do `type`, `to_number` and `to_string`. Arithmetic or a comparison on it
+  does not.
+- **More functions.** `query` also accepts the Community functions that Python
+  rejects, such as `split`, `lower`, `upper`, `trim`, `replace` and `zip`.
+- **Terminal width.** The width for help and usage text is `COLUMNS`, then the
+  size of the terminal on stdout, then 80, as in Python. It is not looked up on
+  platforms without a Unix terminal.
+- **Timeouts.** `--timeout` limits a whole request in Go. In Python it limits
+  each socket operation.
+

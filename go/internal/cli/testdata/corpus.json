@@ -1,0 +1,7557 @@
+{
+"cases": [
+{
+"args": [
+"keys",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"keys",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"keys",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"keys",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"keys",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\npublic-ipv4\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"keys",
+"--prov",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"keys",
+"--provider=google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"keys",
+"--provider",
+"google",
+"--timeout",
+"3"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"get",
+"nokey",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "",
+"stderr": "cloud-metadata: error: google: key 'nokey' is not available\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"private-ipv6",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "",
+"stderr": "cloud-metadata: error: alibaba: key 'private-ipv6' is not available\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"public-ipv4",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "",
+"stderr": "cloud-metadata: error: oracle: key 'public-ipv4' is not available\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--provider",
+"nope",
+"instance-id"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"x",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--provider",
+""
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider '' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"get"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: the following arguments are required: key\n",
+"stdout": ""
+},
+{
+"args": [
+"query"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME]\n                            expression\ncloud-metadata query: error: the following arguments are required: expression\n",
+"stdout": ""
+},
+{
+"args": [
+"frobnicate"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw')\n",
+"stdout": ""
+},
+{
+"args": [
+""
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: '' (choose from 'get', 'provider', 'keys', 'query', 'raw')\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"a",
+"b",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: b\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--timeout",
+"abc",
+"x"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got 'abc'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--timeout",
+"0",
+"x"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got '0'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--timeout",
+"-1",
+"x"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got '-1'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--timeout",
+"nan",
+"x"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got 'nan'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--timeout"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: argument --timeout: expected one argument\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--timeout",
+"--provider",
+"google",
+"x"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: argument --timeout: expected one argument\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--bogus",
+"x"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --bogus\n",
+"stdout": ""
+},
+{
+"args": [
+"--bogus"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: the following arguments are required: COMMAND\n",
+"stdout": ""
+},
+{
+"args": [
+"--bogus",
+"get",
+"x"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --bogus\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--document",
+"x",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --document x\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--document"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata raw [-h] [--timeout N] [--provider P] [--document NAME]\ncloud-metadata raw: error: argument --document: expected one argument\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"x",
+"-z"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: -z\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--",
+"-weird",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --provider google\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--",
+"x",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --provider google\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--provider",
+"google",
+"--",
+"x"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "",
+"stderr": "cloud-metadata: error: google: key 'x' is not available\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"x",
+"--",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --provider google\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: -- --provider google\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--provider",
+"google",
+"--"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: google\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--provider",
+"google",
+"--",
+"-weird"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "",
+"stderr": "cloud-metadata: error: google: key '-weird' is not available\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"--",
+"-1",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --provider nope\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"-1",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"-1",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"-h"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata [-h] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n\noptions:\n  -h, --help  show this help message and exit\n"
+},
+{
+"args": [
+"--help"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata [-h] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n\noptions:\n  -h, --help  show this help message and exit\n"
+},
+{
+"args": [
+"--he"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata [-h] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n\noptions:\n  -h, --help  show this help message and exit\n"
+},
+{
+"args": [
+"get",
+"-h"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\n\nprint the value of a standard key, for example private-ipv4\n\npositional arguments:\n  key           standard key, see the keys command\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default: 2)\n  --provider P  provider name, instead of detecting it (default: detect)\n"
+},
+{
+"args": [
+"get",
+"--help"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\n\nprint the value of a standard key, for example private-ipv4\n\npositional arguments:\n  key           standard key, see the keys command\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default: 2)\n  --provider P  provider name, instead of detecting it (default: detect)\n"
+},
+{
+"args": [
+"provider",
+"-h"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata provider [-h] [--timeout N]\n\nprint the detected cloud provider\n\noptions:\n  -h, --help   show this help message and exit\n  --timeout N  seconds to wait for each request (default: 2)\n"
+},
+{
+"args": [
+"keys",
+"-h"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata keys [-h] [--timeout N] [--provider P]\n\nprint the standard keys the provider supports\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default: 2)\n  --provider P  provider name, instead of detecting it (default: detect)\n"
+},
+{
+"args": [
+"query",
+"-h"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME]\n                            expression\n\nevaluate a JMESPath expression against a metadata document\n\npositional arguments:\n  expression       JMESPath expression\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --document NAME  document to use (default: the provider's primary document)\n"
+},
+{
+"args": [
+"raw",
+"-h"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata raw [-h] [--timeout N] [--provider P] [--document NAME]\n\nprint a metadata document without evaluating anything\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --document NAME  document to use (default: the provider's primary document)\n"
+},
+{
+"args": [
+"query",
+"-h",
+"--provider",
+"x"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME]\n                            expression\n\nevaluate a JMESPath expression against a metadata document\n\npositional arguments:\n  expression       JMESPath expression\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --document NAME  document to use (default: the provider's primary document)\n"
+},
+{
+"args": [
+"get",
+"-h",
+"x"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\n\nprint the value of a standard key, for example private-ipv4\n\npositional arguments:\n  key           standard key, see the keys command\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default: 2)\n  --provider P  provider name, instead of detecting it (default: detect)\n"
+},
+{
+"args": [
+"keys",
+"foo",
+"--",
+"bar"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: foo -- bar\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--",
+"foo"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: -- foo\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--timeout",
+"3",
+"--",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: -- --provider google\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"a",
+"--",
+"b"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: b\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--",
+"a",
+"b"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: b\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"--d"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME]\n                            expression\ncloud-metadata query: error: argument --document: expected one argument\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"--t",
+"1"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME]\n                            expression\ncloud-metadata query: error: the following arguments are required: expression\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--provider",
+"google",
+"extra",
+"--bogus",
+"more"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: extra --bogus more\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--timeout",
+"1_0",
+"x",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--timeout",
+"0x10",
+"x",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got '0x10'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--timeout",
+" 5 ",
+"x",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--timeout",
+"1e-300",
+"x",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--timeout",
+"inf",
+"x",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--timeout=-5",
+"x"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got '-5'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--provider=google",
+"--provider=amazon",
+"x"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "",
+"stderr": "cloud-metadata: error: amazon: key 'x' is not available\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--p",
+"google",
+"x"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "",
+"stderr": "cloud-metadata: error: google: key 'x' is not available\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"x",
+"--provider",
+"google",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"-"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\nalibaba: token request failed (alibaba: no metadata service reachable (PUT http://100.100.100.200/latest/api/token failed: <detail>\ncloud-metadata: error: could not detect a cloud provider (registered: amazon, microsoft, google, oracle, alibaba); set CLOUD_METADATA_PROVIDER to override\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"-"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\nalibaba: token request failed (alibaba: no metadata service reachable (PUT http://100.100.100.200/latest/api/token failed: <detail>\ncloud-metadata: error: could not detect a cloud provider (registered: amazon, microsoft, google, oracle, alibaba); set CLOUD_METADATA_PROVIDER to override\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"--document"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME]\n                            expression\ncloud-metadata query: error: argument --document: expected one argument\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--timeout="
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata keys [-h] [--timeout N] [--provider P]\ncloud-metadata keys: error: argument --timeout: expected a number of seconds greater than 0, got ''\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--provider="
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider '' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--timeout",
+"3",
+"--provider",
+"google",
+"nokey",
+"extra"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: extra\n",
+"stdout": ""
+},
+{
+"args": [
+"-h"
+],
+"columns": 60,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata [-h] COMMAND ...\n\nPrint instance metadata in the same way on every public\ncloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for\n              example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider\n              supports\n    query     evaluate a JMESPath expression against a\n              metadata document\n    raw       print a metadata document without evaluating\n              anything\n\noptions:\n  -h, --help  show this help message and exit\n"
+},
+{
+"args": [
+"-h"
+],
+"columns": 40,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata [-h] COMMAND ...\n\nPrint instance metadata in the same\nway on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a\n              standard key, for\n              example private-ipv4\n    provider  print the detected cloud\n              provider\n    keys      print the standard keys\n              the provider supports\n    query     evaluate a JMESPath\n              expression against a\n              metadata document\n    raw       print a metadata\n              document without\n              evaluating anything\n\noptions:\n  -h, --help  show this help message\n              and exit\n"
+},
+{
+"args": [
+"-h"
+],
+"columns": 25,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata\n       [-h] COMMAND ...\n\nPrint instance metadata\nin the same way on\nevery public cloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the value of\n    a standard key, for\n    example private-\n    ipv4\n    provider\n    print the detected\n    cloud provider\n    keys\n    print the standard\n    keys the provider\n    supports\n    query\n    evaluate a JMESPath\n    expression against\n    a metadata document\n    raw\n    print a metadata\n    document without\n    evaluating anything\n\noptions:\n  -h, --help\n    show this help\n    message and exit\n"
+},
+{
+"args": [
+"-h"
+],
+"columns": 11,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata\n       [-h]\n       COMMAND ...\n\nPrint\ninstance\nmetadata in\nthe same\nway on\nevery\npublic\ncloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the\n    value of a\n    standard\n    key, for\n    example\n    private-\n    ipv4\n    provider\n    print the\n    detected\n    cloud\n    provider\n    keys\n    print the\n    standard\n    keys the\n    provider\n    supports\n    query\n    evaluate a\n    JMESPath\n    expression\n    against a\n    metadata\n    document\n    raw\n    print a\n    metadata\n    document\n    without\n    evaluating\n    anything\n\noptions:\n  -h, --help\n    show this\n    help\n    message and\n    exit\n"
+},
+{
+"args": [
+"get",
+"-h"
+],
+"columns": 60,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata get [-h] [--timeout N]\n                          [--provider P]\n                          key\n\nprint the value of a standard key, for example private-\nipv4\n\npositional arguments:\n  key           standard key, see the keys command\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default:\n                2)\n  --provider P  provider name, instead of detecting it\n                (default: detect)\n"
+},
+{
+"args": [
+"get",
+"-h"
+],
+"columns": 40,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata get [-h]\n                          [--timeout N]\n                          [--provider P]\n                          key\n\nprint the value of a standard key, for\nexample private-ipv4\n\npositional arguments:\n  key           standard key, see the\n                keys command\n\noptions:\n  -h, --help    show this help message\n                and exit\n  --timeout N   seconds to wait for\n                each request (default:\n                2)\n  --provider P  provider name, instead\n                of detecting it\n                (default: detect)\n"
+},
+{
+"args": [
+"get",
+"-h"
+],
+"columns": 25,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata get\n       [-h]\n       [--timeout N]\n       [--provider P]\n       key\n\nprint the value of a\nstandard key, for\nexample private-ipv4\n\npositional arguments:\n  key\n    standard key, see\n    the keys command\n\noptions:\n  -h, --help\n    show this help\n    message and exit\n  --timeout N\n    seconds to wait for\n    each request\n    (default: 2)\n  --provider P\n    provider name,\n    instead of\n    detecting it\n    (default: detect)\n"
+},
+{
+"args": [
+"query",
+"-h"
+],
+"columns": 100,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata query [-h] [--timeout N] [--provider P] [--document NAME] expression\n\nevaluate a JMESPath expression against a metadata document\n\npositional arguments:\n  expression       JMESPath expression\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --document NAME  document to use (default: the provider's primary document)\n"
+},
+{
+"args": [
+"query",
+"-h"
+],
+"columns": 60,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata query [-h] [--timeout N]\n                            [--provider P]\n                            [--document NAME]\n                            expression\n\nevaluate a JMESPath expression against a metadata document\n\npositional arguments:\n  expression       JMESPath expression\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request\n                   (default: 2)\n  --provider P     provider name, instead of detecting it\n                   (default: detect)\n  --document NAME  document to use (default: the\n                   provider's primary document)\n"
+},
+{
+"args": [
+"query",
+"-h"
+],
+"columns": 40,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata query [-h]\n                            [--timeout N]\n                            [--provider P]\n                            [--document NAME]\n                            expression\n\nevaluate a JMESPath expression against\na metadata document\n\npositional arguments:\n  expression      JMESPath expression\n\noptions:\n  -h, --help      show this help\n                  message and exit\n  --timeout N     seconds to wait for\n                  each request\n                  (default: 2)\n  --provider P    provider name,\n                  instead of detecting\n                  it (default: detect)\n  --document NAME\n                  document to use\n                  (default: the\n                  provider's primary\n                  document)\n"
+},
+{
+"args": [
+"query",
+"-h"
+],
+"columns": 30,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata query\n       [-h] [--timeout N]\n       [--provider P]\n       [--document NAME]\n       expression\n\nevaluate a JMESPath\nexpression against a\nmetadata document\n\npositional arguments:\n  expression\n        JMESPath expression\n\noptions:\n  -h, --help\n        show this help\n        message and exit\n  --timeout N\n        seconds to wait for\n        each request\n        (default: 2)\n  --provider P\n        provider name,\n        instead of detecting\n        it (default: detect)\n  --document NAME\n        document to use\n        (default: the\n        provider's primary\n        document)\n"
+},
+{
+"args": [
+"query",
+"-h"
+],
+"columns": 20,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata query\n       [-h]\n       [--timeout N]\n       [--provider P]\n       [--document NAME]\n       expression\n\nevaluate a\nJMESPath\nexpression against\na metadata\ndocument\n\npositional arguments:\n  expression\n    JMESPath\n    expression\n\noptions:\n  -h, --help\n    show this help\n    message and\n    exit\n  --timeout N\n    seconds to\n    wait for each\n    request\n    (default: 2)\n  --provider P\n    provider name,\n    instead of\n    detecting it\n    (default:\n    detect)\n  --document NAME\n    document to\n    use (default:\n    the provider's\n    primary\n    document)\n"
+},
+{
+"args": [
+"raw",
+"-h"
+],
+"columns": 100,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata raw [-h] [--timeout N] [--provider P] [--document NAME]\n\nprint a metadata document without evaluating anything\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --document NAME  document to use (default: the provider's primary document)\n"
+},
+{
+"args": [
+"raw",
+"-h"
+],
+"columns": 60,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata raw [-h] [--timeout N]\n                          [--provider P] [--document NAME]\n\nprint a metadata document without evaluating anything\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request\n                   (default: 2)\n  --provider P     provider name, instead of detecting it\n                   (default: detect)\n  --document NAME  document to use (default: the\n                   provider's primary document)\n"
+},
+{
+"args": [
+"raw",
+"-h"
+],
+"columns": 40,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata raw [-h]\n                          [--timeout N]\n                          [--provider P]\n                          [--document NAME]\n\nprint a metadata document without\nevaluating anything\n\noptions:\n  -h, --help      show this help\n                  message and exit\n  --timeout N     seconds to wait for\n                  each request\n                  (default: 2)\n  --provider P    provider name,\n                  instead of detecting\n                  it (default: detect)\n  --document NAME\n                  document to use\n                  (default: the\n                  provider's primary\n                  document)\n"
+},
+{
+"args": [
+"provider",
+"-h"
+],
+"columns": 60,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata provider [-h] [--timeout N]\n\nprint the detected cloud provider\n\noptions:\n  -h, --help   show this help message and exit\n  --timeout N  seconds to wait for each request (default:\n               2)\n"
+},
+{
+"args": [
+"provider",
+"-h"
+],
+"columns": 40,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata provider\n       [-h] [--timeout N]\n\nprint the detected cloud provider\n\noptions:\n  -h, --help   show this help message\n               and exit\n  --timeout N  seconds to wait for\n               each request (default:\n               2)\n"
+},
+{
+"args": [
+"provider",
+"-h"
+],
+"columns": 30,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata provider\n       [-h] [--timeout N]\n\nprint the detected cloud\nprovider\n\noptions:\n  -h, --help\n        show this help\n        message and exit\n  --timeout N\n        seconds to wait for\n        each request\n        (default: 2)\n"
+},
+{
+"args": [
+"keys",
+"-h"
+],
+"columns": 40,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata keys [-h]\n                           [--timeout N]\n                           [--provider P]\n\nprint the standard keys the provider\nsupports\n\noptions:\n  -h, --help    show this help message\n                and exit\n  --timeout N   seconds to wait for\n                each request (default:\n                2)\n  --provider P  provider name, instead\n                of detecting it\n                (default: detect)\n"
+},
+{
+"args": [
+"keys",
+"-h"
+],
+"columns": 30,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata keys\n       [-h] [--timeout N]\n       [--provider P]\n\nprint the standard keys the\nprovider supports\n\noptions:\n  -h, --help\n        show this help\n        message and exit\n  --timeout N\n        seconds to wait for\n        each request\n        (default: 2)\n  --provider P\n        provider name,\n        instead of detecting\n        it (default: detect)\n"
+},
+{
+"args": [
+"query"
+],
+"columns": 100,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P] [--document NAME] expression\ncloud-metadata query: error: the following arguments are required: expression\n",
+"stdout": ""
+},
+{
+"args": [
+"query"
+],
+"columns": 60,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata query [-h] [--timeout N]\n                            [--provider P]\n                            [--document NAME]\n                            expression\ncloud-metadata query: error: the following arguments are required: expression\n",
+"stdout": ""
+},
+{
+"args": [
+"query"
+],
+"columns": 40,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata query [-h]\n                            [--timeout N]\n                            [--provider P]\n                            [--document NAME]\n                            expression\ncloud-metadata query: error: the following arguments are required: expression\n",
+"stdout": ""
+},
+{
+"args": [
+"query"
+],
+"columns": 30,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata query\n       [-h] [--timeout N]\n       [--provider P]\n       [--document NAME]\n       expression\ncloud-metadata query: error: the following arguments are required: expression\n",
+"stdout": ""
+},
+{
+"args": [
+"query"
+],
+"columns": 20,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata query\n       [-h]\n       [--timeout N]\n       [--provider P]\n       [--document NAME]\n       expression\ncloud-metadata query: error: the following arguments are required: expression\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--document"
+],
+"columns": 60,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata raw [-h] [--timeout N]\n                          [--provider P] [--document NAME]\ncloud-metadata raw: error: argument --document: expected one argument\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--document"
+],
+"columns": 40,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata raw [-h]\n                          [--timeout N]\n                          [--provider P]\n                          [--document NAME]\ncloud-metadata raw: error: argument --document: expected one argument\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--document"
+],
+"columns": 25,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata raw\n       [-h]\n       [--timeout N]\n       [--provider P]\n       [--document NAME]\ncloud-metadata raw: error: argument --document: expected one argument\n",
+"stdout": ""
+},
+{
+"args": [
+"--bogus"
+],
+"columns": 30,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h]\n                      COMMAND ...\ncloud-metadata: error: the following arguments are required: COMMAND\n",
+"stdout": ""
+},
+{
+"args": [
+"--bogus"
+],
+"columns": 20,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata\n       [-h]\n       COMMAND ...\ncloud-metadata: error: the following arguments are required: COMMAND\n",
+"stdout": ""
+},
+{
+"args": [
+"frobnicate"
+],
+"columns": 60,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw')\n",
+"stdout": ""
+},
+{
+"args": [
+"frobnicate"
+],
+"columns": 30,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h]\n                      COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw')\n",
+"stdout": ""
+},
+{
+"args": [],
+"columns": 40,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: the following arguments are required: COMMAND\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "i-0123456789abcdef0\n"
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "t3.micro\n"
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "eu-central-1\n"
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "eu-central-1a\n"
+},
+{
+"args": [
+"get",
+"private-ipv4",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "10.0.1.25\n"
+},
+{
+"args": [
+"get",
+"private-ipv6",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "amazon",
+"stderr": "cloud-metadata: error: amazon: key 'private-ipv6' is not available\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"public-ipv4",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "203.0.113.10\n"
+},
+{
+"args": [
+"get",
+"public-ipv6",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "2001:db8:1234:1a00::25\n"
+},
+{
+"args": [
+"get",
+"ipv6",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "2001:db8:1234:1a00::25\n"
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "ip-10-0-1-25.eu-central-1.compute.internal\n"
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "ami-0123456789abcdef0\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "{\n  \"accountId\": \"123456789012\",\n  \"architecture\": \"x86_64\",\n  \"availabilityZone\": \"eu-central-1a\",\n  \"billingProducts\": null,\n  \"devpayProductCodes\": null,\n  \"marketplaceProductCodes\": null,\n  \"imageId\": \"ami-0123456789abcdef0\",\n  \"instanceId\": \"i-0123456789abcdef0\",\n  \"instanceType\": \"t3.micro\",\n  \"kernelId\": null,\n  \"pendingTime\": \"2026-01-01T00:00:00Z\",\n  \"privateIp\": \"10.0.1.25\",\n  \"ramdiskId\": null,\n  \"region\": \"eu-central-1\",\n  \"version\": \"2017-09-30\"\n}\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"amazon",
+"--document",
+"identity"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "{\n  \"accountId\": \"123456789012\",\n  \"architecture\": \"x86_64\",\n  \"availabilityZone\": \"eu-central-1a\",\n  \"billingProducts\": null,\n  \"devpayProductCodes\": null,\n  \"marketplaceProductCodes\": null,\n  \"imageId\": \"ami-0123456789abcdef0\",\n  \"instanceId\": \"i-0123456789abcdef0\",\n  \"instanceType\": \"t3.micro\",\n  \"kernelId\": null,\n  \"pendingTime\": \"2026-01-01T00:00:00Z\",\n  \"privateIp\": \"10.0.1.25\",\n  \"ramdiskId\": null,\n  \"region\": \"eu-central-1\",\n  \"version\": \"2017-09-30\"\n}\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"amazon",
+"--document",
+"local-ipv4"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "10.0.1.25\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"amazon",
+"--document",
+"public-ipv4"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "203.0.113.10\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"amazon",
+"--document",
+"ipv6"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "2001:db8:1234:1a00::25\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"amazon",
+"--document",
+"hostname"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "ip-10-0-1-25.eu-central-1.compute.internal\n"
+},
+{
+"args": [
+"query",
+"instanceId",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "i-0123456789abcdef0\n"
+},
+{
+"args": [
+"query",
+"keys(@)",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "[\n  \"accountId\",\n  \"architecture\",\n  \"availabilityZone\",\n  \"billingProducts\",\n  \"devpayProductCodes\",\n  \"marketplaceProductCodes\",\n  \"imageId\",\n  \"instanceId\",\n  \"instanceType\",\n  \"kernelId\",\n  \"pendingTime\",\n  \"privateIp\",\n  \"ramdiskId\",\n  \"region\",\n  \"version\"\n]\n"
+},
+{
+"args": [
+"query",
+"region",
+"--provider",
+"amazon",
+"--document",
+"identity"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "eu-central-1\n"
+},
+{
+"args": [
+"query",
+"length(@)",
+"--provider",
+"amazon",
+"--document",
+"hostname"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "42\n"
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"amazon",
+"--document",
+"local-ipv4"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "10.0.1.25\n"
+},
+{
+"args": [
+"query",
+"to_string(@)",
+"--provider",
+"amazon",
+"--document",
+"identity"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon",
+"stderr": "",
+"stdout": "{\"accountId\":\"123456789012\",\"architecture\":\"x86_64\",\"availabilityZone\":\"eu-central-1a\",\"billingProducts\":null,\"devpayProductCodes\":null,\"marketplaceProductCodes\":null,\"imageId\":\"ami-0123456789abcdef0\",\"instanceId\":\"i-0123456789abcdef0\",\"instanceType\":\"t3.micro\",\"kernelId\":null,\"pendingTime\":\"2026-01-01T00:00:00Z\",\"privateIp\":\"10.0.1.25\",\"ramdiskId\":null,\"region\":\"eu-central-1\",\"version\":\"2017-09-30\"}\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"amazon",
+"--document",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "amazon",
+"stderr": "cloud-metadata: error: unknown document 'nope'\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft",
+"stderr": "",
+"stdout": "02aab8a4-74ef-476e-8182-f6d2ba4166a6\n"
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft",
+"stderr": "",
+"stdout": "Standard_D2s_v5\n"
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft",
+"stderr": "",
+"stdout": "westeurope\n"
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft",
+"stderr": "",
+"stdout": "1\n"
+},
+{
+"args": [
+"get",
+"private-ipv4",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft",
+"stderr": "",
+"stdout": "10.144.133.132\n"
+},
+{
+"args": [
+"get",
+"private-ipv6",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft",
+"stderr": "",
+"stdout": "fd00:db8:1::4\n"
+},
+{
+"args": [
+"get",
+"public-ipv4",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft",
+"stderr": "",
+"stdout": "203.0.113.20\n"
+},
+{
+"args": [
+"get",
+"public-ipv6",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft",
+"stderr": "",
+"stdout": "2001:db8:10::4\n"
+},
+{
+"args": [
+"get",
+"ipv6",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft",
+"stderr": "",
+"stdout": "fd00:db8:1::4\n"
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft",
+"stderr": "",
+"stdout": "examplevmname\n"
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "microsoft",
+"stderr": "cloud-metadata: error: microsoft: key 'image-id' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft",
+"stderr": "",
+"stdout": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"microsoft",
+"--document",
+"instance"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft",
+"stderr": "",
+"stdout": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}\n"
+},
+{
+"args": [
+"query",
+"compute",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft",
+"stderr": "",
+"stdout": "{\n  \"azEnvironment\": \"AzurePublicCloud\",\n  \"location\": \"westeurope\",\n  \"name\": \"examplevmname\",\n  \"offer\": \"0001-com-ubuntu-server-jammy\",\n  \"osProfile\": {\n    \"adminUsername\": \"azureuser\",\n    \"computerName\": \"examplevmname\",\n    \"disablePasswordAuthentication\": \"true\"\n  },\n  \"osType\": \"Linux\",\n  \"provider\": \"Microsoft.Compute\",\n  \"publisher\": \"canonical\",\n  \"sku\": \"22_04-lts-gen2\",\n  \"storageProfile\": {\n    \"imageReference\": {\n      \"id\": \"\",\n      \"offer\": \"0001-com-ubuntu-server-jammy\",\n      \"publisher\": \"canonical\",\n      \"sku\": \"22_04-lts-gen2\",\n      \"version\": \"latest\"\n    }\n  },\n  \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n  \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n  \"vmSize\": \"Standard_D2s_v5\",\n  \"zone\": \"1\"\n}\n"
+},
+{
+"args": [
+"query",
+"compute.tagsList[*].name",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft",
+"stderr": "",
+"stdout": "null\n"
+},
+{
+"args": [
+"query",
+"network.interface[0].ipv4",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft",
+"stderr": "",
+"stdout": "{\n  \"ipAddress\": [\n    {\n      \"privateIpAddress\": \"10.144.133.132\",\n      \"publicIpAddress\": \"203.0.113.20\"\n    }\n  ],\n  \"subnet\": [\n    {\n      \"address\": \"10.144.133.128\",\n      \"prefix\": \"26\"\n    }\n  ]\n}\n"
+},
+{
+"args": [
+"query",
+"compute.vmId",
+"--provider",
+"microsoft",
+"--document",
+"instance"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft",
+"stderr": "",
+"stdout": "02aab8a4-74ef-476e-8182-f6d2ba4166a6\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"microsoft",
+"--document",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "microsoft",
+"stderr": "cloud-metadata: error: unknown document 'nope'\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "1234567890123456789\n"
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "e2-medium\n"
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "us-central1\n"
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "us-central1-a\n"
+},
+{
+"args": [
+"get",
+"private-ipv4",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "10.128.0.5\n"
+},
+{
+"args": [
+"get",
+"private-ipv6",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "fd20:1a2b:3c4d::\n"
+},
+{
+"args": [
+"get",
+"public-ipv4",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "203.0.113.30\n"
+},
+{
+"args": [
+"get",
+"public-ipv6",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "2600:1900:4000:1a2b::\n"
+},
+{
+"args": [
+"get",
+"ipv6",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "fd20:1a2b:3c4d::\n"
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "example-vm.us-central1-a.c.example-project.internal\n"
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "projects/debian-cloud/global/images/debian-12-bookworm-v20260101\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "{\n  \"cpuPlatform\": \"Intel Broadwell\",\n  \"description\": \"\",\n  \"hostname\": \"example-vm.us-central1-a.c.example-project.internal\",\n  \"id\": 1234567890123456789,\n  \"image\": \"projects/debian-cloud/global/images/debian-12-bookworm-v20260101\",\n  \"machineType\": \"projects/123456789012/machineTypes/e2-medium\",\n  \"name\": \"example-vm\",\n  \"networkInterfaces\": [\n    {\n      \"accessConfigs\": [\n        {\n          \"externalIp\": \"203.0.113.30\",\n          \"type\": \"ONE_TO_ONE_NAT\"\n        }\n      ],\n      \"ip\": \"10.128.0.5\",\n      \"network\": \"projects/123456789012/networks/default\",\n      \"ipv6s\": [\n        \"fd20:1a2b:3c4d::/96\",\n        \"2600:1900:4000:1a2b::/96\"\n      ]\n    }\n  ],\n  \"zone\": \"projects/123456789012/zones/us-central1-a\"\n}\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"google",
+"--document",
+"instance"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "{\n  \"cpuPlatform\": \"Intel Broadwell\",\n  \"description\": \"\",\n  \"hostname\": \"example-vm.us-central1-a.c.example-project.internal\",\n  \"id\": 1234567890123456789,\n  \"image\": \"projects/debian-cloud/global/images/debian-12-bookworm-v20260101\",\n  \"machineType\": \"projects/123456789012/machineTypes/e2-medium\",\n  \"name\": \"example-vm\",\n  \"networkInterfaces\": [\n    {\n      \"accessConfigs\": [\n        {\n          \"externalIp\": \"203.0.113.30\",\n          \"type\": \"ONE_TO_ONE_NAT\"\n        }\n      ],\n      \"ip\": \"10.128.0.5\",\n      \"network\": \"projects/123456789012/networks/default\",\n      \"ipv6s\": [\n        \"fd20:1a2b:3c4d::/96\",\n        \"2600:1900:4000:1a2b::/96\"\n      ]\n    }\n  ],\n  \"zone\": \"projects/123456789012/zones/us-central1-a\"\n}\n"
+},
+{
+"args": [
+"query",
+"networkInterfaces[0]",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "{\n  \"accessConfigs\": [\n    {\n      \"externalIp\": \"203.0.113.30\",\n      \"type\": \"ONE_TO_ONE_NAT\"\n    }\n  ],\n  \"ip\": \"10.128.0.5\",\n  \"network\": \"projects/123456789012/networks/default\",\n  \"ipv6s\": [\n    \"fd20:1a2b:3c4d::/96\",\n    \"2600:1900:4000:1a2b::/96\"\n  ]\n}\n"
+},
+{
+"args": [
+"query",
+"keys(@)",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "[\n  \"cpuPlatform\",\n  \"description\",\n  \"hostname\",\n  \"id\",\n  \"image\",\n  \"machineType\",\n  \"name\",\n  \"networkInterfaces\",\n  \"zone\"\n]\n"
+},
+{
+"args": [
+"query",
+"basename(machineType)",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "e2-medium\n"
+},
+{
+"args": [
+"query",
+"networkInterfaces[0].ipv6s",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "[\n  \"fd20:1a2b:3c4d::/96\",\n  \"2600:1900:4000:1a2b::/96\"\n]\n"
+},
+{
+"args": [
+"query",
+"id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "1234567890123456789\n"
+},
+{
+"args": [
+"query",
+"to_string(id)",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "1234567890123456789\n"
+},
+{
+"args": [
+"query",
+"type(id)",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "number\n"
+},
+{
+"args": [
+"query",
+"length(networkInterfaces)",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "1\n"
+},
+{
+"args": [
+"query",
+"networkInterfaces[*].ip",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "[\n  \"10.128.0.5\"\n]\n"
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "{\n  \"cpuPlatform\": \"Intel Broadwell\",\n  \"description\": \"\",\n  \"hostname\": \"example-vm.us-central1-a.c.example-project.internal\",\n  \"id\": 1234567890123456789,\n  \"image\": \"projects/debian-cloud/global/images/debian-12-bookworm-v20260101\",\n  \"machineType\": \"projects/123456789012/machineTypes/e2-medium\",\n  \"name\": \"example-vm\",\n  \"networkInterfaces\": [\n    {\n      \"accessConfigs\": [\n        {\n          \"externalIp\": \"203.0.113.30\",\n          \"type\": \"ONE_TO_ONE_NAT\"\n        }\n      ],\n      \"ip\": \"10.128.0.5\",\n      \"network\": \"projects/123456789012/networks/default\",\n      \"ipv6s\": [\n        \"fd20:1a2b:3c4d::/96\",\n        \"2600:1900:4000:1a2b::/96\"\n      ]\n    }\n  ],\n  \"zone\": \"projects/123456789012/zones/us-central1-a\"\n}\n"
+},
+{
+"args": [
+"query",
+"zone",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "projects/123456789012/zones/us-central1-a\n"
+},
+{
+"args": [
+"query",
+"strip_zone_suffix(basename(zone))",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "us-central1\n"
+},
+{
+"args": [
+"query",
+"merge(@, `{\"x\": 1}`)",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "{\n  \"cpuPlatform\": \"Intel Broadwell\",\n  \"description\": \"\",\n  \"hostname\": \"example-vm.us-central1-a.c.example-project.internal\",\n  \"id\": 1234567890123456789,\n  \"image\": \"projects/debian-cloud/global/images/debian-12-bookworm-v20260101\",\n  \"machineType\": \"projects/123456789012/machineTypes/e2-medium\",\n  \"name\": \"example-vm\",\n  \"networkInterfaces\": [\n    {\n      \"accessConfigs\": [\n        {\n          \"externalIp\": \"203.0.113.30\",\n          \"type\": \"ONE_TO_ONE_NAT\"\n        }\n      ],\n      \"ip\": \"10.128.0.5\",\n      \"network\": \"projects/123456789012/networks/default\",\n      \"ipv6s\": [\n        \"fd20:1a2b:3c4d::/96\",\n        \"2600:1900:4000:1a2b::/96\"\n      ]\n    }\n  ],\n  \"zone\": \"projects/123456789012/zones/us-central1-a\",\n  \"x\": 1\n}\n"
+},
+{
+"args": [
+"query",
+"first_ipv6(networkInterfaces[0].ipv6s)",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "fd20:1a2b:3c4d::\n"
+},
+{
+"args": [
+"query",
+"missing",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "null\n"
+},
+{
+"args": [
+"query",
+"networkInterfaces[0].accessConfigs[0]",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "{\n  \"externalIp\": \"203.0.113.30\",\n  \"type\": \"ONE_TO_ONE_NAT\"\n}\n"
+},
+{
+"args": [
+"query",
+"x[",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "google",
+"stderr": "cloud-metadata: error: invalid expression <detail>",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"id",
+"--provider",
+"google",
+"--document",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "google",
+"stderr": "cloud-metadata: error: unknown document 'nope'\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"values(networkInterfaces[0])",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "[\n  [\n    {\n      \"externalIp\": \"203.0.113.30\",\n      \"type\": \"ONE_TO_ONE_NAT\"\n    }\n  ],\n  \"10.128.0.5\",\n  \"projects/123456789012/networks/default\",\n  [\n    \"fd20:1a2b:3c4d::/96\",\n    \"2600:1900:4000:1a2b::/96\"\n  ]\n]\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"google",
+"--document",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "google",
+"stderr": "cloud-metadata: error: unknown document 'nope'\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "ocid1.instance.oc1.phx.anyhqljexample\n"
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "VM.Standard.E4.Flex\n"
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "us-phoenix-1\n"
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "Uocm:PHX-AD-1\n"
+},
+{
+"args": [
+"get",
+"private-ipv4",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "10.0.0.2\n"
+},
+{
+"args": [
+"get",
+"private-ipv6",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "fd00:db8:0:1::2\n"
+},
+{
+"args": [
+"get",
+"public-ipv4",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "oracle",
+"stderr": "cloud-metadata: error: oracle: key 'public-ipv4' is not available\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"public-ipv6",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "oracle",
+"stderr": "cloud-metadata: error: oracle: key 'public-ipv6' is not available\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"ipv6",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "fd00:db8:0:1::2\n"
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "example-instance\n"
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "ocid1.image.oc1.phx.aaaaaaaaexample\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "{\n  \"availabilityDomain\": \"Uocm:PHX-AD-1\",\n  \"canonicalRegionName\": \"us-phoenix-1\",\n  \"compartmentId\": \"ocid1.compartment.oc1..aaaaexample\",\n  \"displayName\": \"example-instance\",\n  \"faultDomain\": \"FAULT-DOMAIN-1\",\n  \"hostname\": \"example-instance\",\n  \"id\": \"ocid1.instance.oc1.phx.anyhqljexample\",\n  \"image\": \"ocid1.image.oc1.phx.aaaaaaaaexample\",\n  \"ociAdName\": \"phx-ad-1\",\n  \"region\": \"phx\",\n  \"regionInfo\": {\n    \"realmKey\": \"oc1\",\n    \"realmDomainComponent\": \"oraclecloud.com\",\n    \"regionKey\": \"PHX\",\n    \"regionIdentifier\": \"us-phoenix-1\"\n  },\n  \"shape\": \"VM.Standard.E4.Flex\",\n  \"state\": \"Running\",\n  \"timeCreated\": 1767225600000\n}\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"oracle",
+"--document",
+"instance"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "{\n  \"availabilityDomain\": \"Uocm:PHX-AD-1\",\n  \"canonicalRegionName\": \"us-phoenix-1\",\n  \"compartmentId\": \"ocid1.compartment.oc1..aaaaexample\",\n  \"displayName\": \"example-instance\",\n  \"faultDomain\": \"FAULT-DOMAIN-1\",\n  \"hostname\": \"example-instance\",\n  \"id\": \"ocid1.instance.oc1.phx.anyhqljexample\",\n  \"image\": \"ocid1.image.oc1.phx.aaaaaaaaexample\",\n  \"ociAdName\": \"phx-ad-1\",\n  \"region\": \"phx\",\n  \"regionInfo\": {\n    \"realmKey\": \"oc1\",\n    \"realmDomainComponent\": \"oraclecloud.com\",\n    \"regionKey\": \"PHX\",\n    \"regionIdentifier\": \"us-phoenix-1\"\n  },\n  \"shape\": \"VM.Standard.E4.Flex\",\n  \"state\": \"Running\",\n  \"timeCreated\": 1767225600000\n}\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"oracle",
+"--document",
+"vnics"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "[\n  {\n    \"vnicId\": \"ocid1.vnic.oc1.phx.abyhqljexample\",\n    \"privateIp\": \"10.0.0.2\",\n    \"vlanTag\": 2000,\n    \"macAddr\": \"02:00:17:00:00:01\",\n    \"virtualRouterIp\": \"10.0.0.1\",\n    \"subnetCidrBlock\": \"10.0.0.0/24\",\n    \"nicIndex\": 0,\n    \"ipv6Addresses\": [\n      \"fd00:db8:0:1::2\"\n    ]\n  }\n]\n"
+},
+{
+"args": [
+"query",
+"[0].ipv6Addresses",
+"--provider",
+"oracle",
+"--document",
+"vnics"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "[\n  \"fd00:db8:0:1::2\"\n]\n"
+},
+{
+"args": [
+"query",
+"[*].privateIp",
+"--provider",
+"oracle",
+"--document",
+"vnics"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "[\n  \"10.0.0.2\"\n]\n"
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"oracle",
+"--document",
+"vnics"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "[\n  {\n    \"vnicId\": \"ocid1.vnic.oc1.phx.abyhqljexample\",\n    \"privateIp\": \"10.0.0.2\",\n    \"vlanTag\": 2000,\n    \"macAddr\": \"02:00:17:00:00:01\",\n    \"virtualRouterIp\": \"10.0.0.1\",\n    \"subnetCidrBlock\": \"10.0.0.0/24\",\n    \"nicIndex\": 0,\n    \"ipv6Addresses\": [\n      \"fd00:db8:0:1::2\"\n    ]\n  }\n]\n"
+},
+{
+"args": [
+"query",
+"shape",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "VM.Standard.E4.Flex\n"
+},
+{
+"args": [
+"query",
+"length(@)",
+"--provider",
+"oracle",
+"--document",
+"vnics"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle",
+"stderr": "",
+"stdout": "1\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"oracle",
+"--document",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "oracle",
+"stderr": "cloud-metadata: error: unknown document 'nope'\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\npublic-ipv4\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "i-bp1example0123456\n"
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "ecs.g6e.large\n"
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "cn-hangzhou\n"
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "cn-hangzhou-i\n"
+},
+{
+"args": [
+"get",
+"private-ipv4",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "192.168.0.10\n"
+},
+{
+"args": [
+"get",
+"private-ipv6",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "alibaba",
+"stderr": "cloud-metadata: error: alibaba: key 'private-ipv6' is not available\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"public-ipv4",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "203.0.113.40\n"
+},
+{
+"args": [
+"get",
+"public-ipv6",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "alibaba",
+"stderr": "cloud-metadata: error: alibaba: key 'public-ipv6' is not available\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"ipv6",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "2408:4000:325:a204:1875:217f:184a:e4e\n"
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "iZbp1example0123456\n"
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "aliyun_3_x64_20G_alibase_20210425.vhd\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "i-bp1example0123456\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"alibaba",
+"--document",
+"instance-id"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "i-bp1example0123456\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"alibaba",
+"--document",
+"instance-type"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "ecs.g6e.large\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"alibaba",
+"--document",
+"region-id"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "cn-hangzhou\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"alibaba",
+"--document",
+"zone-id"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "cn-hangzhou-i\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"alibaba",
+"--document",
+"private-ipv4"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "192.168.0.10\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"alibaba",
+"--document",
+"public-ipv4"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "203.0.113.40\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"alibaba",
+"--document",
+"hostname"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "iZbp1example0123456\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"alibaba",
+"--document",
+"image-id"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "aliyun_3_x64_20G_alibase_20210425.vhd\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"alibaba",
+"--document",
+"mac"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "00:16:3e:0f:aa:bb\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"alibaba",
+"--document",
+"ipv6s"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "[2408:4000:325:a204:1875:217f:184a:e4e]\n"
+},
+{
+"args": [
+"query",
+"length(@)",
+"--provider",
+"alibaba",
+"--document",
+"hostname"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "19\n"
+},
+{
+"args": [
+"query",
+"first_ipv6(@)",
+"--provider",
+"alibaba",
+"--document",
+"ipv6s"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "2408:4000:325:a204:1875:217f:184a:e4e\n"
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"alibaba",
+"--document",
+"mac"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba",
+"stderr": "",
+"stdout": "00:16:3e:0f:aa:bb\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"alibaba",
+"--document",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "alibaba",
+"stderr": "cloud-metadata: error: unknown document 'nope'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon-imdsv1",
+"stderr": "amazon: token request failed (PUT http://169.254.169.254/latest/api/token returned HTTP 405)\n",
+"stdout": "i-0123456789abcdef0\n"
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon-imdsv1",
+"stderr": "amazon: token request failed (PUT http://169.254.169.254/latest/api/token returned HTTP 405)\n",
+"stdout": "eu-central-1\n"
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon-imdsv1",
+"stderr": "amazon: token request failed (PUT http://169.254.169.254/latest/api/token returned HTTP 405)\n",
+"stdout": "ip-10-0-1-25.eu-central-1.compute.internal\n"
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "amazon-hoplimit",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\ncloud-metadata: error: amazon: GET http://169.254.169.254/latest/dynamic/instance-identity/document returned HTTP 401; the token request timed out and the plain request was rejected; if this runs in a container on AWS, the IMDS hop limit (HttpPutResponseHopLimit) may be too low, so raise it to 2 or allow IMDSv1\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "amazon-hoplimit",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\ncloud-metadata: error: amazon: GET http://169.254.169.254/latest/meta-data/hostname returned HTTP 401; the token request timed out and the plain request was rejected; if this runs in a container on AWS, the IMDS hop limit (HttpPutResponseHopLimit) may be too low, so raise it to 2 or allow IMDSv1\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "amazon-hoplimit-last-refused",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\ncloud-metadata: error: GET http://169.254.169.254/latest/dynamic/instance-identity/document returned HTTP 401\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "amazon-token-403",
+"stderr": "amazon: token request failed (PUT http://169.254.169.254/latest/api/token returned HTTP 403)\ncloud-metadata: error: GET http://169.254.169.254/latest/dynamic/instance-identity/document returned HTTP 401\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon-blank-token",
+"stderr": "",
+"stdout": "i-0123456789abcdef0\n"
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "amazon-ipv6-only",
+"stderr": "",
+"stdout": "eu-central-1\n"
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-base1",
+"stderr": "",
+"stdout": "1234567890123456789\n"
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-base1",
+"stderr": "",
+"stdout": "us-central1\n"
+},
+{
+"args": [
+"get",
+"ipv6",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-base1",
+"stderr": "",
+"stdout": "fd20:1a2b:3c4d::\n"
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-base2",
+"stderr": "",
+"stdout": "1234567890123456789\n"
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-base2",
+"stderr": "",
+"stdout": "us-central1\n"
+},
+{
+"args": [
+"get",
+"ipv6",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-base2",
+"stderr": "",
+"stdout": "fd20:1a2b:3c4d::\n"
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft-base1",
+"stderr": "",
+"stdout": "02aab8a4-74ef-476e-8182-f6d2ba4166a6\n"
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft-base1",
+"stderr": "",
+"stdout": "westeurope\n"
+},
+{
+"args": [
+"get",
+"ipv6",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "microsoft-base1",
+"stderr": "",
+"stdout": "fd00:db8:1::4\n"
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle-base1",
+"stderr": "",
+"stdout": "ocid1.instance.oc1.phx.anyhqljexample\n"
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle-base1",
+"stderr": "",
+"stdout": "us-phoenix-1\n"
+},
+{
+"args": [
+"get",
+"ipv6",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "oracle-base1",
+"stderr": "",
+"stdout": "fd00:db8:0:1::2\n"
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "google-404",
+"stderr": "cloud-metadata: error: google: key 'instance-id' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "google-404",
+"stderr": "cloud-metadata: error: google: key 'hostname' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "google-404",
+"stderr": "cloud-metadata: error: google: key 'image-id' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "google-404",
+"stderr": "cloud-metadata: error: google: key 'zone' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "google-404",
+"stderr": "cloud-metadata: error: google: key 'instance-type' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "google-404",
+"stderr": "cloud-metadata: error: google: key 'region' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-404",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 404\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-404",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 404\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-500",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 500\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-500",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 500\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-500",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 500\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-500",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 500\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-500",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 500\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-500",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 500\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-500",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 500\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-500",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 500\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-503",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 503\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-503",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 503\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-503",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 503\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-503",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 503\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-503",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 503\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-503",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 503\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-503",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 503\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-503",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true returned HTTP 503\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-badjson",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-badjson",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-badjson",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-badjson",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-badjson",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-badjson",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-badjson",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-badjson",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-html",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-html",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-html",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-html",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-html",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-html",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-html",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-html",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-empty",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-empty",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-empty",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-empty",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-empty",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-empty",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-empty",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-empty",
+"stderr": "cloud-metadata: error: google: document 'instance' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-down",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-down",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-down",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-down",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-down",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-down",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-down",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-down",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-timeout",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-timeout",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-timeout",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-timeout",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-timeout",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-timeout",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-timeout",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-timeout",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-ints",
+"stderr": "",
+"stdout": "12345678901234567890\n"
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-ints",
+"stderr": "",
+"stdout": "h\n"
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "google-ints",
+"stderr": "cloud-metadata: error: google: key 'image-id' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-ints",
+"stderr": "",
+"stdout": "us-central1-a\n"
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "google-ints",
+"stderr": "cloud-metadata: error: google: key 'instance-type' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-ints",
+"stderr": "",
+"stdout": "us-central1\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-ints",
+"stderr": "",
+"stdout": "{\n  \"id\": 12345678901234567890,\n  \"zone\": \"projects/1/zones/us-central1-a\",\n  \"hostname\": \"h\"\n}\n"
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-ints",
+"stderr": "",
+"stdout": "{\n  \"id\": 12345678901234567890,\n  \"zone\": \"projects/1/zones/us-central1-a\",\n  \"hostname\": \"h\"\n}\n"
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "google-empties",
+"stderr": "cloud-metadata: error: google: key 'instance-id' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "google-empties",
+"stderr": "cloud-metadata: error: google: key 'hostname' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "google-empties",
+"stderr": "cloud-metadata: error: google: key 'image-id' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "google-empties",
+"stderr": "cloud-metadata: error: invalid expression <detail>",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "google-empties",
+"stderr": "cloud-metadata: error: google: key 'instance-type' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "google-empties",
+"stderr": "cloud-metadata: error: invalid expression <detail>",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-empties",
+"stderr": "",
+"stdout": "{\n  \"id\": \"\",\n  \"hostname\": \"  \",\n  \"image\": [],\n  \"zone\": {},\n  \"machineType\": null\n}\n"
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-empties",
+"stderr": "",
+"stdout": "{\n  \"id\": \"\",\n  \"hostname\": \"  \",\n  \"image\": [],\n  \"zone\": {},\n  \"machineType\": null\n}\n"
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-numbers",
+"stderr": "",
+"stdout": "0\n"
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-numbers",
+"stderr": "",
+"stdout": "false\n"
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-numbers",
+"stderr": "",
+"stdout": "1.5\n"
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "google-numbers",
+"stderr": "cloud-metadata: error: invalid expression <detail>",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "google-numbers",
+"stderr": "cloud-metadata: error: invalid expression <detail>",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "google-numbers",
+"stderr": "cloud-metadata: error: invalid expression <detail>",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-numbers",
+"stderr": "",
+"stdout": "{\n  \"id\": 0,\n  \"hostname\": false,\n  \"image\": 1.5,\n  \"zone\": 2.0,\n  \"machineType\": [\n    1,\n    \"a\"\n  ]\n}\n"
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-spaces",
+"stderr": "",
+"stdout": "7\n"
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-spaces",
+"stderr": "",
+"stdout": "\u00e9\n"
+},
+{
+"args": [
+"get",
+"image-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "google-spaces",
+"stderr": "cloud-metadata: error: google: key 'image-id' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "google-spaces",
+"stderr": "cloud-metadata: error: google: key 'zone' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-type",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "google-spaces",
+"stderr": "cloud-metadata: error: google: key 'instance-type' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "google-spaces",
+"stderr": "cloud-metadata: error: google: key 'region' has no value on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-spaces",
+"stderr": "",
+"stdout": "{\n  \"id\": \"  7  \",\n  \"hostname\": \"\\u00e9\\n\"\n}\n"
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-spaces",
+"stderr": "",
+"stdout": "{\n  \"id\": \"  7  \",\n  \"hostname\": \"\\u00e9\\n\"\n}\n"
+},
+{
+"args": [
+"get",
+"ipv6",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "alibaba-no-mac",
+"stderr": "cloud-metadata: error: alibaba: no metadata service reachable (GET http://100.100.100.200/latest/meta-data/mac failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "alibaba-no-mac",
+"stderr": "",
+"stdout": "iZbp1example0123456\n"
+},
+{
+"args": [
+"get",
+"ipv6",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "alibaba-weird-mac",
+"stderr": "cloud-metadata: error: alibaba: no metadata service reachable (GET http://100.100.100.200/latest/meta-data/network/interfaces/macs/aa:bb%2F..%2Fcc%20dd%3Fx%3D1/ipv6s failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google",
+"--timeout",
+"0.5"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "google-down",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {
+"sys_vendor": "Amazon EC2\n"
+},
+"env": {},
+"rc": 0,
+"scenario": "all-providers",
+"stderr": "",
+"stdout": "amazon\n"
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {
+"product_name": "Google Compute Engine\n"
+},
+"env": {},
+"rc": 0,
+"scenario": "all-providers",
+"stderr": "",
+"stdout": "google\n"
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {
+"chassis_asset_tag": "OracleCloud.com\n"
+},
+"env": {},
+"rc": 0,
+"scenario": "all-providers",
+"stderr": "",
+"stdout": "oracle\n"
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {
+"sys_vendor": "Microsoft Corporation\n"
+},
+"env": {},
+"rc": 0,
+"scenario": "all-providers",
+"stderr": "",
+"stdout": "microsoft\n"
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {
+"sys_vendor": "Alibaba Cloud\n"
+},
+"env": {},
+"rc": 0,
+"scenario": "all-providers",
+"stderr": "",
+"stdout": "alibaba\n"
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {
+"sys_vendor": "unknown\n"
+},
+"env": {},
+"rc": 0,
+"scenario": "all-providers",
+"stderr": "",
+"stdout": "amazon\n"
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {
+"product_name": "Google Compute Engine\n"
+},
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "DMI identifies google but its metadata service did not answer; trusting DMI\n",
+"stdout": "google\n"
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {
+"sys_vendor": "Amazon EC2\n"
+},
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\nDMI identifies amazon but its metadata service did not answer; trusting DMI\n",
+"stdout": "amazon\n"
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 0,
+"scenario": "only-amazon",
+"stderr": "",
+"stdout": "amazon\n"
+},
+{
+"args": [
+"get",
+"instance-id"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 0,
+"scenario": "only-amazon",
+"stderr": "",
+"stdout": "i-0123456789abcdef0\n"
+},
+{
+"args": [
+"keys"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 0,
+"scenario": "only-amazon",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 0,
+"scenario": "only-microsoft",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\n",
+"stdout": "microsoft\n"
+},
+{
+"args": [
+"get",
+"instance-id"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 0,
+"scenario": "only-microsoft",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\n",
+"stdout": "02aab8a4-74ef-476e-8182-f6d2ba4166a6\n"
+},
+{
+"args": [
+"keys"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 0,
+"scenario": "only-microsoft",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\n",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 0,
+"scenario": "only-google",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\n",
+"stdout": "google\n"
+},
+{
+"args": [
+"get",
+"instance-id"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 0,
+"scenario": "only-google",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\n",
+"stdout": "1234567890123456789\n"
+},
+{
+"args": [
+"keys"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 0,
+"scenario": "only-google",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\n",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 0,
+"scenario": "only-oracle",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\n",
+"stdout": "oracle\n"
+},
+{
+"args": [
+"get",
+"instance-id"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 0,
+"scenario": "only-oracle",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\n",
+"stdout": "ocid1.instance.oc1.phx.anyhqljexample\n"
+},
+{
+"args": [
+"keys"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 0,
+"scenario": "only-oracle",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\n",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 0,
+"scenario": "only-alibaba",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\n",
+"stdout": "alibaba\n"
+},
+{
+"args": [
+"get",
+"instance-id"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 0,
+"scenario": "only-alibaba",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\n",
+"stdout": "i-bp1example0123456\n"
+},
+{
+"args": [
+"keys"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 0,
+"scenario": "only-alibaba",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\n",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\npublic-ipv4\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\nalibaba: token request failed (alibaba: no metadata service reachable (PUT http://100.100.100.200/latest/api/token failed: <detail>\ncloud-metadata: error: could not detect a cloud provider (registered: amazon, microsoft, google, oracle, alibaba); set CLOUD_METADATA_PROVIDER to override\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\nalibaba: token request failed (alibaba: no metadata service reachable (PUT http://100.100.100.200/latest/api/token failed: <detail>\ncloud-metadata: error: could not detect a cloud provider (registered: amazon, microsoft, google, oracle, alibaba); set CLOUD_METADATA_PROVIDER to override\n",
+"stdout": ""
+},
+{
+"args": [
+"keys"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\nalibaba: token request failed (alibaba: no metadata service reachable (PUT http://100.100.100.200/latest/api/token failed: <detail>\ncloud-metadata: error: could not detect a cloud provider (registered: amazon, microsoft, google, oracle, alibaba); set CLOUD_METADATA_PROVIDER to override\n",
+"stdout": ""
+},
+{
+"args": [
+"raw"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\nalibaba: token request failed (alibaba: no metadata service reachable (PUT http://100.100.100.200/latest/api/token failed: <detail>\ncloud-metadata: error: could not detect a cloud provider (registered: amazon, microsoft, google, oracle, alibaba); set CLOUD_METADATA_PROVIDER to override\n",
+"stdout": ""
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": null,
+"env": {
+"CLOUD_METADATA_PROVIDER": "oracle"
+},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "oracle\n"
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": null,
+"env": {
+"CLOUD_METADATA_PROVIDER": "nope"
+},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {},
+"env": {
+"CLOUD_METADATA_PROVIDER": ""
+},
+"rc": 2,
+"scenario": "",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\nalibaba: token request failed (alibaba: no metadata service reachable (PUT http://100.100.100.200/latest/api/token failed: <detail>\ncloud-metadata: error: could not detect a cloud provider (registered: amazon, microsoft, google, oracle, alibaba); set CLOUD_METADATA_PROVIDER to override\n",
+"stdout": ""
+},
+{
+"args": [
+"keys"
+],
+"columns": 80,
+"dmi": null,
+"env": {
+"CLOUD_METADATA_PROVIDER": "alibaba"
+},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\npublic-ipv4\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"get",
+"region"
+],
+"columns": 80,
+"dmi": null,
+"env": {
+"CLOUD_METADATA_PROVIDER": "google"
+},
+"rc": 0,
+"scenario": "only-google",
+"stderr": "",
+"stdout": "us-central1\n"
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {
+"CLOUD_METADATA_PROVIDER": "google"
+},
+"rc": 4,
+"scenario": "only-google",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\ncloud-metadata: error: amazon: no metadata service reachable (GET http://[fd00:ec2::254]/latest/dynamic/instance-identity/document failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {
+"CLOUD_METADATA_PROVIDER": "nope"
+},
+"rc": 0,
+"scenario": "only-google",
+"stderr": "",
+"stdout": "us-central1\n"
+},
+{
+"args": [
+"provider",
+"--timeout",
+"0.3"
+],
+"columns": 80,
+"dmi": {},
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\nalibaba: token request failed (alibaba: no metadata service reachable (PUT http://100.100.100.200/latest/api/token failed: <detail>\ncloud-metadata: error: could not detect a cloud provider (registered: amazon, microsoft, google, oracle, alibaba); set CLOUD_METADATA_PROVIDER to override\n",
+"stdout": ""
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {
+"sys_vendor": "\u00e9\u00e9"
+},
+"env": {},
+"rc": 0,
+"scenario": "only-google",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\n",
+"stdout": "google\n"
+},
+{
+"args": [
+"provider"
+],
+"columns": 80,
+"dmi": {
+"sys_vendor": "Amazon EC2"
+},
+"env": {},
+"rc": 0,
+"scenario": "only-google",
+"stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\nDMI identifies amazon but its metadata service did not answer; trusting DMI\n",
+"stdout": "amazon\n"
+}
+],
+"normalize": [
+{
+"pattern": "failed: .*",
+"replace": "failed: <detail>"
+},
+{
+"pattern": "is not valid JSON: .*",
+"replace": "is not valid JSON: <detail>"
+},
+{
+"pattern": "invalid expression [\\s\\S]*",
+"replace": "invalid expression <detail>"
+}
+],
+"python": "3.13",
+"scenarios": {
+"alibaba": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "fake-token",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://100.100.100.200/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "i-bp1example0123456",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/instance-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "ecs.g6e.large",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/instance/instance-type"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "cn-hangzhou",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/region-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "cn-hangzhou-i",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/zone-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "192.168.0.10",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/private-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "203.0.113.40",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/public-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "iZbp1example0123456\n",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/hostname"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "00:16:3e:0f:aa:bb",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/mac"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "[2408:4000:325:a204:1875:217f:184a:e4e]\n",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/network/interfaces/macs/00:16:3e:0f:aa:bb/ipv6s"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "aliyun_3_x64_20G_alibase_20210425.vhd",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/image-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/"
+}
+],
+"alibaba-no-mac": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "fake-token",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://100.100.100.200/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "i-bp1example0123456",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/instance-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "ecs.g6e.large",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/instance/instance-type"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "cn-hangzhou",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/region-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "cn-hangzhou-i",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/zone-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "192.168.0.10",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/private-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "203.0.113.40",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/public-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "iZbp1example0123456\n",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/hostname"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "aliyun_3_x64_20G_alibase_20210425.vhd",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/image-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/"
+}
+],
+"alibaba-weird-mac": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "fake-token",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://100.100.100.200/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "i-bp1example0123456",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/instance-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "ecs.g6e.large",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/instance/instance-type"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "cn-hangzhou",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/region-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "cn-hangzhou-i",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/zone-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "192.168.0.10",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/private-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "203.0.113.40",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/public-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "iZbp1example0123456\n",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/hostname"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "aa:bb/../cc dd?x=1",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/mac"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "[2408:4000:325:a204:1875:217f:184a:e4e]\n",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/network/interfaces/macs/00:16:3e:0f:aa:bb/ipv6s"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "aliyun_3_x64_20G_alibase_20210425.vhd",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/image-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/"
+}
+],
+"all-providers": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "fake-token",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"accountId\": \"123456789012\",\n  \"architecture\": \"x86_64\",\n  \"availabilityZone\": \"eu-central-1a\",\n  \"billingProducts\": null,\n  \"devpayProductCodes\": null,\n  \"marketplaceProductCodes\": null,\n  \"imageId\": \"ami-0123456789abcdef0\",\n  \"instanceId\": \"i-0123456789abcdef0\",\n  \"instanceType\": \"t3.micro\",\n  \"kernelId\": null,\n  \"pendingTime\": \"2026-01-01T00:00:00Z\",\n  \"privateIp\": \"10.0.1.25\",\n  \"ramdiskId\": null,\n  \"region\": \"eu-central-1\",\n  \"version\": \"2017-09-30\"\n}\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/document"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "10.0.1.25",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/local-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "203.0.113.10",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/public-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "2001:db8:1234:1a00::25\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/ipv6"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "ip-10-0-1-25.eu-central-1.compute.internal\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/hostname"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/instance?api-version=2021-02-01"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"cpuPlatform\": \"Intel Broadwell\",\n  \"description\": \"\",\n  \"hostname\": \"example-vm.us-central1-a.c.example-project.internal\",\n  \"id\": 1234567890123456789,\n  \"image\": \"projects/debian-cloud/global/images/debian-12-bookworm-v20260101\",\n  \"machineType\": \"projects/123456789012/machineTypes/e2-medium\",\n  \"name\": \"example-vm\",\n  \"networkInterfaces\": [\n    {\n      \"accessConfigs\": [\n        {\n          \"externalIp\": \"203.0.113.30\",\n          \"type\": \"ONE_TO_ONE_NAT\"\n        }\n      ],\n      \"ip\": \"10.128.0.5\",\n      \"network\": \"projects/123456789012/networks/default\",\n      \"ipv6s\": [\n        \"fd20:1a2b:3c4d::/96\",\n        \"2600:1900:4000:1a2b::/96\"\n      ]\n    }\n  ],\n  \"zone\": \"projects/123456789012/zones/us-central1-a\"\n}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"availabilityDomain\": \"Uocm:PHX-AD-1\",\n  \"canonicalRegionName\": \"us-phoenix-1\",\n  \"compartmentId\": \"ocid1.compartment.oc1..aaaaexample\",\n  \"displayName\": \"example-instance\",\n  \"faultDomain\": \"FAULT-DOMAIN-1\",\n  \"hostname\": \"example-instance\",\n  \"id\": \"ocid1.instance.oc1.phx.anyhqljexample\",\n  \"image\": \"ocid1.image.oc1.phx.aaaaaaaaexample\",\n  \"ociAdName\": \"phx-ad-1\",\n  \"region\": \"phx\",\n  \"regionInfo\": {\n    \"realmKey\": \"oc1\",\n    \"realmDomainComponent\": \"oraclecloud.com\",\n    \"regionKey\": \"PHX\",\n    \"regionIdentifier\": \"us-phoenix-1\"\n  },\n  \"shape\": \"VM.Standard.E4.Flex\",\n  \"state\": \"Running\",\n  \"timeCreated\": 1767225600000\n}\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/opc/v2/instance/"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "[\n  {\n    \"vnicId\": \"ocid1.vnic.oc1.phx.abyhqljexample\",\n    \"privateIp\": \"10.0.0.2\",\n    \"vlanTag\": 2000,\n    \"macAddr\": \"02:00:17:00:00:01\",\n    \"virtualRouterIp\": \"10.0.0.1\",\n    \"subnetCidrBlock\": \"10.0.0.0/24\",\n    \"nicIndex\": 0,\n    \"ipv6Addresses\": [\n      \"fd00:db8:0:1::2\"\n    ]\n  }\n]",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/opc/v2/vnics/"
+},
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "fake-token",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://100.100.100.200/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "i-bp1example0123456",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/instance-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "ecs.g6e.large",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/instance/instance-type"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "cn-hangzhou",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/region-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "cn-hangzhou-i",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/zone-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "192.168.0.10",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/private-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "203.0.113.40",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/public-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "iZbp1example0123456\n",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/hostname"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "00:16:3e:0f:aa:bb",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/mac"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "[2408:4000:325:a204:1875:217f:184a:e4e]\n",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/network/interfaces/macs/00:16:3e:0f:aa:bb/ipv6s"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "aliyun_3_x64_20G_alibase_20210425.vhd",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/image-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/"
+}
+],
+"amazon": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "fake-token",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"accountId\": \"123456789012\",\n  \"architecture\": \"x86_64\",\n  \"availabilityZone\": \"eu-central-1a\",\n  \"billingProducts\": null,\n  \"devpayProductCodes\": null,\n  \"marketplaceProductCodes\": null,\n  \"imageId\": \"ami-0123456789abcdef0\",\n  \"instanceId\": \"i-0123456789abcdef0\",\n  \"instanceType\": \"t3.micro\",\n  \"kernelId\": null,\n  \"pendingTime\": \"2026-01-01T00:00:00Z\",\n  \"privateIp\": \"10.0.1.25\",\n  \"ramdiskId\": null,\n  \"region\": \"eu-central-1\",\n  \"version\": \"2017-09-30\"\n}\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/document"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "10.0.1.25",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/local-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "203.0.113.10",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/public-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "2001:db8:1234:1a00::25\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/ipv6"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "ip-10-0-1-25.eu-central-1.compute.internal\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/hostname"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/"
+}
+],
+"amazon-blank-token": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": " \n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"accountId\": \"123456789012\",\n  \"architecture\": \"x86_64\",\n  \"availabilityZone\": \"eu-central-1a\",\n  \"billingProducts\": null,\n  \"devpayProductCodes\": null,\n  \"marketplaceProductCodes\": null,\n  \"imageId\": \"ami-0123456789abcdef0\",\n  \"instanceId\": \"i-0123456789abcdef0\",\n  \"instanceType\": \"t3.micro\",\n  \"kernelId\": null,\n  \"pendingTime\": \"2026-01-01T00:00:00Z\",\n  \"privateIp\": \"10.0.1.25\",\n  \"ramdiskId\": null,\n  \"region\": \"eu-central-1\",\n  \"version\": \"2017-09-30\"\n}\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/document"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "10.0.1.25",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/meta-data/local-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "203.0.113.10",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/meta-data/public-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "2001:db8:1234:1a00::25\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/meta-data/ipv6"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "ip-10-0-1-25.eu-central-1.compute.internal\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/meta-data/hostname"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/meta-data/"
+}
+],
+"amazon-hoplimit": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"error": "timeout"
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/api/token"
+},
+{
+"method": "PUT",
+"outcomes": [
+{
+"error": "timeout"
+}
+],
+"require_header": "",
+"url": "http://[fd00:ec2::254]/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"accountId\": \"123456789012\",\n  \"architecture\": \"x86_64\",\n  \"availabilityZone\": \"eu-central-1a\",\n  \"billingProducts\": null,\n  \"devpayProductCodes\": null,\n  \"marketplaceProductCodes\": null,\n  \"imageId\": \"ami-0123456789abcdef0\",\n  \"instanceId\": \"i-0123456789abcdef0\",\n  \"instanceType\": \"t3.micro\",\n  \"kernelId\": null,\n  \"pendingTime\": \"2026-01-01T00:00:00Z\",\n  \"privateIp\": \"10.0.1.25\",\n  \"ramdiskId\": null,\n  \"region\": \"eu-central-1\",\n  \"version\": \"2017-09-30\"\n}\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/document"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "10.0.1.25",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/local-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "203.0.113.10",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/public-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "2001:db8:1234:1a00::25\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/ipv6"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "ip-10-0-1-25.eu-central-1.compute.internal\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/hostname"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/"
+}
+],
+"amazon-hoplimit-last-refused": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"error": "timeout"
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"accountId\": \"123456789012\",\n  \"architecture\": \"x86_64\",\n  \"availabilityZone\": \"eu-central-1a\",\n  \"billingProducts\": null,\n  \"devpayProductCodes\": null,\n  \"marketplaceProductCodes\": null,\n  \"imageId\": \"ami-0123456789abcdef0\",\n  \"instanceId\": \"i-0123456789abcdef0\",\n  \"instanceType\": \"t3.micro\",\n  \"kernelId\": null,\n  \"pendingTime\": \"2026-01-01T00:00:00Z\",\n  \"privateIp\": \"10.0.1.25\",\n  \"ramdiskId\": null,\n  \"region\": \"eu-central-1\",\n  \"version\": \"2017-09-30\"\n}\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/document"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "10.0.1.25",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/local-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "203.0.113.10",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/public-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "2001:db8:1234:1a00::25\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/ipv6"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "ip-10-0-1-25.eu-central-1.compute.internal\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/hostname"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/"
+}
+],
+"amazon-imdsv1": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "",
+"status": 405
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"accountId\": \"123456789012\",\n  \"architecture\": \"x86_64\",\n  \"availabilityZone\": \"eu-central-1a\",\n  \"billingProducts\": null,\n  \"devpayProductCodes\": null,\n  \"marketplaceProductCodes\": null,\n  \"imageId\": \"ami-0123456789abcdef0\",\n  \"instanceId\": \"i-0123456789abcdef0\",\n  \"instanceType\": \"t3.micro\",\n  \"kernelId\": null,\n  \"pendingTime\": \"2026-01-01T00:00:00Z\",\n  \"privateIp\": \"10.0.1.25\",\n  \"ramdiskId\": null,\n  \"region\": \"eu-central-1\",\n  \"version\": \"2017-09-30\"\n}\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/document"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "10.0.1.25",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/meta-data/local-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "203.0.113.10",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/meta-data/public-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "2001:db8:1234:1a00::25\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/meta-data/ipv6"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "ip-10-0-1-25.eu-central-1.compute.internal\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/meta-data/hostname"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/meta-data/"
+}
+],
+"amazon-ipv6-only": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "tok",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://[fd00:ec2::254]/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"accountId\": \"123456789012\",\n  \"architecture\": \"x86_64\",\n  \"availabilityZone\": \"eu-central-1a\",\n  \"billingProducts\": null,\n  \"devpayProductCodes\": null,\n  \"marketplaceProductCodes\": null,\n  \"imageId\": \"ami-0123456789abcdef0\",\n  \"instanceId\": \"i-0123456789abcdef0\",\n  \"instanceType\": \"t3.micro\",\n  \"kernelId\": null,\n  \"pendingTime\": \"2026-01-01T00:00:00Z\",\n  \"privateIp\": \"10.0.1.25\",\n  \"ramdiskId\": null,\n  \"region\": \"eu-central-1\",\n  \"version\": \"2017-09-30\"\n}\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://[fd00:ec2::254]/latest/dynamic/instance-identity/document"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "10.0.1.25",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://[fd00:ec2::254]/latest/meta-data/local-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "203.0.113.10",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://[fd00:ec2::254]/latest/meta-data/public-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "2001:db8:1234:1a00::25\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://[fd00:ec2::254]/latest/meta-data/ipv6"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "ip-10-0-1-25.eu-central-1.compute.internal\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://[fd00:ec2::254]/latest/meta-data/hostname"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://[fd00:ec2::254]/latest/meta-data/"
+}
+],
+"amazon-token-403": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "",
+"status": 403
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"accountId\": \"123456789012\",\n  \"architecture\": \"x86_64\",\n  \"availabilityZone\": \"eu-central-1a\",\n  \"billingProducts\": null,\n  \"devpayProductCodes\": null,\n  \"marketplaceProductCodes\": null,\n  \"imageId\": \"ami-0123456789abcdef0\",\n  \"instanceId\": \"i-0123456789abcdef0\",\n  \"instanceType\": \"t3.micro\",\n  \"kernelId\": null,\n  \"pendingTime\": \"2026-01-01T00:00:00Z\",\n  \"privateIp\": \"10.0.1.25\",\n  \"ramdiskId\": null,\n  \"region\": \"eu-central-1\",\n  \"version\": \"2017-09-30\"\n}\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/document"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "10.0.1.25",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/local-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "203.0.113.10",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/public-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "2001:db8:1234:1a00::25\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/ipv6"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "ip-10-0-1-25.eu-central-1.compute.internal\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/hostname"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/"
+}
+],
+"google": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"cpuPlatform\": \"Intel Broadwell\",\n  \"description\": \"\",\n  \"hostname\": \"example-vm.us-central1-a.c.example-project.internal\",\n  \"id\": 1234567890123456789,\n  \"image\": \"projects/debian-cloud/global/images/debian-12-bookworm-v20260101\",\n  \"machineType\": \"projects/123456789012/machineTypes/e2-medium\",\n  \"name\": \"example-vm\",\n  \"networkInterfaces\": [\n    {\n      \"accessConfigs\": [\n        {\n          \"externalIp\": \"203.0.113.30\",\n          \"type\": \"ONE_TO_ONE_NAT\"\n        }\n      ],\n      \"ip\": \"10.128.0.5\",\n      \"network\": \"projects/123456789012/networks/default\",\n      \"ipv6s\": [\n        \"fd20:1a2b:3c4d::/96\",\n        \"2600:1900:4000:1a2b::/96\"\n      ]\n    }\n  ],\n  \"zone\": \"projects/123456789012/zones/us-central1-a\"\n}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/"
+}
+],
+"google-404": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 404
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+}
+],
+"google-500": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 500
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+}
+],
+"google-503": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 503
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+}
+],
+"google-badjson": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{nope",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+}
+],
+"google-base1": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"cpuPlatform\": \"Intel Broadwell\",\n  \"description\": \"\",\n  \"hostname\": \"example-vm.us-central1-a.c.example-project.internal\",\n  \"id\": 1234567890123456789,\n  \"image\": \"projects/debian-cloud/global/images/debian-12-bookworm-v20260101\",\n  \"machineType\": \"projects/123456789012/machineTypes/e2-medium\",\n  \"name\": \"example-vm\",\n  \"networkInterfaces\": [\n    {\n      \"accessConfigs\": [\n        {\n          \"externalIp\": \"203.0.113.30\",\n          \"type\": \"ONE_TO_ONE_NAT\"\n        }\n      ],\n      \"ip\": \"10.128.0.5\",\n      \"network\": \"projects/123456789012/networks/default\",\n      \"ipv6s\": [\n        \"fd20:1a2b:3c4d::/96\",\n        \"2600:1900:4000:1a2b::/96\"\n      ]\n    }\n  ],\n  \"zone\": \"projects/123456789012/zones/us-central1-a\"\n}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/computeMetadata/v1/instance/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/computeMetadata/v1/"
+}
+],
+"google-base2": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"cpuPlatform\": \"Intel Broadwell\",\n  \"description\": \"\",\n  \"hostname\": \"example-vm.us-central1-a.c.example-project.internal\",\n  \"id\": 1234567890123456789,\n  \"image\": \"projects/debian-cloud/global/images/debian-12-bookworm-v20260101\",\n  \"machineType\": \"projects/123456789012/machineTypes/e2-medium\",\n  \"name\": \"example-vm\",\n  \"networkInterfaces\": [\n    {\n      \"accessConfigs\": [\n        {\n          \"externalIp\": \"203.0.113.30\",\n          \"type\": \"ONE_TO_ONE_NAT\"\n        }\n      ],\n      \"ip\": \"10.128.0.5\",\n      \"network\": \"projects/123456789012/networks/default\",\n      \"ipv6s\": [\n        \"fd20:1a2b:3c4d::/96\",\n        \"2600:1900:4000:1a2b::/96\"\n      ]\n    }\n  ],\n  \"zone\": \"projects/123456789012/zones/us-central1-a\"\n}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://[::ffff:169.254.169.254]/computeMetadata/v1/"
+}
+],
+"google-down": [
+{
+"method": "GET",
+"outcomes": [
+{
+"error": "unreachable"
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+}
+],
+"google-empties": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"id\": \"\", \"hostname\": \"  \", \"image\": [], \"zone\": {}, \"machineType\": null}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+}
+],
+"google-empty": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+}
+],
+"google-html": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "<html>",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+}
+],
+"google-ints": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"id\": 12345678901234567890, \"zone\": \"projects/1/zones/us-central1-a\", \"hostname\": \"h\"}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+}
+],
+"google-numbers": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"id\": 0, \"hostname\": false, \"image\": 1.50, \"zone\": 2.0, \"machineType\": [1, \"a\"]}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+}
+],
+"google-spaces": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"id\": \"  7  \", \"hostname\": \"\\u00e9\\n\"}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+}
+],
+"google-timeout": [
+{
+"method": "GET",
+"outcomes": [
+{
+"error": "timeout"
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+}
+],
+"microsoft": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/instance?api-version=2021-02-01"
+}
+],
+"microsoft-base1": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://[::ffff:169.254.169.254]/metadata/instance?api-version=2021-02-01"
+}
+],
+"only-alibaba": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "fake-token",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://100.100.100.200/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "i-bp1example0123456",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/instance-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "ecs.g6e.large",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/instance/instance-type"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "cn-hangzhou",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/region-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "cn-hangzhou-i",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/zone-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "192.168.0.10",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/private-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "203.0.113.40",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/public-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "iZbp1example0123456\n",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/hostname"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "00:16:3e:0f:aa:bb",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/mac"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "[2408:4000:325:a204:1875:217f:184a:e4e]\n",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/network/interfaces/macs/00:16:3e:0f:aa:bb/ipv6s"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "aliyun_3_x64_20G_alibase_20210425.vhd",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/image-id"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "X-aliyun-ecs-metadata-token",
+"url": "http://100.100.100.200/latest/meta-data/"
+}
+],
+"only-amazon": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "fake-token",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"accountId\": \"123456789012\",\n  \"architecture\": \"x86_64\",\n  \"availabilityZone\": \"eu-central-1a\",\n  \"billingProducts\": null,\n  \"devpayProductCodes\": null,\n  \"marketplaceProductCodes\": null,\n  \"imageId\": \"ami-0123456789abcdef0\",\n  \"instanceId\": \"i-0123456789abcdef0\",\n  \"instanceType\": \"t3.micro\",\n  \"kernelId\": null,\n  \"pendingTime\": \"2026-01-01T00:00:00Z\",\n  \"privateIp\": \"10.0.1.25\",\n  \"ramdiskId\": null,\n  \"region\": \"eu-central-1\",\n  \"version\": \"2017-09-30\"\n}\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/document"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "10.0.1.25",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/local-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "203.0.113.10",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/public-ipv4"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "2001:db8:1234:1a00::25\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/ipv6"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "ip-10-0-1-25.eu-central-1.compute.internal\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/hostname"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/"
+}
+],
+"only-google": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"cpuPlatform\": \"Intel Broadwell\",\n  \"description\": \"\",\n  \"hostname\": \"example-vm.us-central1-a.c.example-project.internal\",\n  \"id\": 1234567890123456789,\n  \"image\": \"projects/debian-cloud/global/images/debian-12-bookworm-v20260101\",\n  \"machineType\": \"projects/123456789012/machineTypes/e2-medium\",\n  \"name\": \"example-vm\",\n  \"networkInterfaces\": [\n    {\n      \"accessConfigs\": [\n        {\n          \"externalIp\": \"203.0.113.30\",\n          \"type\": \"ONE_TO_ONE_NAT\"\n        }\n      ],\n      \"ip\": \"10.128.0.5\",\n      \"network\": \"projects/123456789012/networks/default\",\n      \"ipv6s\": [\n        \"fd20:1a2b:3c4d::/96\",\n        \"2600:1900:4000:1a2b::/96\"\n      ]\n    }\n  ],\n  \"zone\": \"projects/123456789012/zones/us-central1-a\"\n}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/"
+}
+],
+"only-microsoft": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/instance?api-version=2021-02-01"
+}
+],
+"only-oracle": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"availabilityDomain\": \"Uocm:PHX-AD-1\",\n  \"canonicalRegionName\": \"us-phoenix-1\",\n  \"compartmentId\": \"ocid1.compartment.oc1..aaaaexample\",\n  \"displayName\": \"example-instance\",\n  \"faultDomain\": \"FAULT-DOMAIN-1\",\n  \"hostname\": \"example-instance\",\n  \"id\": \"ocid1.instance.oc1.phx.anyhqljexample\",\n  \"image\": \"ocid1.image.oc1.phx.aaaaaaaaexample\",\n  \"ociAdName\": \"phx-ad-1\",\n  \"region\": \"phx\",\n  \"regionInfo\": {\n    \"realmKey\": \"oc1\",\n    \"realmDomainComponent\": \"oraclecloud.com\",\n    \"regionKey\": \"PHX\",\n    \"regionIdentifier\": \"us-phoenix-1\"\n  },\n  \"shape\": \"VM.Standard.E4.Flex\",\n  \"state\": \"Running\",\n  \"timeCreated\": 1767225600000\n}\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/opc/v2/instance/"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "[\n  {\n    \"vnicId\": \"ocid1.vnic.oc1.phx.abyhqljexample\",\n    \"privateIp\": \"10.0.0.2\",\n    \"vlanTag\": 2000,\n    \"macAddr\": \"02:00:17:00:00:01\",\n    \"virtualRouterIp\": \"10.0.0.1\",\n    \"subnetCidrBlock\": \"10.0.0.0/24\",\n    \"nicIndex\": 0,\n    \"ipv6Addresses\": [\n      \"fd00:db8:0:1::2\"\n    ]\n  }\n]",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/opc/v2/vnics/"
+}
+],
+"oracle": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"availabilityDomain\": \"Uocm:PHX-AD-1\",\n  \"canonicalRegionName\": \"us-phoenix-1\",\n  \"compartmentId\": \"ocid1.compartment.oc1..aaaaexample\",\n  \"displayName\": \"example-instance\",\n  \"faultDomain\": \"FAULT-DOMAIN-1\",\n  \"hostname\": \"example-instance\",\n  \"id\": \"ocid1.instance.oc1.phx.anyhqljexample\",\n  \"image\": \"ocid1.image.oc1.phx.aaaaaaaaexample\",\n  \"ociAdName\": \"phx-ad-1\",\n  \"region\": \"phx\",\n  \"regionInfo\": {\n    \"realmKey\": \"oc1\",\n    \"realmDomainComponent\": \"oraclecloud.com\",\n    \"regionKey\": \"PHX\",\n    \"regionIdentifier\": \"us-phoenix-1\"\n  },\n  \"shape\": \"VM.Standard.E4.Flex\",\n  \"state\": \"Running\",\n  \"timeCreated\": 1767225600000\n}\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/opc/v2/instance/"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "[\n  {\n    \"vnicId\": \"ocid1.vnic.oc1.phx.abyhqljexample\",\n    \"privateIp\": \"10.0.0.2\",\n    \"vlanTag\": 2000,\n    \"macAddr\": \"02:00:17:00:00:01\",\n    \"virtualRouterIp\": \"10.0.0.1\",\n    \"subnetCidrBlock\": \"10.0.0.0/24\",\n    \"nicIndex\": 0,\n    \"ipv6Addresses\": [\n      \"fd00:db8:0:1::2\"\n    ]\n  }\n]",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/opc/v2/vnics/"
+}
+],
+"oracle-base1": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"availabilityDomain\": \"Uocm:PHX-AD-1\",\n  \"canonicalRegionName\": \"us-phoenix-1\",\n  \"compartmentId\": \"ocid1.compartment.oc1..aaaaexample\",\n  \"displayName\": \"example-instance\",\n  \"faultDomain\": \"FAULT-DOMAIN-1\",\n  \"hostname\": \"example-instance\",\n  \"id\": \"ocid1.instance.oc1.phx.anyhqljexample\",\n  \"image\": \"ocid1.image.oc1.phx.aaaaaaaaexample\",\n  \"ociAdName\": \"phx-ad-1\",\n  \"region\": \"phx\",\n  \"regionInfo\": {\n    \"realmKey\": \"oc1\",\n    \"realmDomainComponent\": \"oraclecloud.com\",\n    \"regionKey\": \"PHX\",\n    \"regionIdentifier\": \"us-phoenix-1\"\n  },\n  \"shape\": \"VM.Standard.E4.Flex\",\n  \"state\": \"Running\",\n  \"timeCreated\": 1767225600000\n}\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://[fd00:c1::a9fe:a9fe]/opc/v2/instance/"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "[\n  {\n    \"vnicId\": \"ocid1.vnic.oc1.phx.abyhqljexample\",\n    \"privateIp\": \"10.0.0.2\",\n    \"vlanTag\": 2000,\n    \"macAddr\": \"02:00:17:00:00:01\",\n    \"virtualRouterIp\": \"10.0.0.1\",\n    \"subnetCidrBlock\": \"10.0.0.0/24\",\n    \"nicIndex\": 0,\n    \"ipv6Addresses\": [\n      \"fd00:db8:0:1::2\"\n    ]\n  }\n]",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://[fd00:c1::a9fe:a9fe]/opc/v2/vnics/"
+}
+]
+}
+}

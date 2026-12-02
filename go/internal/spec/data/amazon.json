@@ -1,0 +1,93 @@
+{
+  "name": "amazon",
+  "notes": [
+    "Amazon EC2 instance metadata service (IMDSv2, with IMDSv1 fallback).",
+    "Detection values (base URLs, probe path, token flow) come from provider.py in cloud-registration-engine. Key mappings follow the EC2 User Guide: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-identity-documents.html",
+    "private-ipv4 uses local-ipv4, not the identity document's privateIp, because privateIp holds the IPv6 address on an IPv6-only instance. local-ipv4 answers 404 there, which is reported as unavailable. public-ipv6 is ipv6 (the first IPv6 address of the primary network interface; AWS IPv6 addresses are globally unique). EC2 has no private IPv6 address, so private-ipv6 is not mapped."
+  ],
+  "dmi_match": [
+    "amazon",
+    "ec2"
+  ],
+  "probes": [
+    {
+      "path": "/latest/meta-data/"
+    }
+  ],
+  "base_urls": [
+    "http://169.254.169.254",
+    "http://[fd00:ec2::254]"
+  ],
+  "auth": {
+    "method": "PUT",
+    "path": "/latest/api/token",
+    "apply_header": "X-aws-ec2-metadata-token",
+    "request_headers": {
+      "X-aws-ec2-metadata-token-ttl-seconds": "60"
+    }
+  },
+  "documents": [
+    {
+      "name": "identity",
+      "path": "/latest/dynamic/instance-identity/document",
+      "format": "json"
+    },
+    {
+      "name": "local-ipv4",
+      "path": "/latest/meta-data/local-ipv4",
+      "format": "text"
+    },
+    {
+      "name": "public-ipv4",
+      "path": "/latest/meta-data/public-ipv4",
+      "format": "text"
+    },
+    {
+      "name": "ipv6",
+      "path": "/latest/meta-data/ipv6",
+      "format": "text"
+    },
+    {
+      "name": "hostname",
+      "path": "/latest/meta-data/hostname",
+      "format": "text"
+    }
+  ],
+  "keys": {
+    "instance-id": {
+      "document": "identity",
+      "expression": "instanceId"
+    },
+    "instance-type": {
+      "document": "identity",
+      "expression": "instanceType"
+    },
+    "region": {
+      "document": "identity",
+      "expression": "region"
+    },
+    "zone": {
+      "document": "identity",
+      "expression": "availabilityZone"
+    },
+    "private-ipv4": {
+      "document": "local-ipv4"
+    },
+    "public-ipv4": {
+      "document": "public-ipv4"
+    },
+    "public-ipv6": {
+      "document": "ipv6"
+    },
+    "ipv6": {
+      "document": "ipv6"
+    },
+    "hostname": {
+      "document": "hostname"
+    },
+    "image-id": {
+      "document": "identity",
+      "expression": "imageId"
+    }
+  }
+}
