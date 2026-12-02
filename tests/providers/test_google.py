@@ -58,8 +58,7 @@ def test_every_standard_key_resolves(gce, key, value):
 
 def test_all_standard_keys_are_mapped():
     assert set(SPEC.keys) == set(EXPECTED)
-    # cpuPlatform is not an architecture
-    assert set(STANDARD_KEYS) - set(SPEC.keys) == {"architecture"}
+    assert set(SPEC.keys) == set(STANDARD_KEYS)
 
 
 def test_metadata_flavor_header_is_sent(gce):

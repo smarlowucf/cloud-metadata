@@ -56,8 +56,7 @@ def test_standard_keys_resolve(azure, key, value):
 
 def test_all_standard_keys_are_mapped():
     assert set(SPEC.keys) == {*EXPECTED, "image-id"}
-    # IMDS has no architecture
-    assert set(STANDARD_KEYS) - set(SPEC.keys) == {"architecture"}
+    assert set(SPEC.keys) == set(STANDARD_KEYS)
 
 
 def test_metadata_header_is_sent(azure):

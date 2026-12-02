@@ -106,7 +106,8 @@ func TestBuiltinInvariants(t *testing.T) {
 			t.Errorf("%s: documents, base_urls, probes and dmi_match must not be empty", s.Name)
 		}
 		for key := range s.Keys {
-			if !contains(StandardKeys, key) {
+			// Only EC2 has an architecture, so it is not a standard key.
+			if !contains(StandardKeys, key) && !(s.Name == "amazon" && key == "architecture") {
 				t.Errorf("%s: key %q is not a standard key", s.Name, key)
 			}
 		}

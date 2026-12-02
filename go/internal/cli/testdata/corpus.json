@@ -1723,21 +1723,6 @@
 },
 {
 "args": [
-"get",
-"architecture",
-"--provider",
-"amazon"
-],
-"columns": 80,
-"dmi": null,
-"env": {},
-"rc": 0,
-"scenario": "amazon",
-"stderr": "",
-"stdout": "x86_64\n"
-},
-{
-"args": [
 "raw",
 "--provider",
 "amazon"
@@ -2125,21 +2110,6 @@
 },
 {
 "args": [
-"get",
-"architecture",
-"--provider",
-"microsoft"
-],
-"columns": 80,
-"dmi": null,
-"env": {},
-"rc": 3,
-"scenario": "microsoft",
-"stderr": "cloud-metadata: error: microsoft: key 'architecture' is not available\n",
-"stdout": ""
-},
-{
-"args": [
 "raw",
 "--provider",
 "microsoft"
@@ -2424,21 +2394,6 @@
 "scenario": "google",
 "stderr": "",
 "stdout": "projects/debian-cloud/global/images/debian-12-bookworm-v20260101\n"
-},
-{
-"args": [
-"get",
-"architecture",
-"--provider",
-"google"
-],
-"columns": 80,
-"dmi": null,
-"env": {},
-"rc": 3,
-"scenario": "google",
-"stderr": "cloud-metadata: error: google: key 'architecture' is not available\n",
-"stdout": ""
 },
 {
 "args": [
@@ -2954,21 +2909,6 @@
 },
 {
 "args": [
-"get",
-"architecture",
-"--provider",
-"oracle"
-],
-"columns": 80,
-"dmi": null,
-"env": {},
-"rc": 3,
-"scenario": "oracle",
-"stderr": "cloud-metadata: error: oracle: key 'architecture' is not available\n",
-"stdout": ""
-},
-{
-"args": [
 "raw",
 "--provider",
 "oracle"
@@ -3290,21 +3230,6 @@
 "scenario": "alibaba",
 "stderr": "",
 "stdout": "aliyun_3_x64_20G_alibase_20210425.vhd\n"
-},
-{
-"args": [
-"get",
-"architecture",
-"--provider",
-"alibaba"
-],
-"columns": 80,
-"dmi": null,
-"env": {},
-"rc": 3,
-"scenario": "alibaba",
-"stderr": "cloud-metadata: error: alibaba: key 'architecture' is not available\n",
-"stdout": ""
 },
 {
 "args": [

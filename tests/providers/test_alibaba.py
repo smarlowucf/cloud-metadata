@@ -81,13 +81,9 @@ def test_every_standard_key_resolves(ecs, key):
     assert engine.resolve(SPEC, key) == CASES[key][2]
 
 
-def test_scope_specific_ipv6_keys_and_architecture_are_unmapped():
+def test_scope_specific_ipv6_keys_are_unmapped():
     assert set(SPEC.keys) == set(CASES)
-    assert set(STANDARD_KEYS) - set(SPEC.keys) == {
-        "private-ipv6",
-        "public-ipv6",
-        "architecture",
-    }
+    assert set(STANDARD_KEYS) - set(SPEC.keys) == {"private-ipv6", "public-ipv6"}
 
 
 def test_token_flow(ecs):

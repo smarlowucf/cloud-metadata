@@ -37,7 +37,6 @@ STANDARD_KEYS = (
     "ipv6",
     "hostname",
     "image-id",
-    "architecture",
 )
 DOCUMENT_FORMATS = ("json", "text")
 AUTH_METHODS = ("GET", "POST", "PUT")
