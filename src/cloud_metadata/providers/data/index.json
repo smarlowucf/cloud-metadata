@@ -1,0 +1,9 @@
+{
+  "providers": [
+    "amazon",
+    "microsoft",
+    "google",
+    "oracle",
+    "alibaba"
+  ]
+}

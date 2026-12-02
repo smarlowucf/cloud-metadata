@@ -19,10 +19,11 @@
 
 import pytest
 
-from cloud_metadata import detect, engine
+from cloud_metadata import detect, engine, registry
 from cloud_metadata.errors import KeyNotAvailable, MetadataUnavailable
 from cloud_metadata.providers._spec import STANDARD_KEYS
-from cloud_metadata.providers.oracle import SPEC
+
+SPEC = registry.get_spec("oracle")
 
 BASE = "http://169.254.169.254"
 

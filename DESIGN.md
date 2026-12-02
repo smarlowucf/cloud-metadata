@@ -36,8 +36,8 @@ images this is a real cost. A Go implementation remains a possible follow-up.
 - Automatic cloud detection.
 - A simple per-cloud JMESPath-style mapping table.
 - Python 3.11 or later, ruff-clean, built with `poetry-core` from `pyproject.toml`.
-- Adding a cloud means adding one data module and one registry line (the
-  `_register_builtins` tuple in `registry.py`).
+- Adding a cloud means adding one JSON data file and one line in
+  `providers/data/index.json`.
 - Plugging a provider in at runtime with `register()`.
 
 ### Non-goals (v1)
@@ -80,7 +80,10 @@ src/cloud_metadata/
   providers/
     __init__.py   # empty package
     _spec.py      # ProviderSpec, Probe, Auth, Document, validation
-    amazon.py microsoft.py google.py oracle.py alibaba.py   # data only
+    _loader.py    # reads the JSON data files into ProviderSpec objects
+    data/
+      index.json  # provider names in registry (and detection) order
+      amazon.json microsoft.json google.json oracle.json alibaba.json
   cli.py
 tests/
   fixtures/<provider>/...
@@ -88,8 +91,8 @@ tests/
 
 Rules:
 
-- Provider modules contain data only. No engine or detection code is
-  provider-specific.
+- Provider definitions are data only (JSON files). No engine or detection code
+  is provider-specific.
 - `engine.py` and `detect.py` work from `ProviderSpec` objects only.
 - `functions.py` is the only non-data extension point for expressions.
 
@@ -108,8 +111,8 @@ Each provider is a `ProviderSpec` dataclass.
 | `documents` | Named documents: path and format (`json` or `text`). |
 | `keys` | Standard key to `(document, expression)`. |
 
-Example (the real definition is `providers/amazon.py`; it adds a `hostname`
-document and more keys):
+Example (the real definition is `providers/data/amazon.json`; it adds a
+`hostname` document and more keys), shown here as the equivalent Python:
 
 ```python
 ProviderSpec(
@@ -133,6 +136,30 @@ ProviderSpec(
     },
 )
 ```
+
+### Provider data files
+
+The built-in providers are JSON files in `src/cloud_metadata/providers/data/`,
+so that other implementations of the tool can read the same tables.
+`providers/_loader.py` turns each file into a `ProviderSpec`, which then runs
+its normal validation. The file layout is documented in the `_loader.py`
+module docstring.
+
+- Field names match the `ProviderSpec` fields. `documents` is a list of
+  objects with a `name` field, and each key is an object with `document` and
+  an optional `expression`.
+- Order lives in the data and does not depend on the order of JSON object
+  keys. `index.json` lists the providers in registry order, which is also the
+  detection order. The first entry of `documents` is the primary document.
+- Built-in providers define only standard keys, because those are listed in
+  `STANDARD_KEYS` order and the order of the `keys` object is not significant.
+  A test enforces this.
+- The loader rejects unknown fields, missing fields and wrong types, and names
+  the file and field in the error.
+- `notes` is an optional list of strings for readers, such as where a mapping
+  comes from and what is unconfirmed. The loader ignores it.
+- Files use the layout `json.dumps(indent=2, ensure_ascii=False)` produces,
+  followed by a newline. A test enforces this.
 
 An expression of `None` means "use the whole body". It is used for `text`
 documents. For a `json` document it means the whole parsed body, which is

@@ -41,8 +41,8 @@ cm.get("instance-id")
 - Initial support for AWS, Azure, Google Cloud, Oracle Cloud Infrastructure
   and Alibaba Cloud.
 - A `register()` function so a new cloud can be plugged in at runtime
-  without changing the package. Adding a cloud to the codebase is one data
-  module and one registry line.
+  without changing the package. Adding a cloud to the codebase is one JSON
+  data file and one line in the provider index.
 - Keep it lightweight: `jmespath` is the only runtime dependency, and HTTP
   uses the standard library.
 - Ruff-clean code, `pyproject.toml` with a Poetry build, and an RPM spec for

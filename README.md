@@ -147,8 +147,9 @@ The detection code is ported from
 
 ## Adding a provider
 
-In the code base, a cloud is one data module in
-`src/cloud_metadata/providers/` and one line in `registry.py`. At runtime,
+In the code base, a cloud is one JSON file in
+`src/cloud_metadata/providers/data/` and one line in `index.json` there. The
+file layout is described in `providers/_loader.py`. At runtime,
 register a `ProviderSpec` from Python:
 
 ```python
