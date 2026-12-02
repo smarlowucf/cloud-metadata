@@ -88,6 +88,10 @@
     "image-id": {
       "document": "identity",
       "expression": "imageId"
+    },
+    "architecture": {
+      "document": "identity",
+      "expression": "architecture"
     }
   }
 }

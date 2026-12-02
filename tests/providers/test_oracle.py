@@ -52,9 +52,13 @@ def test_standard_keys_resolve(oci, key, value):
     assert engine.resolve(SPEC, key) == value
 
 
-def test_only_public_addresses_are_unmapped():
+def test_only_public_addresses_and_architecture_are_unmapped():
     assert set(SPEC.keys) == set(EXPECTED)
-    assert set(STANDARD_KEYS) - set(SPEC.keys) == {"public-ipv4", "public-ipv6"}
+    assert set(STANDARD_KEYS) - set(SPEC.keys) == {
+        "public-ipv4",
+        "public-ipv6",
+        "architecture",
+    }
 
 
 @pytest.mark.parametrize("key", ["public-ipv4", "public-ipv6"])

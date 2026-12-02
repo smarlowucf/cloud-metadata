@@ -40,6 +40,7 @@ EXPECTED = {
     "ipv6": "2001:db8:1234:1a00::25",
     "hostname": "ip-10-0-1-25.eu-central-1.compute.internal",
     "image-id": "ami-0123456789abcdef0",
+    "architecture": "x86_64",
 }
 
 

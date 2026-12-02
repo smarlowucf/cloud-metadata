@@ -60,12 +60,15 @@ FIXTURES = {
 UNAVAILABLE = {
     # EC2 has no private IPv6 address
     "amazon": {"private-ipv6"},
-    # marketplace images have an empty image ID
-    "microsoft": {"image-id"},
-    # IMDS exposes no public addresses
-    "oracle": {"public-ipv4", "public-ipv6"},
-    # nothing in the metadata says if an IPv6 address is public or private
-    "alibaba": {"private-ipv6", "public-ipv6"},
+    # marketplace images have an empty image ID, and IMDS has no architecture
+    "microsoft": {"image-id", "architecture"},
+    # Google reports cpuPlatform (a vendor and model), not an architecture
+    "google": {"architecture"},
+    # IMDS exposes no public addresses or architecture
+    "oracle": {"public-ipv4", "public-ipv6", "architecture"},
+    # nothing in the metadata says if an IPv6 address is public or private, or
+    # what the architecture is
+    "alibaba": {"private-ipv6", "public-ipv6", "architecture"},
 }
 
 
@@ -100,6 +103,7 @@ def test_standard_keys():
         "ipv6",
         "hostname",
         "image-id",
+        "architecture",
     )
 
 

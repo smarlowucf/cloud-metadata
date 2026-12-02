@@ -48,6 +48,7 @@ var StandardKeys = []string{
 	"ipv6",
 	"hostname",
 	"image-id",
+	"architecture",
 }
 
 // Document formats.

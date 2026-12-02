@@ -188,7 +188,8 @@ the offending field. Checks:
 Standard keys for v1:
 
 `instance-id`, `instance-type`, `region`, `zone`, `private-ipv4`,
-`private-ipv6`, `public-ipv4`, `public-ipv6`, `ipv6`, `hostname`, `image-id`
+`private-ipv6`, `public-ipv4`, `public-ipv6`, `ipv6`, `hostname`, `image-id`,
+`architecture`
 
 The IPv4 and IPv6 addresses are separate keys, so a caller always knows which
 address family it gets. An IPv6-only instance has no value for the IPv4 keys,
@@ -221,6 +222,7 @@ by captures from real instances:
 | ipv6 | text document `ipv6` | `first_ipv6([…ipv6.ipAddress[0].privateIpAddress, …ipv6.ipAddress[0].publicIpAddress])` | `first_ipv6(networkInterfaces[0].ipv6s)` | VNIC document, `[0].ipv6Addresses[0]` | `first_ipv6(@)` on text document `ipv6s`, path built from text document `mac` |
 | hostname | text document `hostname` | `compute.osProfile.computerName` | `hostname` | `hostname` | text document `hostname` |
 | image-id | `imageId` | `compute.storageProfile.imageReference.id`, empty for marketplace images | `image` | `image` | text document `image-id` |
+| architecture | `architecture` | not exposed | not exposed | not exposed | not exposed |
 
 Known gaps:
 
@@ -248,6 +250,13 @@ Known gaps:
   `first_ipv6` accepts brackets, quotes, commas and prefix lengths.
 - Azure `ipv6` entries are only documented with `privateIpAddress`. The
   `publicIpAddress` path for IPv6 is assumed to mirror IPv4.
+- Only AWS reports an architecture, in the identity document (`x86_64`,
+  `arm64` and so on, passed on as EC2 spells them). The instance metadata of
+  Azure, Google, Oracle and Alibaba has no architecture field, so the key is
+  unavailable there. Google's `cpuPlatform` (for example "Intel Broadwell") is
+  a CPU vendor and model, so it is not mapped. The VM size or machine type
+  implies an architecture, but a table of those would go stale, so it is not
+  used.
 - Azure reports an image ID only for images addressed by resource ID (custom
   or gallery images). Marketplace images report an empty value, so `image-id`
   is unavailable for them.

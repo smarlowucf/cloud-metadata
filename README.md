@@ -109,7 +109,8 @@ Errors derive from `cloud_metadata.CloudMetadataError`:
 ## Standard keys
 
 `instance-id`, `instance-type`, `region`, `zone`, `private-ipv4`,
-`private-ipv6`, `public-ipv4`, `public-ipv6`, `ipv6`, `hostname`, `image-id`
+`private-ipv6`, `public-ipv4`, `public-ipv6`, `ipv6`, `hostname`, `image-id`,
+`architecture`
 
 IPv4 and IPv6 addresses are separate keys, so you always know which address
 family you get. On an IPv6-only instance the IPv4 keys are unavailable, and
@@ -133,6 +134,10 @@ Known gaps:
   private, so `private-ipv6` and `public-ipv6` are unavailable. Use `ipv6`.
 - **Google:** internal and external IPv6 addresses share one field, so they
   are told apart by range (`fd..` is private, `2...` is public).
+- **Architecture:** only AWS reports it (`x86_64` or `arm64`, as EC2 spells
+  it). The IMDS of Azure, Google, Oracle and Alibaba has no such field, so
+  `architecture` is unavailable there. Google reports `cpuPlatform`, which is
+  a CPU vendor and model, so it is not mapped.
 - **Azure:** `image-id` is only set for images that are addressed by resource
   ID (custom and gallery images). Marketplace images have an empty value.
 - **Azure and Google:** `zone` is empty on instances that are not in a zone.
