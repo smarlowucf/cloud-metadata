@@ -67,7 +67,7 @@ def test_duplicate_name_raises_value_error():
 def test_replace_must_be_a_keyword():
     registry.register(spec("a"))
     with pytest.raises(TypeError):
-        registry.register(spec("a"), True)
+        registry.register(spec("a"), True)  # noqa: FBT003 - the point of the test
 
 
 def test_replace_keeps_position_and_swaps_spec():

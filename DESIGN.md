@@ -428,7 +428,8 @@ and everything else as JSON; a `query` that matches nothing prints `null`.
   with poetry-core 1.8.1. Newer poetry-core releases read the same layout.
 - Python: `>=3.11`.
 - Lint and format: ruff, `target-version = "py311"`, `line-length = 88`.
-  Rules selected: `E`, `F`, `I`, `UP`, `B`, `SIM`, `D`, `PL`, `RUF`, `S`, `PT`.
+  Rules selected: `E`, `F`, `I`, `UP`, `B`, `SIM`, `D`, `PL`, `RUF`, `S`, `PT`,
+  `C4`, `RET`, `PIE`, `TC`, `FBT`.
 - `S310` is ignored narrowly in `_http.py`, because the opener is only called
   on URLs whose `http` scheme has been checked there.
 - Under `tests/`, `D`, `S101` and `PLR2004` are ignored.

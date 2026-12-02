@@ -63,7 +63,10 @@ line-length = 88
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM", "D", "PL", "RUF", "S", "PT"]
+select = [
+    "E", "F", "I", "UP", "B", "SIM", "D", "PL", "RUF", "S", "PT",
+    "C4", "RET", "PIE", "TC", "FBT",
+]
 
 [tool.ruff.format]
 exclude = ["*.md"]
