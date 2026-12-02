@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Wed Dec 02 19:30:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
+
+- Update to version 1.0.0, the version of the Python package. There are no
+  changes to the command line tool
+
+-------------------------------------------------------------------
 Wed Dec 02 18:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
 
 - Update to version 0.2.0:

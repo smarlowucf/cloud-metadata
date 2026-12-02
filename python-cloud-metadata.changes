@@ -1,4 +1,18 @@
 -------------------------------------------------------------------
+Wed Dec 02 19:30:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
+
+- Update to version 1.0.0:
+  * Breaking: register() takes replace as a keyword-only argument, so
+    register(spec, True) no longer works, use register(spec, replace=True)
+  * Add DocumentNotFound (also a KeyError) and InvalidExpression (also a
+    ValueError), raised for an unknown document and an invalid JMESPath
+    expression. The command line exit codes and messages do not change
+  * Add cloud_metadata.clear_cache() to forget cached documents, tokens and
+    the detected provider
+  * Ship a py.typed marker, so type checkers use the annotations
+  * Require jmespath 1.0.1 or later
+
+-------------------------------------------------------------------
 Wed Dec 02 18:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
 
 - Update to version 0.2.0:
