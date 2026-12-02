@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Tue Dec 01 12:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
+
+- Conflict with cloud-metadata, the Go version of the command that also
+  installs /usr/bin/cloud-metadata, and provide cloud-metadata-python so
+  that the Go package can conflict with every Python flavour
+
+-------------------------------------------------------------------
 Mon Nov 30 12:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
 
 - Initial package, version 0.1.0:
