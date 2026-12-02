@@ -441,7 +441,9 @@ and everything else as JSON; a `query` that matches nothing prints `null`.
 - Under `tests/`, `D`, `S101` and `PLR2004` are ignored.
 - Tests: pytest. Mock the `urllib` opener used by `_http.py` and use a
   temporary directory for DMI files. No network access in the test suite.
-- Gates: `ruff check`, `ruff format --check`, `pytest`, `poetry build`. A
+- Type checking: `mypy --strict` over `src/`, with `types-jmespath` for the
+  stubs of `jmespath`. `make typecheck` runs it.
+- Gates: `ruff check`, `ruff format --check`, `mypy`, `pytest`, `poetry build`. A
   `Makefile` target `check` runs them, and a GitHub Actions workflow runs it
   on every pull request. Both exist from phase 1.
 - Licence: GPL-3.0-or-later with the SUSE copyright header on each source

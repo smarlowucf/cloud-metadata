@@ -1,4 +1,4 @@
-.PHONY: lint fmt test build check
+.PHONY: lint fmt typecheck test build check
 .PHONY: go-fmt go-vet go-test go-race go-vuln go-build go-check
 .PHONY: image rpm-sources check-all
 
@@ -10,13 +10,16 @@ fmt:
 	poetry run ruff check --fix
 	poetry run ruff format
 
+typecheck:
+	poetry run mypy src
+
 test:
 	poetry run pytest --cov --cov-report=term-missing
 
 build:
 	poetry build
 
-check: lint test build
+check: lint typecheck test build
 
 # The Go port in go/. These need a Go toolchain; go-race also needs gcc and the
 # race runtime (the go1.27-race package on openSUSE).

@@ -28,6 +28,8 @@ pytest = "*"
 ruff = "*"
 pytest-cov = "*"
 bump-my-version = "*"
+mypy = ">=1.10"
+types-jmespath = ">=1.0"
 
 [tool.poetry.scripts]
 cloud-metadata = "cloud_metadata.cli:main"
@@ -78,6 +80,11 @@ convention = "google"
 "tests/**" = ["D", "S101", "PLR2004"]
 # The generators hold long tables of command lines and expressions.
 "go/scripts/*.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_configs = true
 
 [tool.coverage.run]
 source = ["cloud_metadata"]
