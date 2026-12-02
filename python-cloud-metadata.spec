@@ -30,7 +30,7 @@
 %define skip_python3 1
 %endif
 Name:           python-cloud-metadata
-Version:        0.1.1
+Version:        0.2.0
 Release:        0
 Summary:        One metadata command and Python API for every public cloud
 License:        GPL-3.0-or-later

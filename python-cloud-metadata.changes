@@ -1,4 +1,14 @@
 -------------------------------------------------------------------
+Wed Dec 02 18:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
+
+- Update to version 0.2.0:
+  * Add the architecture key on AWS (AWS only, not a standard key)
+  * Azure: image-id is the publisher:offer:sku:version URN for Marketplace
+    images, which have no image resource ID
+  * Azure: read the instance document with API version 2025-04-07, to get
+    exactVersion for that URN
+
+-------------------------------------------------------------------
 Wed Dec 02 12:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
 
 - Update to version 0.1.1:
