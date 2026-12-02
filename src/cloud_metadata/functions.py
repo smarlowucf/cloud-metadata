@@ -35,10 +35,18 @@ importing this module is cheap.
 import ipaddress
 import re
 from functools import cache
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NotRequired, TypedDict
 
 if TYPE_CHECKING:
     import jmespath
+
+
+class _Signature(TypedDict):
+    """An argument signature, as ``jmespath.functions.signature`` takes it."""
+
+    types: list[str]
+    variadic: NotRequired[bool]
+
 
 _ZONE_SUFFIX = re.compile(r"-[a-z]$")
 
@@ -171,33 +179,33 @@ def get_options() -> "jmespath.Options":
     import jmespath  # noqa: PLC0415 - lazy, see module docstring
     import jmespath.functions  # noqa: PLC0415
 
-    string_or_null = {"types": ["string", "null"]}
-    address_list = {"types": ["array", "string", "null"]}
-    object_or_null = {"types": ["object", "null"]}
+    string_or_null: _Signature = {"types": ["string", "null"]}
+    address_list: _Signature = {"types": ["array", "string", "null"]}
+    object_or_null: _Signature = {"types": ["object", "null"]}
 
     class CloudMetadataFunctions(jmespath.functions.Functions):
         @jmespath.functions.signature(string_or_null)
-        def _func_basename(self, path):
+        def _func_basename(self, path: str | None) -> str | None:
             return basename(path)
 
         @jmespath.functions.signature(string_or_null)
-        def _func_strip_zone_suffix(self, zone):
+        def _func_strip_zone_suffix(self, zone: str | None) -> str | None:
             return strip_zone_suffix(zone)
 
         @jmespath.functions.signature(address_list)
-        def _func_first_ipv6(self, value):
+        def _func_first_ipv6(self, value: str | list[object] | None) -> str | None:
             return first_ipv6(value)
 
         @jmespath.functions.signature(address_list)
-        def _func_ipv6_private(self, value):
+        def _func_ipv6_private(self, value: str | list[object] | None) -> str | None:
             return ipv6_private(value)
 
         @jmespath.functions.signature(address_list)
-        def _func_ipv6_public(self, value):
+        def _func_ipv6_public(self, value: str | list[object] | None) -> str | None:
             return ipv6_public(value)
 
         @jmespath.functions.signature(object_or_null)
-        def _func_image_urn(self, reference):
+        def _func_image_urn(self, reference: dict[str, object] | None) -> str | None:
             return image_urn(reference)
 
     return jmespath.Options(custom_functions=CloudMetadataFunctions())

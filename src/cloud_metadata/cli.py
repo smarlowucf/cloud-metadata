@@ -176,7 +176,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Run the command line tool and return the exit code."""
     args = build_parser().parse_args(argv)
     try:
-        return args.handler(args)
+        handler: Callable[[argparse.Namespace], int] = args.handler
+        return handler(args)
     except CloudMetadataError as err:
         print(f"{PROG}: error: {err}", file=sys.stderr)
         return exit_code(err)
