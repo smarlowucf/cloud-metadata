@@ -222,6 +222,8 @@ run `rpmlint` on the results before relying on them.
 poetry install
 make check      # ruff, ruff format --check, pytest with coverage, poetry build
 make fmt        # fix lint findings and format
+make go-check   # gofmt, go vet and go test for the Go version in go/
+make check-all  # both
 ```
 
 The test suite uses no network access. See `DESIGN.md` for the design and

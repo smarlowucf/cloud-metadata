@@ -26,3 +26,71 @@ jobs:
         run: poetry install
       - name: Run quality gates
         run: make check
+
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          # The version that the tests and the container image use.
+          go-version: "1.27"
+          cache-dependency-path: go/go.sum
+      # The Go tests read the provider data and the test corpora of the Python
+      # package, and tests/test_go_corpora.py (run by the check job) fails if a
+      # corpus is out of date, so Python and Poetry are not needed here.
+      - name: Format, vet and test
+        run: make go-check
+      - name: Race detector
+        run: make go-race
+      - name: Known vulnerabilities
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          make go-vuln
+      - name: Static binary
+        run: |
+          make go-build
+          # Fails if the binary needs a dynamic loader, like the image's guard.
+          if readelf -lW dist/cloud-metadata | grep -q INTERP; then
+            echo "dist/cloud-metadata is not static" >&2
+            exit 1
+          fi
+
+  image:
+    runs-on: ubuntu-latest
+    needs: go
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the container image
+        run: make image IMAGE_TOOL=docker
+      - name: Smoke test
+        run: |
+          docker run --rm cloud-metadata --help
+          docker run --rm cloud-metadata keys --provider oracle
+          # An unmapped key is exit status 3, and an unknown provider is 2.
+          status=0
+          docker run --rm cloud-metadata get private-ipv6 --provider alibaba || status=$?
+          test "$status" -eq 3
+          status=0
+          docker run --rm cloud-metadata get x --provider nope || status=$?
+          test "$status" -eq 2
+          test "$(docker image inspect cloud-metadata --format '{{.Config.User}}')" = "65534:65534"
+
+  rpm-sources:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+          cache-dependency-path: go/go.sum
+      # The RPM build is not run here (no rpmbuild). This checks that the
+      # sources it needs can be made, and that they are reproducible.
+      - name: Make the sources twice
+        run: |
+          make rpm-sources
+          sha256sum dist/cloud-metadata-*.tar.gz dist/vendor.tar.xz > first.sums
+          sleep 2
+          make rpm-sources
+          sha256sum dist/cloud-metadata-*.tar.gz dist/vendor.tar.xz > second.sums
+          diff first.sums second.sums
