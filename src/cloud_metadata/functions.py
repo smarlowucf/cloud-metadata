@@ -79,17 +79,14 @@ def _ipv6_addresses(value: object) -> list[str]:
     example ``["2408::1", "2408::2"]``. Anything that is not an IPv6 address is
     skipped.
     """
-    if value is None:
-        return []
-    if isinstance(value, str):
-        tokens = [token for token in _SEPARATORS.split(value) if token]
-    elif isinstance(value, list):
-        tokens = [address for entry in value for address in _ipv6_addresses(entry)]
-        return tokens
-    else:
+    if isinstance(value, list):
+        return [address for entry in value for address in _ipv6_addresses(entry)]
+    if not isinstance(value, str):
         return []
     addresses = []
-    for token in tokens:
+    for token in _SEPARATORS.split(value):
+        if not token:
+            continue
         text = token.split("/", 1)[0]
         try:
             ipaddress.IPv6Address(text)
