@@ -64,6 +64,12 @@ def test_duplicate_name_raises_value_error():
         registry.register(spec("a"))
 
 
+def test_replace_must_be_a_keyword():
+    registry.register(spec("a"))
+    with pytest.raises(TypeError):
+        registry.register(spec("a"), True)
+
+
 def test_replace_keeps_position_and_swaps_spec():
     registry.register(spec("a"))
     registry.register(spec("b"))

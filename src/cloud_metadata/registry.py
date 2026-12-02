@@ -58,7 +58,7 @@ def _notify() -> None:
         callback()
 
 
-def register(spec: ProviderSpec, replace: bool = False) -> None:
+def register(spec: ProviderSpec, *, replace: bool = False) -> None:
     """Add a provider.
 
     A replaced provider keeps its position in the registry.
