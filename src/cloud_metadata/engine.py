@@ -218,11 +218,12 @@ def fetch_document(
 
 def _resolve_path(spec: ProviderSpec, document: Document, timeout: float) -> str:
     """Fill the placeholders of a document path from other documents."""
-    values = {}
-    for param, target in document.params.items():
-        value = get_document(spec, target, timeout=timeout)
-        # A value from the service must not be able to change the path.
-        values[param] = quote(str(value), safe=":")
+    # A value from the service must not be able to change the path, so it is
+    # quoted.
+    values = {
+        param: quote(str(get_document(spec, target, timeout=timeout)), safe=":")
+        for param, target in document.params.items()
+    }
     return document.path.format(**values)
 
 
