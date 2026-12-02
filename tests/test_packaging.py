@@ -57,6 +57,21 @@ def test_both_specs_have_the_version_of_the_project():
     assert tags(GO_SPEC, "Version") == [version]
 
 
+def test_bumpversion_knows_every_file_that_has_the_version():
+    # bump-my-version rewrites these files. A file that has the version but is
+    # missing here would be left behind at the old version.
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
+    config = project["tool"]["bumpversion"]
+    assert config["current_version"] == project["tool"]["poetry"]["version"]
+    files = {entry["filename"] for entry in config["files"]}
+    assert files == {
+        "pyproject.toml",
+        "src/cloud_metadata/__init__.py",
+        "python-cloud-metadata.spec",
+        "cloud-metadata.spec",
+    }
+
+
 def test_the_metadata_is_readable_by_poetry_core_1_8_1():
     # SLE 15 SP7 builds with poetry-core 1.8.1, which ignores the PEP 621
     # [project] table and has no dependency groups from PEP 735.

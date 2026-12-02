@@ -226,6 +226,11 @@ make go-check   # gofmt, go vet and go test for the Go version in go/
 make check-all  # both
 ```
 
+To release, run `poetry run bump-my-version bump patch` (or `minor` or `major`).
+It updates the version in `pyproject.toml`, `src/cloud_metadata/__init__.py`
+and both spec files. It does not commit or tag, and it does not write the
+`.changes` entries, so add those by hand.
+
 The test suite uses no network access. See `DESIGN.md` for the design and
 `PLAN.md` for the implementation plan.
 
