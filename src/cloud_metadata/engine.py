@@ -238,10 +238,10 @@ def _parse(spec: ProviderSpec, name: str, document: Document, body: str) -> obje
 
 def primary_document(spec: ProviderSpec) -> str:
     """Return the name of the spec's primary (first) document."""
-    for name in spec.documents:
-        return name
-    msg = f"{spec.name}: the provider defines no documents"
-    raise ValueError(msg)
+    if not spec.documents:
+        msg = f"{spec.name}: the provider defines no documents"
+        raise ValueError(msg)
+    return next(iter(spec.documents))
 
 
 def get_document(
