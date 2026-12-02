@@ -82,6 +82,13 @@ def test_the_metadata_is_readable_by_poetry_core_1_8_1():
     assert project["build-system"]["requires"] == ["poetry-core>=1.8.1"]
 
 
+def test_the_package_is_marked_as_typed():
+    # PEP 561: without py.typed, type checkers ignore the annotations of the
+    # installed package. Poetry packages every file under the package directory,
+    # and the spec packages the whole directory.
+    assert (ROOT / "src" / "cloud_metadata" / "py.typed").is_file()
+
+
 def test_the_go_package_conflicts_with_every_python_flavour():
     assert tags(GO_SPEC, "Name") == ["cloud-metadata"]
     assert tags(GO_SPEC, "Conflicts") == ["cloud-metadata-python"]
