@@ -26,7 +26,12 @@ from pathlib import Path
 import pytest
 
 from cloud_metadata import engine
-from cloud_metadata.errors import KeyNotAvailable, MetadataUnavailable
+from cloud_metadata.errors import (
+    DocumentNotFound,
+    InvalidExpression,
+    KeyNotAvailable,
+    MetadataUnavailable,
+)
 from cloud_metadata.providers._spec import Auth, Document, ProviderSpec
 
 BASE = "http://169.254.169.254"
@@ -78,7 +83,12 @@ def test_http_error_is_metadata_unavailable(imds):
     assert info.value.status == 404
 
 
-def test_unknown_document_raises_key_error():
+def test_unknown_document_raises_document_not_found():
+    with pytest.raises(DocumentNotFound, match="unknown document 'nope'"):
+        engine.fetch_document(make_spec(), "nope")
+
+
+def test_unknown_document_is_still_a_key_error():
     with pytest.raises(KeyError):
         engine.fetch_document(make_spec(), "nope")
 
@@ -492,7 +502,12 @@ def test_evaluate_returns_raw_values(served):
     assert engine.evaluate(keyed_spec(), "tags") == ["a", "b"]
 
 
-def test_evaluate_invalid_expression_is_value_error(served):
+def test_evaluate_invalid_expression_is_invalid_expression(served):
+    with pytest.raises(InvalidExpression, match="invalid expression"):
+        engine.evaluate(keyed_spec(), "instanceId[")
+
+
+def test_evaluate_invalid_expression_is_still_a_value_error(served):
     with pytest.raises(ValueError, match="invalid expression"):
         engine.evaluate(keyed_spec(), "instanceId[")
 

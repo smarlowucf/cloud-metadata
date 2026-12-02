@@ -26,7 +26,12 @@ from collections.abc import Mapping
 from urllib.parse import quote
 
 from cloud_metadata import _http, functions, registry
-from cloud_metadata.errors import KeyNotAvailable, MetadataUnavailable
+from cloud_metadata.errors import (
+    DocumentNotFound,
+    InvalidExpression,
+    KeyNotAvailable,
+    MetadataUnavailable,
+)
 from cloud_metadata.providers._spec import Auth, Document, ProviderSpec
 
 logger = logging.getLogger(__name__)
@@ -206,11 +211,14 @@ def fetch_document(
     ``text`` document.
 
     Raises:
-        KeyError: If the spec has no document called ``name``.
+        DocumentNotFound: If the spec has no document called ``name``.
         MetadataUnavailable: If no base URL answers, the service returns an
             HTTP error or a JSON body is invalid.
     """
-    document = spec.documents[name]
+    document = spec.documents.get(name)
+    if document is None:
+        msg = f"unknown document {name!r}"
+        raise DocumentNotFound(msg)
     path = _resolve_path(spec, document, timeout)
     response = request(spec, path, timeout=timeout)
     return _parse(spec, name, document, response.body)
@@ -269,8 +277,8 @@ def evaluate(
     expression is evaluated.
 
     Raises:
-        KeyError: If the spec has no document called ``document``.
-        ValueError: If the expression is not valid JMESPath.
+        DocumentNotFound: If the spec has no document called ``document``.
+        InvalidExpression: If the expression is not valid JMESPath.
         MetadataUnavailable: If the document cannot be fetched.
     """
     if document is None:
@@ -285,7 +293,7 @@ def evaluate(
         return jmespath.search(expression, data, options=functions.get_options())
     except jmespath.exceptions.JMESPathError as err:
         msg = f"invalid expression {expression!r}: {err}"
-        raise ValueError(msg) from err
+        raise InvalidExpression(msg) from err
 
 
 def resolve(

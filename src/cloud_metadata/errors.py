@@ -32,6 +32,25 @@ class KeyNotAvailable(CloudMetadataError):
     """The key is unmapped for the provider or has no value on this instance."""
 
 
+class DocumentNotFound(CloudMetadataError, KeyError):
+    """The provider has no document with that name.
+
+    It is also a ``KeyError``, so code that catches ``KeyError`` keeps working.
+    """
+
+    def __str__(self) -> str:
+        """Return the message without the quotes that ``KeyError`` adds."""
+        return str(self.args[0]) if self.args else ""
+
+
+class InvalidExpression(CloudMetadataError, ValueError):
+    """The JMESPath expression is not valid.
+
+    It is also a ``ValueError``, so code that catches ``ValueError`` keeps
+    working.
+    """
+
+
 class MetadataUnavailable(CloudMetadataError):
     """The metadata service is unreachable, timed out or returned an error.
 

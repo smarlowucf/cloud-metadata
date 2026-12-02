@@ -154,12 +154,12 @@ def test_query_named_document_and_provider(cloud):
 
 
 def test_query_invalid_expression(cloud):
-    with pytest.raises(ValueError, match="invalid expression"):
+    with pytest.raises(cm.InvalidExpression, match="invalid expression"):
         cm.query("id[")
 
 
 def test_query_unknown_document(cloud):
-    with pytest.raises(KeyError):
+    with pytest.raises(cm.DocumentNotFound):
         cm.query("id", document="nope")
 
 

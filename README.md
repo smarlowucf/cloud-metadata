@@ -106,6 +106,8 @@ Errors derive from `cloud_metadata.CloudMetadataError`:
 - `ProviderNotDetected`
 - `KeyNotAvailable`
 - `MetadataUnavailable`
+- `DocumentNotFound`, also a `KeyError`: `query` or `raw` got an unknown document
+- `InvalidExpression`, also a `ValueError`: `query` got an invalid expression
 
 ## Standard keys
 

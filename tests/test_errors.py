@@ -21,6 +21,8 @@ import pytest
 
 from cloud_metadata.errors import (
     CloudMetadataError,
+    DocumentNotFound,
+    InvalidExpression,
     KeyNotAvailable,
     MetadataUnavailable,
     ProviderNotDetected,
@@ -28,7 +30,14 @@ from cloud_metadata.errors import (
 
 
 @pytest.mark.parametrize(
-    "exc", [ProviderNotDetected, KeyNotAvailable, MetadataUnavailable]
+    "exc",
+    [
+        ProviderNotDetected,
+        KeyNotAvailable,
+        MetadataUnavailable,
+        DocumentNotFound,
+        InvalidExpression,
+    ],
 )
 def test_subclasses_base_error(exc):
     assert issubclass(exc, CloudMetadataError)
@@ -36,7 +45,14 @@ def test_subclasses_base_error(exc):
 
 
 @pytest.mark.parametrize(
-    "exc", [ProviderNotDetected, KeyNotAvailable, MetadataUnavailable]
+    "exc",
+    [
+        ProviderNotDetected,
+        KeyNotAvailable,
+        MetadataUnavailable,
+        DocumentNotFound,
+        InvalidExpression,
+    ],
 )
 def test_message_is_kept(exc):
     assert str(exc("boom")) == "boom"
@@ -55,3 +71,18 @@ def test_metadata_unavailable_keeps_status():
     error = MetadataUnavailable("denied", status=403)
     assert error.status == 403
     assert str(error) == "denied"
+
+
+def test_document_not_found_is_a_key_error():
+    assert issubclass(DocumentNotFound, KeyError)
+
+
+def test_invalid_expression_is_a_value_error():
+    assert issubclass(InvalidExpression, ValueError)
+
+
+def test_document_not_found_message_has_no_added_quotes():
+    # str() of a plain KeyError would be "\"unknown document 'nope'\"".
+    assert str(DocumentNotFound("unknown document 'nope'")) == (
+        "unknown document 'nope'"
+    )

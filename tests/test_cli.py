@@ -124,6 +124,8 @@ def test_help_lists_commands(capsys):
     ("error", "code"),
     [
         (cli.ProviderNotDetected("x"), 2),
+        (cli.DocumentNotFound("x"), 2),
+        (cli.InvalidExpression("x"), 2),
         (cli.KeyNotAvailable("x"), 3),
         (cli.MetadataUnavailable("x"), 4),
         (cli.CloudMetadataError("x"), 1),
@@ -236,6 +238,18 @@ def test_query_unknown_document_exits_2(cloud, capsys):
     assert code == 2
     assert out == ""
     assert err == "cloud-metadata: error: unknown document 'nope'\n"
+
+
+@pytest.mark.parametrize("error", [KeyError("bug"), ValueError("bug")])
+def test_a_stray_key_or_value_error_is_not_reported_as_a_usage_error(
+    cloud, monkeypatch, error
+):
+    def broken(_args):
+        raise error
+
+    monkeypatch.setattr(cli, "_provider", broken)
+    with pytest.raises(type(error)):
+        cli.main(["provider"])
 
 
 def test_query_service_failure_exits_4(cloud, capsys):

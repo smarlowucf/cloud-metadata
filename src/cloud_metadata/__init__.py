@@ -30,6 +30,8 @@ Example:
 from cloud_metadata import _http, detect, engine, registry
 from cloud_metadata.errors import (
     CloudMetadataError,
+    DocumentNotFound,
+    InvalidExpression,
     KeyNotAvailable,
     MetadataUnavailable,
     ProviderNotDetected,
@@ -50,6 +52,8 @@ __all__ = [
     "Auth",
     "CloudMetadataError",
     "Document",
+    "DocumentNotFound",
+    "InvalidExpression",
     "KeyNotAvailable",
     "MetadataUnavailable",
     "Probe",
@@ -118,8 +122,10 @@ def query(
 
     Raises:
         ProviderNotDetected: If the provider is unknown or not detected.
-        KeyError: If the provider has no document with that name.
-        ValueError: If the expression is not valid JMESPath.
+        DocumentNotFound: If the provider has no document with that name. It is
+            also a ``KeyError``.
+        InvalidExpression: If the expression is not valid JMESPath. It is also
+            a ``ValueError``.
         MetadataUnavailable: If the metadata service cannot be reached.
     """
     spec = _spec(provider, timeout)

@@ -31,6 +31,8 @@ from collections.abc import Callable, Sequence
 import cloud_metadata as cm
 from cloud_metadata.errors import (
     CloudMetadataError,
+    DocumentNotFound,
+    InvalidExpression,
     KeyNotAvailable,
     MetadataUnavailable,
     ProviderNotDetected,
@@ -47,7 +49,8 @@ EXIT_IMDS = 4
 
 def exit_code(error: BaseException) -> int:
     """Map an exception to the process exit code."""
-    if isinstance(error, ProviderNotDetected):
+    # An unknown document and a bad expression are usage errors.
+    if isinstance(error, ProviderNotDetected | DocumentNotFound | InvalidExpression):
         return EXIT_PROVIDER
     if isinstance(error, KeyNotAvailable):
         return EXIT_KEY
@@ -177,12 +180,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     except CloudMetadataError as err:
         print(f"{PROG}: error: {err}", file=sys.stderr)
         return exit_code(err)
-    except KeyError as err:
-        print(f"{PROG}: error: unknown document {err.args[0]!r}", file=sys.stderr)
-        return EXIT_PROVIDER
-    except ValueError as err:
-        print(f"{PROG}: error: {err}", file=sys.stderr)
-        return EXIT_PROVIDER
 
 
 if __name__ == "__main__":  # pragma: no cover
