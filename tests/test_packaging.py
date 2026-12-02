@@ -52,9 +52,19 @@ def tags(path, name):
 
 def test_both_specs_have_the_version_of_the_project():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
-    version = project["project"]["version"]
+    version = project["tool"]["poetry"]["version"]
     assert tags(PYTHON_SPEC, "Version") == [version]
     assert tags(GO_SPEC, "Version") == [version]
+
+
+def test_the_metadata_is_readable_by_poetry_core_1_8_1():
+    # SLE 15 SP7 builds with poetry-core 1.8.1, which ignores the PEP 621
+    # [project] table and has no dependency groups from PEP 735.
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
+    assert "project" not in project
+    assert "dependency-groups" not in project
+    assert project["tool"]["poetry"]["dependencies"]["python"] == ">=3.11"
+    assert project["build-system"]["requires"] == ["poetry-core>=1.8.1"]
 
 
 def test_the_go_package_conflicts_with_every_python_flavour():

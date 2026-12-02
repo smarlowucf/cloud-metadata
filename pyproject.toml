@@ -1,29 +1,35 @@
-[project]
+# poetry-core 1.8.1 is what SLES 15 SP7 ships (python311-poetry-core), and it
+# ignores the PEP 621 [project] table, so the metadata stays in [tool.poetry].
+# Do not add [project] or [dependency-groups] while SLES is a target.
+[tool.poetry]
 name = "cloud-metadata"
-version = "0.1.0"
+version = "0.1.1"
 description = "One metadata command and Python API for every public cloud"
+authors = ["Sean Marlow <sean.marlow@suse.com>"]
+maintainers = ["Sean Marlow <sean.marlow@suse.com>"]
 readme = "README.md"
 license = "GPL-3.0-or-later"
-license-files = ["LICENSE"]
-requires-python = ">=3.11"
-dependencies = ["jmespath"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
 ]
-
-[dependency-groups]
-dev = ["pytest", "ruff", "pytest-cov"]
-
-[project.scripts]
-cloud-metadata = "cloud_metadata.cli:main"
-
-[tool.poetry]
 packages = [{ include = "cloud_metadata", from = "src" }]
 # The RPM %check section runs the test suite from the sdist.
 include = [{ path = "tests", format = "sdist" }]
+
+[tool.poetry.dependencies]
+python = ">=3.11"
+jmespath = "*"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "*"
+ruff = "*"
+pytest-cov = "*"
+
+[tool.poetry.scripts]
+cloud-metadata = "cloud_metadata.cli:main"
 
 [tool.ruff]
 target-version = "py311"
@@ -58,5 +64,5 @@ pythonpath = ["src"]
 addopts = "-ra"
 
 [build-system]
-requires = ["poetry-core>=2"]
+requires = ["poetry-core>=1.8.1"]
 build-backend = "poetry.core.masonry.api"

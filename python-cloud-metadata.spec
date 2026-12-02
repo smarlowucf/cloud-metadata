@@ -16,7 +16,7 @@
 #
 
 
-# The package needs Python 3.11 or later (requires-python in pyproject.toml).
+# The package needs Python 3.11 or later (pyproject.toml).
 # Take the flavours that the SLE 15 Python module set offers, then drop the
 # older ones. These skip macros are per-package, as the python-rpm-macros
 # documentation requires.
@@ -30,7 +30,7 @@
 %define skip_python3 1
 %endif
 Name:           python-cloud-metadata
-Version:        0.1.0
+Version:        0.1.1
 Release:        0
 Summary:        One metadata command and Python API for every public cloud
 License:        GPL-3.0-or-later
@@ -38,7 +38,7 @@ URL:            https://github.com/smarlowucf/cloud-metadata
 Source:         cloud_metadata-%{version}.tar.gz
 BuildRequires:  %{python_module jmespath}
 BuildRequires:  %{python_module pip}
-BuildRequires:  %{python_module poetry-core >= 2}
+BuildRequires:  %{python_module poetry-core >= 1.8.1}
 BuildRequires:  %{python_module pytest}
 BuildRequires:  fdupes
 BuildRequires:  python-rpm-macros

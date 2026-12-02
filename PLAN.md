@@ -87,9 +87,10 @@ Done when: `poetry build` and `ruff check` pass, and CI is green.
   `LICENSE` (GPL-3.0-or-later).
   Tests: none (no code yet).
 - [x] **2. Package metadata and empty package.**
-  Files: `pyproject.toml` (`poetry-core>=2` backend, PEP 621 `[project]`,
-  `requires-python = ">=3.11"`, `jmespath` dependency,
-  `[project.scripts] cloud-metadata = "cloud_metadata.cli:main"`),
+  Files: `pyproject.toml` (`poetry-core>=1.8.1` backend, metadata in
+  `[tool.poetry]` because SLE 15 SP7 has poetry-core 1.8.1 and no PEP 621
+  support, `python = ">=3.11"`, `jmespath` dependency,
+  `[tool.poetry.scripts] cloud-metadata = "cloud_metadata.cli:main"`),
   `src/cloud_metadata/__init__.py` (header and `__version__` only).
   Done when: `poetry build` produces an sdist and a wheel.
   Note: the script entry point refers to `cli.py`, which does not exist until

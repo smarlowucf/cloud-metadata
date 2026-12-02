@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Wed Dec 02 12:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
+
+- Update to version 0.1.1:
+  * Build with poetry-core 1.8.1, the version in SLE 15 SP7: keep the
+    package metadata in [tool.poetry] instead of the PEP 621 [project] table
+
+-------------------------------------------------------------------
 Tue Dec 01 12:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
 
 - Conflict with cloud-metadata, the Go version of the command that also

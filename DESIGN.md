@@ -403,9 +403,13 @@ and everything else as JSON; a `query` that matches nothing prints `null`.
 
 ## 11. Quality and tooling
 
-- Build: `pyproject.toml` with the `poetry-core` backend (`>=2`, which is the
-  first release with PEP 621 `[project]` support), and `[project.scripts]`
-  for the CLI.
+- Build: `pyproject.toml` with the `poetry-core` backend (`>=1.8.1`, the
+  version in SLE 15 SP7), and `[tool.poetry.scripts]` for the CLI. The
+  metadata is in `[tool.poetry]` and not in the PEP 621 `[project]` table,
+  because poetry-core 1.8.1 ignores that table. The dev tools are in
+  `[tool.poetry.group.dev.dependencies]` for the same reason. A test fails if
+  `[project]` or `[dependency-groups]` is added, and CI builds the package
+  with poetry-core 1.8.1. Newer poetry-core releases read the same layout.
 - Python: `>=3.11`.
 - Lint and format: ruff, `target-version = "py311"`, `line-length = 88`.
   Rules selected: `E`, `F`, `I`, `UP`, `B`, `SIM`, `D`, `PL`, `RUF`, `S`, `PT`.
@@ -431,7 +435,7 @@ SUSE multibuild Python spec, `python-cloud-metadata.spec`:
   and `skip_python310` macros. On SLE 15 it also skips the unversioned
   `python3` flavour, which is Python 3.6 there. Newer flavours (3.11 and
   later) stay in the default build set of the build project.
-- BuildRequires: `%{python_module pip}`, `%{python_module poetry-core}`,
+- BuildRequires: `%{python_module pip}`, `%{python_module poetry-core >= 1.8.1}`,
   `%{python_module jmespath}`, and `%{python_module pytest}` for `%check`.
 - Build with `%pyproject_wheel`, install with `%pyproject_install`.
 - The CLI uses `update-alternatives` through `%python_clone` and

@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Wed Dec 02 12:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
+
+- Update to version 0.1.1, to keep the version in step with
+  python-cloud-metadata; no change to the Go command
+
+-------------------------------------------------------------------
 Tue Dec 01 12:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
 
 - Initial package, version 0.1.0: the Go version of the cloud-metadata
