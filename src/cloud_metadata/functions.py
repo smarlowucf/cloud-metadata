@@ -24,6 +24,8 @@ machine types and zones, which are full resource paths) need small helpers.
 Google also reports one IPv6 list for both internal and external addresses, so
 there are helpers that pick the private or the public one. Alibaba does not say
 which kind its IPv6 addresses are, so ``first_ipv6`` takes the first of any kind.
+Azure has no single ID for a Marketplace image, so ``image_urn`` builds the
+``publisher:offer:sku:version`` URN from the image reference.
 These are the only non-data extension point for provider expressions.
 
 ``jmespath`` is imported only when :func:`get_options` is first called, so
@@ -133,6 +135,39 @@ def ipv6_public(value: str | list[object] | None) -> str | None:
     return _first_ipv6_in(value, _IPV6_PUBLIC)
 
 
+def image_urn(reference: dict[str, object] | None) -> str | None:
+    """Return the ``publisher:offer:sku:version`` URN of a Marketplace image.
+
+    ``reference`` is the ``imageReference`` object of an Azure instance. The
+    version is ``exactVersion`` when that is set, otherwise ``version``, which
+    may be ``latest``. The values are used as they are, apart from stripping
+    white space. Returns ``None`` if the reference is missing or any part is
+    absent, empty or not a string, so a custom image does not get a URN like
+    ``:::``.
+    """
+    if reference is None:
+        return None
+    parts = []
+    for fields in (
+        ("publisher",),
+        ("offer",),
+        ("sku",),
+        ("exactVersion", "version"),
+    ):
+        text = next(
+            (
+                value.strip()
+                for field in fields
+                if isinstance(value := reference.get(field), str) and value.strip()
+            ),
+            None,
+        )
+        if text is None:
+            return None
+        parts.append(text)
+    return ":".join(parts)
+
+
 @cache
 def get_options() -> "jmespath.Options":
     """Return JMESPath options with the custom functions registered."""
@@ -141,6 +176,7 @@ def get_options() -> "jmespath.Options":
 
     string_or_null = {"types": ["string", "null"]}
     address_list = {"types": ["array", "string", "null"]}
+    object_or_null = {"types": ["object", "null"]}
 
     class CloudMetadataFunctions(jmespath.functions.Functions):
         @jmespath.functions.signature(string_or_null)
@@ -162,5 +198,9 @@ def get_options() -> "jmespath.Options":
         @jmespath.functions.signature(address_list)
         def _func_ipv6_public(self, value):
             return ipv6_public(value)
+
+        @jmespath.functions.signature(object_or_null)
+        def _func_image_urn(self, reference):
+            return image_urn(reference)
 
     return jmespath.Options(custom_functions=CloudMetadataFunctions())

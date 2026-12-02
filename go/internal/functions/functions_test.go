@@ -155,7 +155,7 @@ func TestMatchesPython(t *testing.T) {
 func TestCorpusExercisesEveryFunctionAndOutcome(t *testing.T) {
 	counts := map[string]int{}
 	for _, tc := range loadCases(t) {
-		for _, name := range []string{"basename", "strip_zone_suffix", "first_ipv6", "ipv6_private", "ipv6_public"} {
+		for _, name := range []string{"basename", "strip_zone_suffix", "first_ipv6", "ipv6_private", "ipv6_public", "image_urn"} {
 			if !strings.Contains(tc.Expr, name+"(") {
 				continue
 			}
@@ -169,7 +169,7 @@ func TestCorpusExercisesEveryFunctionAndOutcome(t *testing.T) {
 			}
 		}
 	}
-	for _, name := range []string{"basename", "strip_zone_suffix", "first_ipv6", "ipv6_private", "ipv6_public"} {
+	for _, name := range []string{"basename", "strip_zone_suffix", "first_ipv6", "ipv6_private", "ipv6_public", "image_urn"} {
 		for _, outcome := range []string{" value", " null", " error"} {
 			// A corpus that never returns a value, or never fails, tests nothing.
 			if counts[name+outcome] < 2 {

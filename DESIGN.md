@@ -220,7 +220,7 @@ by captures from real instances:
 | public-ipv6 | text document `ipv6` | `network.interface[0].ipv6.ipAddress[0].publicIpAddress` | `ipv6_public(networkInterfaces[0].ipv6s)` | not exposed | not mapped |
 | ipv6 | text document `ipv6` | `first_ipv6([…ipv6.ipAddress[0].privateIpAddress, …ipv6.ipAddress[0].publicIpAddress])` | `first_ipv6(networkInterfaces[0].ipv6s)` | VNIC document, `[0].ipv6Addresses[0]` | `first_ipv6(@)` on text document `ipv6s`, path built from text document `mac` |
 | hostname | text document `hostname` | `compute.osProfile.computerName` | `hostname` | `hostname` | text document `hostname` |
-| image-id | `imageId` | `compute.storageProfile.imageReference.id`, empty for marketplace images | `image` | `image` | text document `image-id` |
+| image-id | `imageId` | `compute.storageProfile.imageReference.id`, or `image_urn(compute.storageProfile.imageReference)` for marketplace images | `image` | `image` | text document `image-id` |
 
 Known gaps:
 
@@ -254,8 +254,16 @@ Known gaps:
   model). A provider may map keys beyond the standard ones, and `keys` lists
   them after the standard keys.
 - Azure reports an image ID only for images addressed by resource ID (custom
-  or gallery images). Marketplace images report an empty value, so `image-id`
-  is unavailable for them.
+  or gallery images). Marketplace images have an empty ID, so `image-id` is
+  their URN, `publisher:offer:sku:version`, built by `image_urn`. The parts are
+  passed on as Azure returns them, apart from stripped white space. The
+  version is `exactVersion`, which needs API version 2023-07-01 or later (the
+  instance document uses 2025-04-07; the detection probe stays on 2021-02-01),
+  or `version` if `exactVersion` is empty. `version` may be `latest`, which
+  can name different images over time, so such a URN is not a stable
+  identifier. An image with neither an ID nor all four parts is unavailable.
+  `exactVersion` is documented for community and shared gallery images, and
+  we have not seen it on a real Marketplace VM.
 - Alibaba `public-ipv4` is the public address of the primary
   network interface. The `eipv4` path (an attached Elastic IP) is not mapped.
 - Google `zone` and `region` values come from resource paths and need the
@@ -276,6 +284,9 @@ helpers through `jmespath.Options(custom_functions=...)`:
   list, without any prefix length. Google reports both kinds in one field.
 - `first_ipv6(value)`: the first IPv6 address of any scope in a string or a
   list. Brackets, quotes, commas and prefix lengths are ignored.
+- `image_urn(reference)`: the `publisher:offer:sku:version` URN of an Azure
+  `imageReference` object, or null if any part is missing or empty. The
+  version is `exactVersion`, else `version`.
 - `strip_zone_suffix(zone)`: removes the trailing zone letter (for example,
   `us-central1-a` to `us-central1`).
 

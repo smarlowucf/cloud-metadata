@@ -2103,10 +2103,10 @@
 "columns": 80,
 "dmi": null,
 "env": {},
-"rc": 3,
+"rc": 0,
 "scenario": "microsoft",
-"stderr": "cloud-metadata: error: microsoft: key 'image-id' has no value on this instance\n",
-"stdout": ""
+"stderr": "",
+"stdout": "canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202401010\n"
 },
 {
 "args": [
@@ -2120,7 +2120,7 @@
 "rc": 0,
 "scenario": "microsoft",
 "stderr": "",
-"stdout": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}\n"
+"stdout": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\",\n        \"communityGalleryImageId\": \"\",\n        \"sharedGalleryImageId\": \"\",\n        \"exactVersion\": \"22.04.202401010\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}\n"
 },
 {
 "args": [
@@ -2136,7 +2136,7 @@
 "rc": 0,
 "scenario": "microsoft",
 "stderr": "",
-"stdout": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}\n"
+"stdout": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\",\n        \"communityGalleryImageId\": \"\",\n        \"sharedGalleryImageId\": \"\",\n        \"exactVersion\": \"22.04.202401010\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}\n"
 },
 {
 "args": [
@@ -2151,7 +2151,7 @@
 "rc": 0,
 "scenario": "microsoft",
 "stderr": "",
-"stdout": "{\n  \"azEnvironment\": \"AzurePublicCloud\",\n  \"location\": \"westeurope\",\n  \"name\": \"examplevmname\",\n  \"offer\": \"0001-com-ubuntu-server-jammy\",\n  \"osProfile\": {\n    \"adminUsername\": \"azureuser\",\n    \"computerName\": \"examplevmname\",\n    \"disablePasswordAuthentication\": \"true\"\n  },\n  \"osType\": \"Linux\",\n  \"provider\": \"Microsoft.Compute\",\n  \"publisher\": \"canonical\",\n  \"sku\": \"22_04-lts-gen2\",\n  \"storageProfile\": {\n    \"imageReference\": {\n      \"id\": \"\",\n      \"offer\": \"0001-com-ubuntu-server-jammy\",\n      \"publisher\": \"canonical\",\n      \"sku\": \"22_04-lts-gen2\",\n      \"version\": \"latest\"\n    }\n  },\n  \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n  \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n  \"vmSize\": \"Standard_D2s_v5\",\n  \"zone\": \"1\"\n}\n"
+"stdout": "{\n  \"azEnvironment\": \"AzurePublicCloud\",\n  \"location\": \"westeurope\",\n  \"name\": \"examplevmname\",\n  \"offer\": \"0001-com-ubuntu-server-jammy\",\n  \"osProfile\": {\n    \"adminUsername\": \"azureuser\",\n    \"computerName\": \"examplevmname\",\n    \"disablePasswordAuthentication\": \"true\"\n  },\n  \"osType\": \"Linux\",\n  \"provider\": \"Microsoft.Compute\",\n  \"publisher\": \"canonical\",\n  \"sku\": \"22_04-lts-gen2\",\n  \"storageProfile\": {\n    \"imageReference\": {\n      \"id\": \"\",\n      \"offer\": \"0001-com-ubuntu-server-jammy\",\n      \"publisher\": \"canonical\",\n      \"sku\": \"22_04-lts-gen2\",\n      \"version\": \"latest\",\n      \"communityGalleryImageId\": \"\",\n      \"sharedGalleryImageId\": \"\",\n      \"exactVersion\": \"22.04.202401010\"\n    }\n  },\n  \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n  \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n  \"vmSize\": \"Standard_D2s_v5\",\n  \"zone\": \"1\"\n}\n"
 },
 {
 "args": [
@@ -6234,7 +6234,18 @@
 "method": "GET",
 "outcomes": [
 {
-"body": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}",
+"body": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\",\n        \"communityGalleryImageId\": \"\",\n        \"sharedGalleryImageId\": \"\",\n        \"exactVersion\": \"22.04.202401010\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/instance?api-version=2025-04-07"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
 "status": 200
 }
 ],
@@ -7210,7 +7221,18 @@
 "method": "GET",
 "outcomes": [
 {
-"body": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}",
+"body": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\",\n        \"communityGalleryImageId\": \"\",\n        \"sharedGalleryImageId\": \"\",\n        \"exactVersion\": \"22.04.202401010\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/instance?api-version=2025-04-07"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
 "status": 200
 }
 ],
@@ -7223,7 +7245,18 @@
 "method": "GET",
 "outcomes": [
 {
-"body": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}",
+"body": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\",\n        \"communityGalleryImageId\": \"\",\n        \"sharedGalleryImageId\": \"\",\n        \"exactVersion\": \"22.04.202401010\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://[::ffff:169.254.169.254]/metadata/instance?api-version=2025-04-07"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
 "status": 200
 }
 ],
@@ -7473,7 +7506,18 @@
 "method": "GET",
 "outcomes": [
 {
-"body": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}",
+"body": "{\n  \"compute\": {\n    \"azEnvironment\": \"AzurePublicCloud\",\n    \"location\": \"westeurope\",\n    \"name\": \"examplevmname\",\n    \"offer\": \"0001-com-ubuntu-server-jammy\",\n    \"osProfile\": {\n      \"adminUsername\": \"azureuser\",\n      \"computerName\": \"examplevmname\",\n      \"disablePasswordAuthentication\": \"true\"\n    },\n    \"osType\": \"Linux\",\n    \"provider\": \"Microsoft.Compute\",\n    \"publisher\": \"canonical\",\n    \"sku\": \"22_04-lts-gen2\",\n    \"storageProfile\": {\n      \"imageReference\": {\n        \"id\": \"\",\n        \"offer\": \"0001-com-ubuntu-server-jammy\",\n        \"publisher\": \"canonical\",\n        \"sku\": \"22_04-lts-gen2\",\n        \"version\": \"latest\",\n        \"communityGalleryImageId\": \"\",\n        \"sharedGalleryImageId\": \"\",\n        \"exactVersion\": \"22.04.202401010\"\n      }\n    },\n    \"subscriptionId\": \"00000000-0000-0000-0000-000000000000\",\n    \"vmId\": \"02aab8a4-74ef-476e-8182-f6d2ba4166a6\",\n    \"vmSize\": \"Standard_D2s_v5\",\n    \"zone\": \"1\"\n  },\n  \"network\": {\n    \"interface\": [\n      {\n        \"ipv4\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"10.144.133.132\",\n              \"publicIpAddress\": \"203.0.113.20\"\n            }\n          ],\n          \"subnet\": [\n            {\n              \"address\": \"10.144.133.128\",\n              \"prefix\": \"26\"\n            }\n          ]\n        },\n        \"ipv6\": {\n          \"ipAddress\": [\n            {\n              \"privateIpAddress\": \"fd00:db8:1::4\",\n              \"publicIpAddress\": \"2001:db8:10::4\"\n            }\n          ]\n        },\n        \"macAddress\": \"000D3A36DDED\"\n      }\n    ]\n  }\n}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/instance?api-version=2025-04-07"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
 "status": 200
 }
 ],

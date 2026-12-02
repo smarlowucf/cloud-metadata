@@ -66,8 +66,6 @@ PROVIDER_SPECIFIC_KEYS = {
 UNAVAILABLE = {
     # EC2 has no private IPv6 address
     "amazon": {"private-ipv6"},
-    # marketplace images have an empty image ID
-    "microsoft": {"image-id"},
     # IMDS exposes no public addresses
     "oracle": {"public-ipv4", "public-ipv6"},
     # nothing in the metadata says if an IPv6 address is public or private

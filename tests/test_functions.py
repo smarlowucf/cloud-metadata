@@ -177,3 +177,62 @@ def test_first_ipv6_works_on_a_string_in_expressions():
 def test_ipv6_private_and_public_read_bracketed_text():
     assert functions.ipv6_private('["fd20::1/96"]') == "fd20::1"
     assert functions.ipv6_public("[2600:1900::5]") == "2600:1900::5"
+
+
+REFERENCE = {
+    "publisher": "canonical",
+    "offer": "ubuntu",
+    "sku": "22_04",
+    "version": "latest",
+    "exactVersion": "22.04.1",
+}
+
+
+def test_image_urn_uses_the_exact_version():
+    assert functions.image_urn(REFERENCE) == "canonical:ubuntu:22_04:22.04.1"
+
+
+@pytest.mark.parametrize("exact", ["", None, " ", 1, "missing"])
+def test_image_urn_falls_back_to_the_version(exact):
+    reference = {**REFERENCE, "exactVersion": exact}
+    if exact == "missing":
+        del reference["exactVersion"]
+    assert functions.image_urn(reference) == "canonical:ubuntu:22_04:latest"
+
+
+@pytest.mark.parametrize("field", ["publisher", "offer", "sku"])
+@pytest.mark.parametrize("bad", ["", "  ", None, 1, ["x"], "missing"])
+def test_image_urn_needs_every_part(field, bad):
+    reference = {**REFERENCE, field: bad}
+    if bad == "missing":
+        del reference[field]
+    assert functions.image_urn(reference) is None
+
+
+def test_image_urn_needs_some_version():
+    reference = {**REFERENCE, "exactVersion": "", "version": ""}
+    assert functions.image_urn(reference) is None
+
+
+def test_image_urn_of_nothing_or_an_empty_object_is_none():
+    assert functions.image_urn(None) is None
+    assert functions.image_urn({}) is None
+
+
+def test_image_urn_strips_white_space_and_keeps_case():
+    reference = {**REFERENCE, "publisher": " Canonical\n", "sku": "22_04-LTS"}
+    assert functions.image_urn(reference) == "Canonical:ubuntu:22_04-LTS:22.04.1"
+
+
+def test_image_urn_in_expressions():
+    assert (
+        search("image_urn(ref)", {"ref": REFERENCE}) == "canonical:ubuntu:22_04:22.04.1"
+    )
+    assert search("image_urn(ref)", {}) is None
+    assert search("id || image_urn(ref)", {"id": "/x/y", "ref": REFERENCE}) == "/x/y"
+    assert search("id || image_urn(ref)", {"id": "", "ref": REFERENCE}) is not None
+
+
+def test_image_urn_rejects_other_types_in_expressions():
+    with pytest.raises(jmespath.exceptions.JMESPathError):
+        search("image_urn(@)", "text")

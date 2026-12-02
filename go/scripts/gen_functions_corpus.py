@@ -142,6 +142,39 @@ def address_functions() -> None:
             add(f"{name}(@)", f"fd00::1{sep}2408::1")
 
 
+IMAGE_PARTS = ("publisher", "offer", "sku", "version", "exactVersion")
+IMAGE_VALUES = ("canonical", "", " ", " Padded\n", "22.04.1", None, 1, True, ["x"], {})
+
+
+def image_urn_cases() -> None:
+    """``image_urn`` on complete, partial and odd image references."""
+    full = {
+        "publisher": "canonical",
+        "offer": "ubuntu",
+        "sku": "22_04",
+        "version": "latest",
+        "exactVersion": "22.04.1",
+    }
+    add("image_urn(@)", full)
+    add("image_urn(@)", {})
+    add("image_urn(@)", None)
+    add("image_urn(x)", {})
+    add("image_urn(x)", {"x": full})
+    add("image_urn()", {})
+    for bad in ("text", 1, 1.5, True, [], [full]):
+        add("image_urn(@)", bad)
+    for part in IMAGE_PARTS:
+        for value in IMAGE_VALUES:
+            add("image_urn(@)", {**full, part: value})
+        missing = dict(full)
+        del missing[part]
+        add("image_urn(@)", missing)
+    add("image_urn(@)", {**full, "exactVersion": "", "version": ""})
+    add("id || image_urn(ref)", {"id": "/x", "ref": full})
+    add("id || image_urn(ref)", {"id": "", "ref": full})
+    add("id || image_urn(ref)", {"id": "", "ref": {**full, "sku": ""}})
+
+
 def fuzz(seed: int, count: int) -> None:
     """Random text, and addresses near the private and public ranges."""
     # A fixed seed makes the corpus reproducible. It is not used for security.
@@ -232,6 +265,8 @@ DIALECT = {
         "compute.vmId", "network.interface[0].ipv4.ipAddress[0].privateIpAddress",
         "compute.tagsList", "compute.tagsList[*].name", "length(network.interface)",
         "compute.zone", "compute.osProfile", "to_number(compute.platformFaultDomain)",
+        "image_urn(compute.storageProfile.imageReference)",
+        "compute.storageProfile.imageReference.id || image_urn(compute.storageProfile.imageReference)",
     ],
 }  # fmt: skip
 
@@ -292,6 +327,7 @@ def build() -> str:
     dialect_expressions()
     string_functions()
     address_functions()
+    image_urn_cases()
     fuzz(seed=20260101, count=250)
     return json.dumps(CASES, separators=(",", ":"), ensure_ascii=True) + "\n"
 

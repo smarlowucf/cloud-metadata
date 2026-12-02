@@ -136,6 +136,46 @@ func IPv6Private(value any) any { return firstIn(value, &ipv6Private) }
 // in value, or nil.
 func IPv6Public(value any) any { return firstIn(value, &ipv6Public) }
 
+// ImageURN returns the publisher:offer:sku:version URN of an Azure Marketplace
+// image, from the instance's imageReference object. The version is
+// exactVersion if that is set, otherwise version. It returns nil if any part
+// is absent, empty or not a string.
+func ImageURN(reference map[string]any) any {
+	text := func(fields ...string) (string, bool) {
+		for _, field := range fields {
+			if value, ok := reference[field].(string); ok && pycompat.Strip(value) != "" {
+				return pycompat.Strip(value), true
+			}
+		}
+		return "", false
+	}
+	var parts []string
+	for _, fields := range [][]string{{"publisher"}, {"offer"}, {"sku"}, {"exactVersion", "version"}} {
+		part, ok := text(fields...)
+		if !ok {
+			return nil
+		}
+		parts = append(parts, part)
+	}
+	return strings.Join(parts, ":")
+}
+
+func imageURNFunc() jpfunctions.FunctionEntry {
+	return jpfunctions.FunctionEntry{
+		Name:      "image_urn",
+		Arguments: []jpfunctions.ArgSpec{{Types: []jpfunctions.JpType{jpfunctions.JpAny}}},
+		Handler: func(args []any) (any, error) {
+			switch v := args[0].(type) {
+			case nil:
+				return nil, nil
+			case map[string]any:
+				return ImageURN(v), nil
+			}
+			return nil, fmt.Errorf("invalid type for image_urn: %v, expected object or null", args[0])
+		},
+	}
+}
+
 // The library has no null argument type, so each function takes any value and
 // checks for itself. A null is allowed and returns null, like the Python
 // signatures that accept "null".
@@ -272,6 +312,7 @@ func Entries(orders pycompat.Orders) []jpfunctions.FunctionEntry {
 		addressFunc("first_ipv6", FirstIPv6),
 		addressFunc("ipv6_private", IPv6Private),
 		addressFunc("ipv6_public", IPv6Public),
+		imageURNFunc(),
 	}
 }
 

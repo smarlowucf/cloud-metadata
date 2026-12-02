@@ -17,17 +17,23 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+import json
+from pathlib import Path
+
 import pytest
 
 from cloud_metadata import detect, engine, registry
 from cloud_metadata.errors import KeyNotAvailable, MetadataUnavailable
 from cloud_metadata.providers._spec import STANDARD_KEYS
 
+FIXTURES = Path(__file__).parents[1] / "fixtures" / "microsoft"
+
 SPEC = registry.get_spec("microsoft")
 
 V4 = "http://169.254.169.254"
 V6 = "http://[::ffff:169.254.169.254]"
-PATH = "/metadata/instance?api-version=2021-02-01"
+PATH = "/metadata/instance?api-version=2025-04-07"
+PROBE_PATH = "/metadata/instance?api-version=2021-02-01"
 
 EXPECTED = {
     "instance-id": "02aab8a4-74ef-476e-8182-f6d2ba4166a6",
@@ -40,6 +46,7 @@ EXPECTED = {
     "public-ipv6": "2001:db8:10::4",
     "ipv6": "fd00:db8:1::4",
     "hostname": "examplevmname",
+    "image-id": "canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202401010",
 }
 
 
@@ -55,7 +62,7 @@ def test_standard_keys_resolve(azure, key, value):
 
 
 def test_all_standard_keys_are_mapped():
-    assert set(SPEC.keys) == {*EXPECTED, "image-id"}
+    assert set(SPEC.keys) == set(EXPECTED)
     assert set(SPEC.keys) == set(STANDARD_KEYS)
 
 
@@ -70,7 +77,23 @@ def test_document_is_fetched_once_for_all_keys(azure):
     assert azure.count() == 1
 
 
-def test_marketplace_image_has_no_image_id(azure):
+def test_marketplace_image_id_is_the_urn_with_the_exact_version(azure):
+    assert engine.resolve(SPEC, "image-id") == EXPECTED["image-id"]
+
+
+def test_marketplace_image_id_falls_back_to_the_version(imds):
+    instance = json.loads((FIXTURES / "instance.json").read_text(encoding="utf-8"))
+    instance["compute"]["storageProfile"]["imageReference"]["exactVersion"] = ""
+    imds.add("GET", V4 + PATH, json.dumps(instance))
+    assert engine.resolve(SPEC, "image-id") == (
+        "canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:latest"
+    )
+
+
+def test_image_without_id_or_complete_reference_has_no_image_id(imds):
+    instance = json.loads((FIXTURES / "instance.json").read_text(encoding="utf-8"))
+    instance["compute"]["storageProfile"]["imageReference"]["sku"] = ""
+    imds.add("GET", V4 + PATH, json.dumps(instance))
     with pytest.raises(KeyNotAvailable, match="image-id"):
         engine.resolve(SPEC, "image-id")
 
@@ -100,7 +123,9 @@ def test_missing_header_response_is_metadata_unavailable(imds):
         engine.resolve(SPEC, "region")
 
 
-def test_detected_through_probe(azure):
+def test_detected_through_probe(imds):
+    # The probe stays on the old API version. It only confirms the service.
+    imds.add_fixture("GET", V4 + PROBE_PATH, "microsoft", "instance.json")
     assert detect.check_imds(SPEC) is True
 
 

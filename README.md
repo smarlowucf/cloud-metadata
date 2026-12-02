@@ -137,8 +137,11 @@ Known gaps:
   mapped on AWS only, so it is not a standard key. The other clouds have no
   such field in their metadata. `cloud-metadata keys` lists it after the
   standard keys on AWS.
-- **Azure:** `image-id` is only set for images that are addressed by resource
-  ID (custom and gallery images). Marketplace images have an empty value.
+- **Azure:** `image-id` is the resource ID for images that are addressed by
+  one (custom and gallery images). For Marketplace images it is the URN
+  `publisher:offer:sku:version`, with the real version from `exactVersion`
+  (or `version`, which may be `latest`, if that is empty). It is unavailable
+  if the image has neither. `latest` can name different images over time.
 - **Azure and Google:** `zone` is empty on instances that are not in a zone.
 - **Alibaba:** `public-ipv4` is the public address of the primary network
   interface. An attached Elastic IP (`eipv4`) is not mapped.

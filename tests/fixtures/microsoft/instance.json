@@ -19,7 +19,10 @@
         "offer": "0001-com-ubuntu-server-jammy",
         "publisher": "canonical",
         "sku": "22_04-lts-gen2",
-        "version": "latest"
+        "version": "latest",
+        "communityGalleryImageId": "",
+        "sharedGalleryImageId": "",
+        "exactVersion": "22.04.202401010"
       }
     },
     "subscriptionId": "00000000-0000-0000-0000-000000000000",
