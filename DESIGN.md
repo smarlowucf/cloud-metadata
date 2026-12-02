@@ -496,13 +496,13 @@ The commit-level breakdown, with one pull request per phase, is in
 `go/` is a Go implementation of the command line tool, for minimal container
 images that have no Python interpreter. It covers the CLI only: `get`,
 `provider`, `keys`, `query` and `raw`, with the same exit codes. There is no
-Go library API and no `register()`. The container image and the RPM are not
-done yet.
+Go library API and no `register()`. The RPM is not done yet.
 
 ### Layout
 
 ```
 go/
+  Containerfile          the container image (see "Container image")
   cmd/cloud-metadata/    main
   internal/
     cli/        argument parsing and help text (argparse's), commands, exit codes
@@ -598,4 +598,54 @@ JMESPath library works differently from the Python one:
   platforms without a Unix terminal.
 - **Timeouts.** `--timeout` limits a whole request in Go. In Python it limits
   each socket operation.
+
+### Container image
+
+`go/Containerfile` builds a minimal image: a Go builder stage, then the static
+binary on `registry.suse.com/bci/bci-micro:15.7`, which SUSE describes as the
+image for deploying static binaries. The build context is `go/`:
+
+```
+podman build -t cloud-metadata -f go/Containerfile go
+podman run --rm --network host cloud-metadata provider
+```
+
+- The builder is `registry.suse.com/bci/golang:1.27`, the Go version that the
+  tests ran with. Both images are build arguments (`GO_IMAGE`, `BASE_IMAGE`).
+  The tags were checked against the registry's tag list.
+- The build uses the Go from the builder image (`GOTOOLCHAIN=local`), a
+  read-only module cache check (`-mod=readonly`) and `CGO_ENABLED=0`. It fails
+  if the binary needs a libc, because the final image has none.
+- The binary is the same for a given source tree: building it from the full
+  tree and from the context that `.dockerignore` leaves gave the same SHA-256.
+- The image runs as the numeric user `65534`, which needs no entry in
+  `/etc/passwd`. The DMI files that detection reads are mode 0444 in the
+  kernel, as far as the kernel source shows (not checked on a machine with
+  DMI), and the metadata services need no privileges.
+- The entry point is `/usr/bin/cloud-metadata`, and the default argument is
+  `--help`.
+
+What a container needs:
+
+- **AWS.** With IMDSv2 and a hop limit of 1, the token response does not reach
+  a container on a bridge network, and the request times out. The tool says so
+  in its error message. Set `HttpPutResponseHopLimit` to 2 on the instance,
+  allow IMDSv1, or use host networking.
+- **Detection.** It reads `/sys/class/dmi/id`, so the container must see the
+  host's sysfs. If it does not, detection probes each provider's metadata
+  service in turn, and every failed probe waits for the timeout. Set
+  `--provider` or `CLOUD_METADATA_PROVIDER` where the cloud is known.
+- **No `dmidecode`.** The image does not have it, so that last detection step
+  does nothing.
+- **No proxy.** Proxy variables are ignored, as in the Python tool.
+
+**Not verified.** There is no container runtime on the machine that this was
+written on, so the image has not been built or run. What was checked: the
+stages' commands ran on a copy of the build context, the resulting binary is
+static, and it ran correctly in a root directory that holds nothing but the
+binary and a DMI file (no libc, no `/etc`). Not checked: the builder and base
+image names beyond the registry's tag list, `ldd` in the builder image, whether
+the DMI files are visible and readable inside a container, and behaviour on a
+real cloud. Build the image, run `provider` and `get region` on each cloud, and
+fix what turns up before relying on it.
 
