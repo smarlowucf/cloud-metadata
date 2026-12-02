@@ -54,9 +54,12 @@ left out for a key that returns the whole document.
 import json
 from importlib import resources
 from importlib.resources.abc import Traversable
-from typing import Any
+from typing import TYPE_CHECKING, Any, cast
 
 from cloud_metadata.providers._spec import Auth, Document, Probe, ProviderSpec
+
+if TYPE_CHECKING:
+    from typing import Literal
 
 _INDEX = "index.json"
 
@@ -150,7 +153,10 @@ def _documents(value: object, where: str) -> dict[str, Document]:
             raise ValueError(msg)
         documents[name] = Document(
             path=_string(data["path"], f"{here}.path"),
-            format=_string(data["format"], f"{here}.format"),  # type: ignore[arg-type]
+            # Not checked here: ProviderSpec validates the format when it is built.
+            format=cast(
+                "Literal['json', 'text']", _string(data["format"], f"{here}.format")
+            ),
             params=_string_map(data.get("params", {}), f"{here}.params"),
         )
     return documents
