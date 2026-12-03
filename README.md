@@ -122,8 +122,39 @@ On AWS, a container needs an IMDS hop limit of 2 or host networking.
 
 ### SUSE distributions
 
-Install the `python3*-cloud-metadata` package for your Python flavour, or the
-`cloud-metadata` package for the Go binary. See [Packaging](#packaging).
+RPM packages are built on OBS in the
+[Cloud:Tools:CI](https://build.opensuse.org/project/show/Cloud:Tools:CI)
+project. Add the repository for your distribution, then install either the Go
+binary (`cloud-metadata`) or the Python package (`python3*-cloud-metadata`).
+The two packages install the same `/usr/bin/cloud-metadata`, so install only
+one of them. See [Packaging](#packaging).
+
+openSUSE Tumbleweed:
+
+```
+zypper addrepo https://download.opensuse.org/repositories/Cloud:Tools:CI/openSUSE_Tumbleweed/Cloud:Tools:CI.repo
+zypper refresh
+zypper install cloud-metadata            # Go binary
+zypper install python313-cloud-metadata  # or the Python package (also python314)
+```
+
+openSUSE Leap 16.0:
+
+```
+zypper addrepo https://download.opensuse.org/repositories/Cloud:Tools:CI/16.0/Cloud:Tools:CI.repo
+zypper refresh
+zypper install cloud-metadata            # Go binary
+zypper install python313-cloud-metadata  # or the Python package
+```
+
+SUSE Linux Enterprise Server 15 SP7:
+
+```
+zypper addrepo https://download.opensuse.org/repositories/Cloud:Tools:CI/SLE_15_SP7/Cloud:Tools:CI.repo
+zypper refresh
+zypper install cloud-metadata            # Go binary
+zypper install python311-cloud-metadata  # or the Python package
+```
 
 ## Command line
 
@@ -246,9 +277,12 @@ The detection code is ported from
   documentation, not captured from instances.
 - **Go container image:** it has not been built or run yet, because the
   machine it was written on has no container runtime.
-- **RPM specs:** neither `python-cloud-metadata.spec` nor
-  `cloud-metadata.spec` has been built or linted yet. Build them with
-  `osc build` and run `rpmlint` on the results before relying on them.
+- **RPM specs:** `python-cloud-metadata.spec` and `cloud-metadata.spec` are
+  being built on OBS in
+  [Cloud:Tools:CI](https://build.opensuse.org/package/show/Cloud:Tools:CI/python-cloud-metadata)
+  ([Go version](https://build.opensuse.org/package/show/Cloud:Tools:CI/cloud-metadata)).
+  They have not been through a release yet. Check the build results there and
+  run `rpmlint` on the packages before relying on them.
 - **Releases:** there are no tagged releases yet, so install from a checkout
   until there are.
 
