@@ -53,7 +53,9 @@ tar -xf %{SOURCE1} -C go
 cd go
 # Only the Go from the build host, and only the vendored modules.
 export GOTOOLCHAIN=local GOFLAGS=-mod=vendor GOCACHE=$PWD/.gocache CGO_ENABLED=0
-go build -buildmode=pie -trimpath -buildvcs=false -o cloud-metadata ./cmd/cloud-metadata
+go build -buildmode=pie -trimpath -buildvcs=false \
+    -ldflags "-X github.com/smarlowucf/cloud-metadata/go/internal/cli.Version=%{version}" \
+    -o cloud-metadata ./cmd/cloud-metadata
 
 %install
 install -D -m 0755 go/cloud-metadata %{buildroot}%{_bindir}/cloud-metadata

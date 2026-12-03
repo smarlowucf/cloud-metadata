@@ -24,6 +24,7 @@ import sys
 
 import pytest
 
+import cloud_metadata
 from cloud_metadata import cli, registry
 from cloud_metadata.providers._spec import Document, Probe, ProviderSpec
 
@@ -118,6 +119,29 @@ def test_help_lists_commands(capsys):
     out = capsys.readouterr().out
     assert "provider" in out
     assert "keys" in out
+
+
+def test_version_prints_the_package_version_on_stdout(capsys):
+    with pytest.raises(SystemExit) as info:
+        cli.main(["--version"])
+    assert info.value.code == 0
+    captured = capsys.readouterr()
+    assert captured.out == f"cloud-metadata {cloud_metadata.__version__}\n"
+    assert captured.err == ""
+
+
+def test_version_needs_no_command_and_no_network(imds, capsys):
+    with pytest.raises(SystemExit) as info:
+        cli.main(["--vers"])
+    assert info.value.code == 0
+    assert capsys.readouterr().out.startswith("cloud-metadata ")
+    assert imds.calls == []
+
+
+def test_help_mentions_version(capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+    assert "--version" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize(

@@ -164,6 +164,7 @@ cloud-metadata provider [--timeout N]
 cloud-metadata keys [--provider P] [--timeout N]
 cloud-metadata query '<jmespath>' [--document NAME] [--provider P] [--timeout N]
 cloud-metadata raw [--document NAME] [--provider P] [--timeout N]
+cloud-metadata --version
 ```
 
 - `get` prints one standard key.
@@ -172,6 +173,8 @@ cloud-metadata raw [--document NAME] [--provider P] [--timeout N]
 - `query` evaluates a JMESPath expression against a metadata document. `raw`
   prints the document unchanged.
 - `--provider` skips detection. `--timeout` is in seconds (default 2).
+- `--version` prints the version, for example `cloud-metadata 1.0.0`. The
+  Python and Go tools report the same version for the same release.
 
 Strings are printed as they are. Other values from `query` and `raw` are
 printed as JSON. Messages go to stderr.

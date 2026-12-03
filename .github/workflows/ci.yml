@@ -98,6 +98,7 @@ jobs:
       - name: Smoke test
         run: |
           docker run --rm cloud-metadata --help
+          test "$(docker run --rm cloud-metadata --version)" = "cloud-metadata $(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/cloud_metadata/__init__.py)"
           docker run --rm cloud-metadata keys --provider oracle
           # An unmapped key is exit status 3, and an unknown provider is 2.
           status=0

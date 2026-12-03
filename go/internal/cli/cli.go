@@ -82,8 +82,8 @@ func ExitCode(err error) int {
 func (a *App) Run(args []string) int {
 	p, usage := parse(args)
 	if usage != nil {
-		if usage.help != "" {
-			fmt.Fprint(a.Stdout, usage.help)
+		if usage.output != "" {
+			fmt.Fprint(a.Stdout, usage.output)
 			return ExitOK
 		}
 		fmt.Fprintf(a.Stderr, "%s\n%s: error: %s\n", usage.usage, usage.prog, usage.message)

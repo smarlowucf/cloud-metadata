@@ -63,13 +63,13 @@ type parsed struct {
 	document   *string
 }
 
-// usageError is bad usage. help is set when the user asked for help, which
-// is not an error.
+// usageError is bad usage. output is set when the user asked for help or the
+// version, which is not an error.
 type usageError struct {
 	usage   string // the usage line to show
 	prog    string // the program name that reports the error
 	message string
-	help    string // if not empty, print this on stdout and exit 0
+	output  string // if not empty, print this on stdout and exit 0
 }
 
 func (e *usageError) Error() string { return e.message }
@@ -94,7 +94,7 @@ func (c command) usage() string {
 }
 
 func topUsage() string {
-	return formatUsage("cloud-metadata", []string{"[-h]"}, []string{"COMMAND ..."}, textWidth())
+	return formatUsage("cloud-metadata", []string{"[-h]", "[--version]"}, []string{"COMMAND ..."}, textWidth())
 }
 
 func topHelp() string {
@@ -104,7 +104,10 @@ func topHelp() string {
 	}
 	sections := []helpSection{
 		{"positional arguments", entries},
-		{"options", []helpEntry{{invocation: "-h, --help", help: "show this help message and exit", indent: 2}}},
+		{"options", []helpEntry{
+			{invocation: "-h, --help", help: "show this help message and exit", indent: 2},
+			{invocation: "--version", help: "show program's version number and exit", indent: 2},
+		}},
 	}
 	return topUsage() + "\n\n" + strings.Join(wrapWords(description, textWidth()), "\n") + "\n\n" +
 		formatSections(sections, textWidth())
@@ -130,6 +133,9 @@ func (c command) helpText() string {
 	return c.usage() + "\n\n" + strings.Join(wrapWords(c.help, textWidth()), "\n") + "\n\n" +
 		formatSections(sections, textWidth())
 }
+
+// topOptions are the long options that come before the command.
+var topOptions = []option{{"--help", false}, {"--version", false}}
 
 // option is a long option of a command.
 type option struct {
@@ -225,13 +231,16 @@ func topFail(format string, args ...any) *usageError {
 func parse(args []string) (*parsed, *usageError) {
 	var extras []string
 	rest := args
-	// Options before the command: only --help exists there.
+	// Options before the command: only --help and --version exist there.
 	for len(rest) > 0 && isOptionLike(rest[0]) {
 		if rest[0] == "-h" {
-			return nil, &usageError{help: topHelp()}
+			return nil, &usageError{output: topHelp()}
 		}
-		if o, ok, _ := matchOption([]option{{"--help", false}}, rest[0]); ok && o.name == "--help" {
-			return nil, &usageError{help: topHelp()}
+		if o, ok, _ := matchOption(topOptions, rest[0]); ok {
+			if o.name == "--version" {
+				return nil, &usageError{output: versionText()}
+			}
+			return nil, &usageError{output: topHelp()}
 		}
 		extras = append(extras, rest[0])
 		rest = rest[1:]
@@ -287,7 +296,7 @@ func (c command) parse(args []string) (*parsed, []string, *usageError) {
 			}
 			i = len(args)
 		case arg == "-h":
-			return nil, nil, &usageError{help: c.helpText()}
+			return nil, nil, &usageError{output: c.helpText()}
 		case !isOptionLike(arg):
 			positional(arg)
 		default:
@@ -300,7 +309,7 @@ func (c command) parse(args []string) (*parsed, []string, *usageError) {
 				continue
 			}
 			if o.name == "--help" {
-				return nil, nil, &usageError{help: c.helpText()}
+				return nil, nil, &usageError{output: c.helpText()}
 			}
 			value, hasValue := "", false
 			if _, v, found := strings.Cut(arg, "="); found {

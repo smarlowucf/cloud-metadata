@@ -263,7 +263,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw')\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw')\n",
 "stdout": ""
 },
 {
@@ -275,7 +275,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: '' (choose from 'get', 'provider', 'keys', 'query', 'raw')\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: '' (choose from 'get', 'provider', 'keys', 'query', 'raw')\n",
 "stdout": ""
 },
 {
@@ -291,7 +291,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: b\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: b\n",
 "stdout": ""
 },
 {
@@ -394,7 +394,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --bogus\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --bogus\n",
 "stdout": ""
 },
 {
@@ -406,7 +406,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: the following arguments are required: COMMAND\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: the following arguments are required: COMMAND\n",
 "stdout": ""
 },
 {
@@ -420,7 +420,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --bogus\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --bogus\n",
 "stdout": ""
 },
 {
@@ -436,7 +436,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --document x\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --document x\n",
 "stdout": ""
 },
 {
@@ -463,7 +463,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: -z\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: -z\n",
 "stdout": ""
 },
 {
@@ -479,7 +479,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --provider google\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --provider google\n",
 "stdout": ""
 },
 {
@@ -495,7 +495,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --provider google\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --provider google\n",
 "stdout": ""
 },
 {
@@ -527,7 +527,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --provider google\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --provider google\n",
 "stdout": ""
 },
 {
@@ -542,7 +542,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: -- --provider google\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: -- --provider google\n",
 "stdout": ""
 },
 {
@@ -557,7 +557,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --\n",
 "stdout": ""
 },
 {
@@ -572,7 +572,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: google\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: google\n",
 "stdout": ""
 },
 {
@@ -604,7 +604,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --provider nope\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --provider nope\n",
 "stdout": ""
 },
 {
@@ -647,7 +647,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n\noptions:\n  -h, --help  show this help message and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
 },
 {
 "args": [
@@ -659,7 +659,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n\noptions:\n  -h, --help  show this help message and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
 },
 {
 "args": [
@@ -671,7 +671,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n\noptions:\n  -h, --help  show this help message and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
 },
 {
 "args": [
@@ -792,7 +792,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: foo -- bar\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: foo -- bar\n",
 "stdout": ""
 },
 {
@@ -806,7 +806,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: -- foo\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: -- foo\n",
 "stdout": ""
 },
 {
@@ -823,7 +823,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: -- --provider google\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: -- --provider google\n",
 "stdout": ""
 },
 {
@@ -838,7 +838,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: b\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: b\n",
 "stdout": ""
 },
 {
@@ -853,7 +853,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: b\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: b\n",
 "stdout": ""
 },
 {
@@ -897,7 +897,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: extra --bogus more\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: extra --bogus more\n",
 "stdout": ""
 },
 {
@@ -1126,7 +1126,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: unrecognized arguments: extra\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: extra\n",
 "stdout": ""
 },
 {
@@ -1139,7 +1139,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] COMMAND ...\n\nPrint instance metadata in the same way on every public\ncloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for\n              example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider\n              supports\n    query     evaluate a JMESPath expression against a\n              metadata document\n    raw       print a metadata document without evaluating\n              anything\n\noptions:\n  -h, --help  show this help message and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public\ncloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for\n              example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider\n              supports\n    query     evaluate a JMESPath expression against a\n              metadata document\n    raw       print a metadata document without evaluating\n              anything\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
 },
 {
 "args": [
@@ -1151,7 +1151,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] COMMAND ...\n\nPrint instance metadata in the same\nway on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a\n              standard key, for\n              example private-ipv4\n    provider  print the detected cloud\n              provider\n    keys      print the standard keys\n              the provider supports\n    query     evaluate a JMESPath\n              expression against a\n              metadata document\n    raw       print a metadata\n              document without\n              evaluating anything\n\noptions:\n  -h, --help  show this help message\n              and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version]\n                      COMMAND ...\n\nPrint instance metadata in the same\nway on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a\n              standard key, for\n              example private-ipv4\n    provider  print the detected cloud\n              provider\n    keys      print the standard keys\n              the provider supports\n    query     evaluate a JMESPath\n              expression against a\n              metadata document\n    raw       print a metadata\n              document without\n              evaluating anything\n\noptions:\n  -h, --help  show this help message\n              and exit\n  --version   show program's version\n              number and exit\n"
 },
 {
 "args": [
@@ -1163,7 +1163,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata\n       [-h] COMMAND ...\n\nPrint instance metadata\nin the same way on\nevery public cloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the value of\n    a standard key, for\n    example private-\n    ipv4\n    provider\n    print the detected\n    cloud provider\n    keys\n    print the standard\n    keys the provider\n    supports\n    query\n    evaluate a JMESPath\n    expression against\n    a metadata document\n    raw\n    print a metadata\n    document without\n    evaluating anything\n\noptions:\n  -h, --help\n    show this help\n    message and exit\n"
+"stdout": "usage: cloud-metadata\n       [-h] [--version]\n       COMMAND ...\n\nPrint instance metadata\nin the same way on\nevery public cloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the value of\n    a standard key, for\n    example private-\n    ipv4\n    provider\n    print the detected\n    cloud provider\n    keys\n    print the standard\n    keys the provider\n    supports\n    query\n    evaluate a JMESPath\n    expression against\n    a metadata document\n    raw\n    print a metadata\n    document without\n    evaluating anything\n\noptions:\n  -h, --help\n    show this help\n    message and exit\n  --version\n    show program's\n    version number and\n    exit\n"
 },
 {
 "args": [
@@ -1175,7 +1175,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata\n       [-h]\n       COMMAND ...\n\nPrint\ninstance\nmetadata in\nthe same\nway on\nevery\npublic\ncloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the\n    value of a\n    standard\n    key, for\n    example\n    private-\n    ipv4\n    provider\n    print the\n    detected\n    cloud\n    provider\n    keys\n    print the\n    standard\n    keys the\n    provider\n    supports\n    query\n    evaluate a\n    JMESPath\n    expression\n    against a\n    metadata\n    document\n    raw\n    print a\n    metadata\n    document\n    without\n    evaluating\n    anything\n\noptions:\n  -h, --help\n    show this\n    help\n    message and\n    exit\n"
+"stdout": "usage: cloud-metadata\n       [-h]\n       [--version]\n       COMMAND ...\n\nPrint\ninstance\nmetadata in\nthe same\nway on\nevery\npublic\ncloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the\n    value of a\n    standard\n    key, for\n    example\n    private-\n    ipv4\n    provider\n    print the\n    detected\n    cloud\n    provider\n    keys\n    print the\n    standard\n    keys the\n    provider\n    supports\n    query\n    evaluate a\n    JMESPath\n    expression\n    against a\n    metadata\n    document\n    raw\n    print a\n    metadata\n    document\n    without\n    evaluating\n    anything\n\noptions:\n  -h, --help\n    show this\n    help\n    message and\n    exit\n  --version\n    show\n    program's\n    version\n    number and\n    exit\n"
 },
 {
 "args": [
@@ -1493,7 +1493,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h]\n                      COMMAND ...\ncloud-metadata: error: the following arguments are required: COMMAND\n",
+"stderr": "usage: cloud-metadata [-h]\n                      [--version]\n                      COMMAND ...\ncloud-metadata: error: the following arguments are required: COMMAND\n",
 "stdout": ""
 },
 {
@@ -1505,7 +1505,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata\n       [-h]\n       COMMAND ...\ncloud-metadata: error: the following arguments are required: COMMAND\n",
+"stderr": "usage: cloud-metadata\n       [-h]\n       [--version]\n       COMMAND ...\ncloud-metadata: error: the following arguments are required: COMMAND\n",
 "stdout": ""
 },
 {
@@ -1517,7 +1517,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw')\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw')\n",
 "stdout": ""
 },
 {
@@ -1529,7 +1529,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h]\n                      COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw')\n",
+"stderr": "usage: cloud-metadata [-h]\n                      [--version]\n                      COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw')\n",
 "stdout": ""
 },
 {
@@ -1539,7 +1539,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] COMMAND ...\ncloud-metadata: error: the following arguments are required: COMMAND\n",
+"stderr": "usage: cloud-metadata [-h] [--version]\n                      COMMAND ...\ncloud-metadata: error: the following arguments are required: COMMAND\n",
 "stdout": ""
 },
 {

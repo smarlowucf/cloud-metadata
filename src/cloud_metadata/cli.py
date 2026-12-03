@@ -135,6 +135,11 @@ def build_parser() -> argparse.ArgumentParser:
         prog=PROG,
         description="Print instance metadata in the same way on every public cloud.",
     )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"{PROG} {cm.__version__}",
+    )
     commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
     handlers: dict[str, Callable[[argparse.Namespace], int]] = {
         "get": _get,

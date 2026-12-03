@@ -43,9 +43,14 @@ go-race:
 go-vuln:
 	cd go && govulncheck ./...
 
+# The Go binary reports the version of the Python package, which
+# bump-my-version keeps up to date.
+VERSION ?= $(shell sed -n 's/^__version__ = "\(.*\)"$$/\1/p' src/cloud_metadata/__init__.py)
+GO_VERSION_FLAG = -X github.com/smarlowucf/cloud-metadata/go/internal/cli.Version=$(VERSION)
+
 # A static binary, like the one in the container image.
 go-build:
-	cd go && CGO_ENABLED=0 $(GO) build -trimpath -buildvcs=false -ldflags "-s -w" -o ../dist/cloud-metadata ./cmd/cloud-metadata
+	cd go && CGO_ENABLED=0 $(GO) build -trimpath -buildvcs=false -ldflags "-s -w $(GO_VERSION_FLAG)" -o ../dist/cloud-metadata ./cmd/cloud-metadata
 
 go-check: go-fmt go-vet go-test
 
@@ -56,7 +61,7 @@ IMAGE_TOOL ?= $(shell command -v podman || command -v docker)
 
 image:
 	@test -n "$(IMAGE_TOOL)" || { echo "image needs podman or docker" >&2; exit 1; }
-	$(IMAGE_TOOL) build -t cloud-metadata -f go/Containerfile go
+	$(IMAGE_TOOL) build --build-arg VERSION=$(VERSION) -t cloud-metadata -f go/Containerfile go
 
 rpm-sources:
 	go/scripts/make-rpm-sources.sh dist
