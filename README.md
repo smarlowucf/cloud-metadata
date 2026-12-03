@@ -1,29 +1,99 @@
 # cloud-metadata
 
-One command and one Python API that return the same standard instance
-metadata (instance ID, region, IP address, and so on) on every supported
-public cloud. The cloud is detected automatically.
+[![CI](https://github.com/smarlowucf/cloud-metadata/actions/workflows/ci.yml/badge.svg)](https://github.com/smarlowucf/cloud-metadata/actions/workflows/ci.yml)
+[![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+
+**One metadata tool for every cloud. Same command, same keys, same exit
+codes.**
+
+If you run workloads on more than one cloud, you know the problem: AWS, Azure,
+Google Cloud, Oracle Cloud and Alibaba Cloud each expose instance metadata
+through a different URL, different headers, a different token scheme and a
+different JSON layout. Every script that needs the region or the private IP
+address ends up with a branch per cloud.
+
+`cloud-metadata` removes those branches. It detects the cloud it is running
+on and returns the same standard keys with the same syntax everywhere:
 
 ```
 $ cloud-metadata provider
 amazon
-$ cloud-metadata get private-ipv4
-10.0.1.25
 $ cloud-metadata get region
 eu-central-1
+$ cloud-metadata get private-ipv4
+10.0.1.25
+$ cloud-metadata keys
+instance-id
+instance-type
+region
+zone
+...
 ```
 
-Supported clouds:
+The identical script gives you the identical answer on an EC2 instance, an
+Azure VM, a Compute Engine VM, an OCI instance or an Alibaba ECS instance:
 
-| Provider name | Cloud |
-|---|---|
-| `amazon` | AWS EC2 |
-| `microsoft` | Azure |
-| `google` | Google Compute Engine |
-| `oracle` | Oracle Cloud Infrastructure |
-| `alibaba` | Alibaba Cloud ECS |
+```
+region=$(cloud-metadata get region) || exit 1
+```
+
+*The output above is example output, not a recording.*
+
+## Why use it instead of curl?
+
+- **Built for multi-cloud.** One command and one Python API cover five clouds.
+  Your provisioning scripts, health checks, log shippers and agents need no
+  per-cloud code.
+- **Auto-detection.** It reads the DMI data, confirms it against the
+  metadata service and falls back to probing. You can also set
+  `CLOUD_METADATA_PROVIDER` when you know the cloud.
+- **The protocol details are handled.** That means the session tokens that AWS
+  (IMDSv2) and Alibaba use and the request headers that Azure, Google and
+  Oracle require. Metadata requests
+  never go through a proxy from the environment.
+- **Standard keys.** `instance-id`, `region`, `zone`, `private-ipv4`,
+  `public-ipv6` and so on mean the same on every cloud.
+- **Escape hatch.** When a standard key is not enough, `query` runs a
+  [JMESPath](https://jmespath.org/) expression against the cloud's own
+  metadata document, and `raw` prints it unchanged.
+- **Scripting friendly.** The value is printed alone on stdout, messages go to
+  stderr, and exit codes tell "not on a cloud" from "key missing" from
+  "metadata service down".
+- **Extensible.** A cloud is one JSON file. You can also register your own
+  provider at runtime.
+
+## Supported clouds
+
+| Provider name | Cloud | Authentication handled |
+|---|---|---|
+| `amazon` | AWS EC2 | IMDSv2 session token |
+| `microsoft` | Azure | Request header |
+| `google` | Google Compute Engine | Request header |
+| `oracle` | Oracle Cloud Infrastructure | Request header |
+| `alibaba` | Alibaba Cloud ECS | Session token |
+
+## Python or Go: which one to install
+
+The repository has two implementations of the same command line tool. They
+read the same provider tables and use the same commands, flags and exit codes.
+
+| | Python package | Go binary |
+|---|---|---|
+| Command line tool | Yes | Yes |
+| Python API | Yes | No |
+| Needs a Python interpreter | Yes (3.11 or later) | No, it is a static binary |
+| Best for | Python tooling, scripts on hosts that already have Python | Minimal hosts and container images |
+| Where | `src/cloud_metadata/` | `go/` |
+
+Pick the Python package if you want to call it from Python or the host already
+has Python. Pick the Go binary if you want a single file with no runtime. The
+two are tested against each other, but a few results differ, mostly the order
+of keys in objects that a JMESPath expression builds. `DESIGN.md` section 16
+lists the differences.
 
 ## Install
+
+### Python package
 
 Python 3.11 or later is required. `jmespath` is the only dependency.
 
@@ -31,8 +101,29 @@ Python 3.11 or later is required. `jmespath` is the only dependency.
 pip install cloud-metadata
 ```
 
-On SUSE distributions, install the `python3*-cloud-metadata` package for your
-Python flavour. See [Packaging](#packaging).
+### Go binary
+
+Build a static binary into `dist/cloud-metadata`. This needs a Go toolchain:
+
+```
+make go-build
+```
+
+### Container image
+
+`go/Containerfile` packages the Go binary on SUSE's `bci-micro` image:
+
+```
+podman build -t cloud-metadata -f go/Containerfile go
+podman run --rm --network host cloud-metadata get region
+```
+
+On AWS, a container needs an IMDS hop limit of 2 or host networking.
+
+### SUSE distributions
+
+Install the `python3*-cloud-metadata` package for your Python flavour, or the
+`cloud-metadata` package for the Go binary. See [Packaging](#packaging).
 
 ## Command line
 
@@ -47,15 +138,9 @@ cloud-metadata raw [--document NAME] [--provider P] [--timeout N]
 - `get` prints one standard key.
 - `provider` prints the detected provider name.
 - `keys` prints the standard keys the provider supports.
-- `query` evaluates a [JMESPath](https://jmespath.org/) expression against a
-  metadata document. `raw` prints the document unchanged.
+- `query` evaluates a JMESPath expression against a metadata document. `raw`
+  prints the document unchanged.
 - `--provider` skips detection. `--timeout` is in seconds (default 2).
-
-The value is printed on its own on stdout, so it works in shell substitution:
-
-```
-region=$(cloud-metadata get region) || exit 1
-```
 
 Strings are printed as they are. Other values from `query` and `raw` are
 printed as JSON. Messages go to stderr.
@@ -66,25 +151,6 @@ printed as JSON. Messages go to stderr.
 | 2 | Provider not detected or unknown name, or a usage error |
 | 3 | Key not available |
 | 4 | The metadata service failed, timed out or cannot be reached |
-
-## Container image
-
-`go/` has a Go version of the command line tool that reads the same provider
-tables, and `go/Containerfile` packages it on SUSE's `bci-micro` image:
-
-```
-podman build -t cloud-metadata -f go/Containerfile go
-podman run --rm --network host cloud-metadata get region
-```
-
-It has `get`, `provider`, `keys`, `query` and `raw` with the same exit codes,
-but no Python API. A few results differ from the Python tool, mostly the order
-of keys in objects that an expression builds. On AWS, a container needs an
-IMDS hop limit of 2 or host networking. `DESIGN.md` section 16 lists the
-differences and what a container needs.
-
-**The image has not been built or run yet**, because the machine it was
-written on has no container runtime.
 
 ## Python API
 
@@ -126,7 +192,7 @@ A provider may not support every key. A key whose value is empty on the
 instance is also unavailable. Both cases raise `KeyNotAvailable` and exit
 with code 3.
 
-Known gaps:
+### Known gaps
 
 - **Oracle:** IMDS does not expose public IP addresses, so `public-ipv4` and
   `public-ipv6` are unavailable. No external service is called to work around
@@ -152,9 +218,6 @@ Known gaps:
   from inside a container times out. The error message then names the hop
   limit. Raise `HttpPutResponseHopLimit` to 2 or allow IMDSv1.
 
-The test fixtures are derived from each cloud's documentation. They have not
-yet been replaced by captures from real instances.
-
 ## Detection
 
 1. If `CLOUD_METADATA_PROVIDER` is set, that provider is used.
@@ -174,11 +237,31 @@ metadata probe can wait for the timeout, so use `--provider` or
 The detection code is ported from
 [cloud-registration-engine](https://github.com/SUSE-Enceladus/cloud-registration-engine).
 
-## Adding a provider
+## Status
+
+- **Verified on real instances:** the metadata mappings for Amazon, Azure and
+  Google.
+- **Not yet verified on real instances:** the Oracle and Alibaba mappings come
+  from each cloud's documentation. The test fixtures are also derived from
+  documentation, not captured from instances.
+- **Go container image:** it has not been built or run yet, because the
+  machine it was written on has no container runtime.
+- **RPM specs:** neither `python-cloud-metadata.spec` nor
+  `cloud-metadata.spec` has been built or linted yet. Build them with
+  `osc build` and run `rpmlint` on the results before relying on them.
+- **Releases:** there are no tagged releases yet, so install from a checkout
+  until there are.
+
+Reports from Oracle and Alibaba instances are especially welcome.
+
+## Contributing
+
+### Adding a provider
 
 In the code base, a cloud is one JSON file in
 `src/cloud_metadata/providers/data/` and one line in `index.json` there. The
-file layout is described in `providers/_loader.py`. At runtime,
+file layout is described in `providers/_loader.py`. The Go version embeds a
+copy of the same files, which `go/scripts/sync-data.sh` updates. At runtime,
 register a `ProviderSpec` from Python:
 
 ```python
@@ -201,16 +284,25 @@ cm.get("instance-id", provider="examplecloud")
 unless `replace=True` is given. The command line only knows the built-in
 providers. `DESIGN.md` describes the spec in detail.
 
-## Requirements and limits
+### Development
 
-The package needs a Python interpreter. For minimal or container images this
-is a real cost, so the command line tool is also available as a static Go
-binary in a minimal container image. See [Container image](#container-image).
+```
+poetry install
+make check      # ruff, ruff format --check, pytest with coverage, poetry build
+make fmt        # fix lint findings and format
+make go-check   # gofmt, go vet and go test for the Go version in go/
+make check-all  # both
+```
 
-Metadata requests never use a proxy from the environment, because metadata
-services are link-local.
+The test suite uses no network access. See `DESIGN.md` for the design and
+`PLAN.md` for the implementation plan.
 
-## Packaging
+To release, run `poetry run bump-my-version bump patch` (or `minor` or `major`).
+It updates the version in `pyproject.toml`, `src/cloud_metadata/__init__.py`
+and both spec files. It does not commit or tag, and it does not write the
+`.changes` entries, so add those by hand.
+
+### Packaging
 
 `python-cloud-metadata.spec` is a SUSE multibuild Python spec. It builds the
 package for each Python flavour that is 3.11 or later and installs
@@ -221,28 +313,7 @@ package for each Python flavour that is 3.11 or later and installs
 The Go version has its own spec, `cloud-metadata.spec`. Make its sources with
 `go/scripts/make-rpm-sources.sh`. The two packages install the same
 `/usr/bin/cloud-metadata`, so they conflict, and a system has one or the
-other. `DESIGN.md` section 12 has the details.
-
-**Neither spec has been built or linted yet.** Build them with `osc build` and
-run `rpmlint` on the results before relying on them.
-
-## Development
-
-```
-poetry install
-make check      # ruff, ruff format --check, pytest with coverage, poetry build
-make fmt        # fix lint findings and format
-make go-check   # gofmt, go vet and go test for the Go version in go/
-make check-all  # both
-```
-
-To release, run `poetry run bump-my-version bump patch` (or `minor` or `major`).
-It updates the version in `pyproject.toml`, `src/cloud_metadata/__init__.py`
-and both spec files. It does not commit or tag, and it does not write the
-`.changes` entries, so add those by hand.
-
-The test suite uses no network access. See `DESIGN.md` for the design and
-`PLAN.md` for the implementation plan.
+other.
 
 ## License
 
