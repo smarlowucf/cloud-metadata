@@ -138,7 +138,7 @@ zypper install cloud-metadata            # Go binary
 zypper install python313-cloud-metadata  # or the Python package (also python314)
 ```
 
-openSUSE Leap 16.0:
+openSUSE Leap 16.0 and SUSE Linux Enterprise Server 16.0:
 
 ```
 zypper addrepo https://download.opensuse.org/repositories/Cloud:Tools:CI/16.0/Cloud:Tools:CI.repo
