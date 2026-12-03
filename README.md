@@ -1,6 +1,8 @@
 # cloud-metadata
 
 [![CI](https://github.com/smarlowucf/cloud-metadata/actions/workflows/ci.yml/badge.svg)](https://github.com/smarlowucf/cloud-metadata/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/cloud-metadata.svg)](https://pypi.org/project/cloud-metadata/)
+[![Python versions](https://img.shields.io/pypi/pyversions/cloud-metadata.svg)](https://pypi.org/project/cloud-metadata/)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
 **One metadata tool for every cloud. Same command, same keys, same exit
@@ -83,7 +85,7 @@ read the same provider tables and use the same commands, flags and exit codes.
 | Python API | Yes | No |
 | Needs a Python interpreter | Yes (3.11 or later) | No, it is a static binary |
 | Best for | Python tooling, scripts on hosts that already have Python | Minimal hosts and container images |
-| Where | `src/cloud_metadata/` | `go/` |
+| Where to get it | [PyPI](https://pypi.org/project/cloud-metadata/) (source in `src/cloud_metadata/`) | [GitHub Releases](https://github.com/smarlowucf/cloud-metadata/releases) (source in `go/`) |
 
 Pick the Python package if you want to call it from Python or the host already
 has Python. Pick the Go binary if you want a single file with no runtime. The
@@ -95,15 +97,38 @@ lists the differences.
 
 ### Python package
 
-Python 3.11 or later is required. `jmespath` is the only dependency.
+The package is on [PyPI](https://pypi.org/project/cloud-metadata/). Python 3.11
+or later is required. `jmespath` is the only dependency.
 
 ```
 pip install cloud-metadata
 ```
 
+If you only need the command line tool, `pipx` keeps it out of your system
+Python:
+
+```
+pipx install cloud-metadata
+```
+
+To upgrade, run `pip install --upgrade cloud-metadata` (or
+`pipx upgrade cloud-metadata`).
+
 ### Go binary
 
-Build a static binary into `dist/cloud-metadata`. This needs a Go toolchain:
+Download the archive for your system from
+[GitHub Releases](https://github.com/smarlowucf/cloud-metadata/releases). There
+are builds for Linux and macOS on amd64 and arm64, named
+`cloud-metadata_<version>_<os>_<arch>.tar.gz`, and a `checksums.txt` to verify
+them. Each archive holds the static binary, `LICENSE` and `README.md`.
+
+With a Go toolchain (1.22 or later), you can also install it from source:
+
+```
+go install github.com/smarlowucf/cloud-metadata/go/cmd/cloud-metadata@latest
+```
+
+To build a static binary into `dist/cloud-metadata` from a checkout:
 
 ```
 make go-build
@@ -173,7 +198,7 @@ cloud-metadata --version
 - `query` evaluates a JMESPath expression against a metadata document. `raw`
   prints the document unchanged.
 - `--provider` skips detection. `--timeout` is in seconds (default 2).
-- `--version` prints the version, for example `cloud-metadata 1.0.0`. The
+- `--version` prints the version, for example `cloud-metadata 1.1.0`. The
   Python and Go tools report the same version for the same release.
 
 Strings are printed as they are. Other values from `query` and `raw` are
@@ -284,10 +309,11 @@ The detection code is ported from
   being built on OBS in
   [Cloud:Tools:CI](https://build.opensuse.org/package/show/Cloud:Tools:CI/python-cloud-metadata)
   ([Go version](https://build.opensuse.org/package/show/Cloud:Tools:CI/cloud-metadata)).
-  They have not been through a release yet. Check the build results there and
-  run `rpmlint` on the packages before relying on them.
-- **Releases:** there are no tagged releases yet, so install from a checkout
-  until there are.
+  Check the build results there and run `rpmlint` on the packages before
+  relying on them.
+- **Releases:** version 1.1.0 is the first tagged release. The Python package
+  is on [PyPI](https://pypi.org/project/cloud-metadata/), and the Go binaries
+  are on [GitHub Releases](https://github.com/smarlowucf/cloud-metadata/releases).
 
 Reports from Oracle and Alibaba instances are especially welcome.
 
@@ -334,10 +360,25 @@ make check-all  # both
 The test suite uses no network access. See `DESIGN.md` for the design and
 `PLAN.md` for the implementation plan.
 
-To release, run `poetry run bump-my-version bump patch` (or `minor` or `major`).
-It updates the version in `pyproject.toml`, `src/cloud_metadata/__init__.py`
-and both spec files. It does not commit or tag, and it does not write the
-`.changes` entries, so add those by hand.
+### Releasing
+
+1. Run `poetry run bump-my-version bump patch` (or `minor` or `major`). It
+   updates the version in `pyproject.toml`, `src/cloud_metadata/__init__.py`
+   and both spec files. It does not commit or tag, and it does not write the
+   `.changes` entries, so add those by hand.
+2. Commit the bump and the `.changes` entries and push them to `main`.
+3. Push a signed tag `vX.Y.Z` for that commit, and the tag `go/vX.Y.Z` for the
+   same commit so that `go install` can find the Go module.
+
+The `vX.Y.Z` tag starts two workflows. `publish.yml` runs `make check`, builds
+the package and publishes it on PyPI. `release.yml` runs `make go-check` and
+publishes the Go binaries and `checksums.txt` on a GitHub release. Both fail
+if the tag does not match `__version__` and the version in `pyproject.toml`.
+The `go/vX.Y.Z` tag starts nothing.
+
+PyPI uses trusted publishing, so there is no API token. The project's
+"Publishing" settings on PyPI name the owner `smarlowucf`, the repository
+`cloud-metadata`, the workflow `publish.yml` and the environment `pypi`.
 
 ### Packaging
 

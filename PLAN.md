@@ -2,7 +2,7 @@
 
 Status: draft. Source: `DESIGN.md` (section 13 gives the phase summary; this
 file gives the commit-level breakdown). The project name stays
-`cloud-metadata` (the name is free on PyPI).
+`cloud-metadata` (published on PyPI since 1.1.0).
 
 Assumption: the git repository already exists and its first commit contains
 `DESIGN.md` and `hackweek.md`.

@@ -449,6 +449,28 @@ and everything else as JSON; a `query` that matches nothing prints `null`.
 - Licence: GPL-3.0-or-later with the SUSE copyright header on each source
   file, because the detection code derives from GPL-3.0-or-later code.
 
+### 11.1 Releases
+
+A release is a tag on `main`; no step is manual after the tag.
+
+- `bump-my-version` changes the version in `pyproject.toml`,
+  `src/cloud_metadata/__init__.py` and both spec files. It does not commit or
+  tag. The `.changes` entries are written by hand.
+- Pushing `vX.Y.Z` runs two workflows. `.github/workflows/publish.yml` runs
+  `make check`, builds the sdist and wheel, runs `twine check --strict` and
+  publishes them on PyPI. `.github/workflows/release.yml` runs `make go-check`
+  and runs goreleaser (`.goreleaser.yaml`), which builds the static Go binary
+  for Linux and macOS on amd64 and arm64 and publishes the archives and
+  `checksums.txt` on a GitHub release.
+- Both workflows fail if the tag, `__version__` and the `pyproject.toml`
+  version differ.
+- PyPI uses trusted publishing (OIDC) from the `pypi` environment of
+  `publish.yml`, so the repository holds no API token. This is configured once
+  in the PyPI project settings.
+- The tag `go/vX.Y.Z` on the same commit makes the Go module installable with
+  `go install`, because the module is in the `go/` subdirectory. No workflow
+  runs for it, and goreleaser ignores it (`git.ignore_tags`).
+
 ## 12. Packaging
 
 SUSE multibuild Python spec, `python-cloud-metadata.spec`:

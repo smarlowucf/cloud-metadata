@@ -9,7 +9,16 @@ authors = ["Sean Marlow <sean.marlow@suse.com>"]
 maintainers = ["Sean Marlow <sean.marlow@suse.com>"]
 readme = "README.md"
 license = "GPL-3.0-or-later"
+keywords = ["cloud", "metadata", "imds", "aws", "azure", "gcp", "oci", "alibaba"]
+homepage = "https://github.com/smarlowucf/cloud-metadata"
+repository = "https://github.com/smarlowucf/cloud-metadata"
 classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -30,6 +39,10 @@ pytest-cov = "*"
 bump-my-version = "*"
 mypy = ">=1.10"
 types-jmespath = ">=1.0"
+
+[tool.poetry.urls]
+"Issues" = "https://github.com/smarlowucf/cloud-metadata/issues"
+"Releases" = "https://github.com/smarlowucf/cloud-metadata/releases"
 
 [tool.poetry.scripts]
 cloud-metadata = "cloud_metadata.cli:main"
