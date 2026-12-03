@@ -1,0 +1,58 @@
+# Builds the Go version of cloud-metadata for a GitHub release. The release
+# workflow (.github/workflows/release.yml) runs this when a v* tag is pushed.
+# Check the file with: goreleaser check
+version: 2
+
+project_name: cloud-metadata
+
+# The Go module is in go/, so a tag for "go install" is go/vX.Y.Z. Those tags
+# are not releases of their own, so goreleaser must never pick one as the
+# current or the previous tag.
+git:
+  ignore_tags:
+    - "go/*"
+
+builds:
+  - id: cloud-metadata
+    dir: go
+    main: ./cmd/cloud-metadata
+    binary: cloud-metadata
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+      - -buildvcs=false
+    ldflags:
+      - -s -w -X github.com/smarlowucf/cloud-metadata/go/internal/cli.Version={{ .Version }}
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    # Every build must be reproducible for the same commit.
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: cloud-metadata
+    formats:
+      - tar.gz
+    # cloud-metadata_1.2.3_linux_amd64.tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^Merge "
+
+release:
+  github:
+    owner: smarlowucf
+    name: cloud-metadata
