@@ -50,7 +50,7 @@ from cloud_metadata.providers._spec import (
 )
 from cloud_metadata.registry import register, unregister
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 __all__ = [
     "STANDARD_KEYS",

@@ -1,4 +1,17 @@
 -------------------------------------------------------------------
+Fri Dec 04 12:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
+
+- Update to version 1.2.0:
+  * Add the identity command and cm.identity() and cm.identities(), which
+    request a signed proof of identity from the metadata service: the JWT on
+    Google (audience, format and licenses parameters), the signed identity
+    document, pkcs7, signature and rsa2048 on AWS, and the attested document
+    on Azure (optional nonce). The answer is never cached.
+  * Add the InvalidIdentityRequest exception, also a ValueError
+  * Add the optional identities field to the provider JSON files and to
+    ProviderSpec, with the Identity and IdentityParam types
+
+-------------------------------------------------------------------
 Thu Dec 03 14:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
 
 - Update to version 1.1.0:
