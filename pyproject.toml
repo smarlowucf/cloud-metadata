@@ -3,7 +3,7 @@
 # Do not add [project] or [dependency-groups] while SLES is a target.
 [tool.poetry]
 name = "cloud-metadata"
-version = "1.2.0"
+version = "1.3.0"
 description = "One metadata command and Python API for every public cloud"
 authors = ["Sean Marlow <sean.marlow@suse.com>"]
 maintainers = ["Sean Marlow <sean.marlow@suse.com>"]
@@ -48,7 +48,7 @@ types-jmespath = ">=1.0"
 cloud-metadata = "cloud_metadata.cli:main"
 
 [tool.bumpversion]
-current_version = "1.2.0"
+current_version = "1.3.0"
 commit = false
 tag = false
 

@@ -23,7 +23,7 @@
 # Source0 is a git archive of the tree and Source1 holds the Go modules, so the
 # build needs no network. Make both with go/scripts/make-rpm-sources.sh.
 Name:           cloud-metadata
-Version:        1.2.0
+Version:        1.3.0
 Release:        0
 Summary:        One metadata command for every public cloud
 License:        GPL-3.0-or-later AND Apache-2.0 AND BSD-3-Clause

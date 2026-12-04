@@ -1,4 +1,17 @@
 -------------------------------------------------------------------
+Fri Dec 04 15:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
+
+- Update to version 1.3.0:
+  * Add the fetch command and cm.fetch(), which request one path of the
+    metadata service with the provider's headers and token flow. The answer
+    is never cached.
+  * Add the InvalidPath exception, also a ValueError
+  * Google: add the project document and the project-id and
+    numeric-project-id keys
+  * Google: add fd20:ce::254, the metadata address of IPv6-only instances
+  * cm.keys() lists the keys beyond the standard ones sorted by name
+
+-------------------------------------------------------------------
 Fri Dec 04 12:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
 
 - Update to version 1.2.0:
