@@ -729,3 +729,146 @@ func TestBaseURLOrderHelper(t *testing.T) {
 		t.Errorf("an unknown working URL must be ignored: %v", got)
 	}
 }
+
+func identitySpec() *spec.Spec {
+	s := baseSpec()
+	s.Identities = []spec.Identity{
+		{Name: "token", Path: "/id", Params: []spec.IdentityParam{
+			{Name: "aud", Required: true},
+			{Name: "fmt", Default: ptr("a"), Choices: []string{"a", "b"}},
+			{Name: "nonce"},
+		}},
+		{Name: "versioned", Path: "/v?api=1", Params: []spec.IdentityParam{{Name: "nonce"}}},
+		{Name: "plain", Path: "/plain"},
+	}
+	return s
+}
+
+func TestIdentityQueryInDeclaredOrderAndEncoded(t *testing.T) {
+	e := newEnv(t, identitySpec())
+	e.serve("a.test", map[string]string{"/id": " jwt \n"})
+	got, err := e.eng.FetchIdentity(e.spec, "token", []Param{
+		{"nonce", "1 2"}, {"aud", "https://x.test/a b&c=d\n"},
+	}, timeout)
+	if err != nil || got != "jwt" {
+		t.Fatalf("got %q, %v", got, err)
+	}
+	want := "GET /id?aud=https%3A%2F%2Fx.test%2Fa%20b%26c%3Dd%0A&fmt=a&nonce=1%202"
+	if reqs := e.rec.all(); len(reqs) != 1 || reqs[0] != want {
+		t.Errorf("requests %q, want %q", reqs, want)
+	}
+	if e.rec.header(0, "X-Flavor") != "Test" {
+		t.Error("the provider headers must be sent")
+	}
+}
+
+func TestIdentityParamsFollowAnExistingQuery(t *testing.T) {
+	e := newEnv(t, identitySpec())
+	e.serve("a.test", map[string]string{"/v": "ok", "/plain": "ok"})
+	if _, err := e.eng.FetchIdentity(e.spec, "versioned", []Param{{"nonce", "42"}}, timeout); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.eng.FetchIdentity(e.spec, "versioned", nil, timeout); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.eng.FetchIdentity(e.spec, "plain", nil, timeout); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"GET /v?api=1&nonce=42", "GET /v?api=1", "GET /plain"}
+	if got := e.rec.all(); strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("requests %q, want %q", got, want)
+	}
+}
+
+func TestIdentityIsNeverCached(t *testing.T) {
+	e := newEnv(t, identitySpec())
+	e.serve("a.test", map[string]string{"/plain": "ok"})
+	for i := 0; i < 2; i++ {
+		if _, err := e.eng.FetchIdentity(e.spec, "plain", nil, timeout); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n := e.rec.count("GET /plain"); n != 2 {
+		t.Errorf("%d requests, want 2", n)
+	}
+}
+
+func TestIdentityUsesTheTokenFlow(t *testing.T) {
+	s := identitySpec()
+	s.Auth = authSpec().Auth
+	e := newEnv(t, s)
+	e.net.HandleFunc("a.test", func(w http.ResponseWriter, r *http.Request) {
+		e.rec.add(r)
+		if r.Method == "PUT" {
+			_, _ = w.Write([]byte("tok"))
+			return
+		}
+		_, _ = w.Write([]byte("ok"))
+	})
+	if _, err := e.eng.FetchIdentity(e.spec, "plain", nil, timeout); err != nil {
+		t.Fatal(err)
+	}
+	if got := e.rec.header(1, "X-Token"); got != "tok" {
+		t.Errorf("token header %q", got)
+	}
+}
+
+func TestInvalidIdentityRequests(t *testing.T) {
+	cases := []struct {
+		name   string
+		params []Param
+		want   string
+	}{
+		{"nope", nil, "fake: unknown identity 'nope' (available: token, versioned, plain)"},
+		{"token", nil, "identity 'token' needs the parameter 'aud'"},
+		{"token", []Param{{"aud", ""}}, "identity 'token': parameter 'aud' must not be empty"},
+		{"token", []Param{{"aud", "a"}, {"x", "1"}}, "identity 'token' has no parameter 'x' (available: aud, fmt, nonce)"},
+		{"token", []Param{{"aud", "a"}, {"fmt", "c"}}, "identity 'token': parameter 'fmt' must be one of a, b, got 'c'"},
+		{"plain", []Param{{"x", "1"}}, "identity 'plain' has no parameter 'x'"},
+	}
+	for _, tc := range cases {
+		e := newEnv(t, identitySpec())
+		_, err := e.eng.FetchIdentity(e.spec, tc.name, tc.params, timeout)
+		if !errs.Is(err, errs.Usage) || err.Error() != tc.want {
+			t.Errorf("%s %v: got %v, want a usage error %q", tc.name, tc.params, err, tc.want)
+		}
+		if len(e.rec.all()) != 0 {
+			t.Errorf("%s: no request may be sent", tc.name)
+		}
+	}
+}
+
+func TestIdentityNotAvailable(t *testing.T) {
+	e := newEnv(t, baseSpec())
+	_, err := e.eng.FetchIdentity(e.spec, "x", nil, timeout)
+	if !errs.Is(err, errs.KeyNotAvailable) || err.Error() != "fake: the provider does not offer an identity" {
+		t.Errorf("got %v", err)
+	}
+
+	e = newEnv(t, identitySpec())
+	e.serve("a.test", map[string]string{"/plain": " \n"})
+	_, err = e.eng.FetchIdentity(e.spec, "plain", nil, timeout)
+	if !errs.Is(err, errs.KeyNotAvailable) || err.Error() != "fake: identity 'plain' returned nothing" {
+		t.Errorf("empty answer: got %v", err)
+	}
+	_, err = e.eng.FetchIdentity(e.spec, "versioned", nil, timeout) // 404
+	if !errs.Is(err, errs.KeyNotAvailable) || err.Error() != "fake: identity 'versioned' is not available on this instance" {
+		t.Errorf("404: got %v", err)
+	}
+}
+
+func TestIdentityServiceFailures(t *testing.T) {
+	e := newEnv(t, identitySpec())
+	e.net.HandleFunc("a.test", func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "no", http.StatusForbidden)
+	})
+	_, err := e.eng.FetchIdentity(e.spec, "plain", nil, timeout)
+	if !isUnavailable(err) || errs.StatusOf(err) != http.StatusForbidden {
+		t.Errorf("got %v", err)
+	}
+	e = newEnv(t, identitySpec()) // nothing listens
+	_, err = e.eng.FetchIdentity(e.spec, "plain", nil, timeout)
+	if !isUnavailable(err) || errs.StatusOf(err) != 0 {
+		t.Errorf("unreachable: got %v", err)
+	}
+}

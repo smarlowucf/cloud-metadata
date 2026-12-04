@@ -111,6 +111,7 @@ Each provider is a `ProviderSpec` dataclass.
 | `auth` | Optional token flow (method, path, request headers, header to apply). |
 | `documents` | Named documents: path and format (`json` or `text`). |
 | `keys` | Standard key to `(document, expression)`. |
+| `identities` | Named requests for a signed proof of identity (see below). |
 
 Example (the real definition is `providers/data/amazon.json`; it adds a
 `hostname` document and more keys), shown here as the equivalent Python:
@@ -358,6 +359,8 @@ cm.get("region", provider="google", timeout=5)
 cm.query("compute.tags")              # JMESPath against the provider's primary document
 cm.raw()                              # the provider's primary document, unevaluated
 cm.keys()                             # standard keys the current provider supports
+cm.identity("token", params={"audience": "..."})   # signed proof of identity
+cm.identities()                       # identity names the current provider offers
 cm.providers()                        # tuple of registered provider names
 cm.register(spec, replace=False)      # add a provider at runtime
 cm.unregister("name")                 # remove a provider
@@ -389,7 +392,36 @@ CloudMetadataError
   MetadataUnavailable      # IMDS unreachable, timed out, or returned an error
   DocumentNotFound         # no such document; also a KeyError
   InvalidExpression        # bad JMESPath; also a ValueError
+  InvalidIdentityRequest   # bad identity name or parameter; also a ValueError
 ```
+
+### Identities
+
+An identity is a request for something that proves who the instance is: a JWT
+on Google, the signed identity document, PKCS7 and signature on AWS, the
+attested document on Azure. It is not a document, for three reasons. It takes
+caller-supplied parameters, so it cannot be a fixed path. Its answer depends on
+the time of the request, so it must not be cached. And it is not read with
+JMESPath, because it is a token or a signature.
+
+Each identity has a `name`, a `path` and a list of `params`. A path can already
+carry a query string (Azure: `?api-version=2025-04-07`), and the parameters are
+appended to it with `?` or `&`, in the declared order. A parameter can be
+`required`, can have a `default` and can list `choices`. Values are
+percent-encoded, which includes an audience such as `https://example.com`.
+`engine.fetch_identity` sends the request through `engine.request`, so the
+provider's headers, base URL fallback and token flow apply.
+
+The first identity is the default of `cm.identity()`. Errors:
+
+- A provider with no identities, a 404 from the service (for example a Google
+  instance without a service account) and an empty answer raise
+  `KeyNotAvailable`.
+- An unknown name, an unknown parameter, a missing required parameter, an empty
+  value or a value that is not one of the choices raises
+  `InvalidIdentityRequest`, before any request is sent.
+
+The values are returned as the service sends them, without PEM wrapping.
 
 ## 10. CLI
 
@@ -399,6 +431,7 @@ cloud-metadata provider
 cloud-metadata keys
 cloud-metadata query '<jmespath>' [--document NAME]
 cloud-metadata raw [--document NAME]
+cloud-metadata identity <name> [--param KEY=VALUE]...
 ```
 
 - Output is the bare value on stdout, so it works in shell substitution.
@@ -414,7 +447,8 @@ cloud-metadata raw [--document NAME]
 
 (Argparse usage errors also exit with 2, its default. An invalid JMESPath
 expression (`InvalidExpression`) and an unknown `--document` name
-(`DocumentNotFound`) are treated as usage errors and also exit with 2. Any
+(`DocumentNotFound`) are treated as usage errors and also exit with 2, and so
+is a bad identity name or parameter (`InvalidIdentityRequest`). Any
 other `CloudMetadataError` exits with 1. The CLI does not catch a bare
 `KeyError` or `ValueError`, so a bug shows as a traceback.)
 
@@ -586,7 +620,7 @@ The commit-level breakdown, with one pull request per phase, is in
 
 `go/` is a Go implementation of the command line tool, for minimal container
 images that have no Python interpreter. It covers the CLI only: `get`,
-`provider`, `keys`, `query` and `raw`, with the same exit codes. There is no
+`provider`, `keys`, `query`, `raw` and `identity`, with the same exit codes. There is no
 Go library API and no `register()`. It has its own RPM, `cloud-metadata.spec`.
 
 ### Layout

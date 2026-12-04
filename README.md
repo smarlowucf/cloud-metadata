@@ -58,6 +58,9 @@ region=$(cloud-metadata get region) || exit 1
 - **Escape hatch.** When a standard key is not enough, `query` runs a
   [JMESPath](https://jmespath.org/) expression against the cloud's own
   metadata document, and `raw` prints it unchanged.
+- **Identity tokens.** `identity` asks the metadata service for a signed proof
+  of identity: a JWT on Google, the signed identity document on AWS, the
+  attested document on Azure.
 - **Scripting friendly.** The value is printed alone on stdout, messages go to
   stderr, and exit codes tell "not on a cloud" from "key missing" from
   "metadata service down".
@@ -189,6 +192,7 @@ cloud-metadata provider [--timeout N]
 cloud-metadata keys [--provider P] [--timeout N]
 cloud-metadata query '<jmespath>' [--document NAME] [--provider P] [--timeout N]
 cloud-metadata raw [--document NAME] [--provider P] [--timeout N]
+cloud-metadata identity <name> [--param KEY=VALUE]... [--provider P] [--timeout N]
 cloud-metadata --version
 ```
 
@@ -197,12 +201,32 @@ cloud-metadata --version
 - `keys` prints the standard keys the provider supports.
 - `query` evaluates a JMESPath expression against a metadata document. `raw`
   prints the document unchanged.
+- `identity` requests a signed proof of identity, see below.
 - `--provider` skips detection. `--timeout` is in seconds (default 2).
 - `--version` prints the version, for example `cloud-metadata 1.1.0`. The
   Python and Go tools report the same version for the same release.
 
 Strings are printed as they are. Other values from `query` and `raw` are
 printed as JSON. Messages go to stderr.
+
+### Identity
+
+| Provider | Identity | Parameters |
+|---|---|---|
+| `google` | `token`: a JWT for the default service account | `audience` (required), `format` (`standard` or `full`, default `standard`), `licenses` (`TRUE` or `FALSE`, default `FALSE`) |
+| `amazon` | `document`, `pkcs7`, `signature`, `rsa2048` | none |
+| `microsoft` | `attested`: the signed attested document | `nonce` (optional) |
+
+`oracle` and `alibaba` offer no identity.
+
+```
+cloud-metadata identity token --provider google --param audience=https://example.com
+cloud-metadata identity attested --param nonce=1234567890
+```
+
+The answer is printed as the service sends it, so the AWS `pkcs7` has no PEM
+header lines. It is never cached: every call makes a request. Parameter values
+are percent-encoded. A `licenses` value only has an effect with `format=full`.
 
 | Exit code | Meaning |
 |---|---|
@@ -222,6 +246,8 @@ cm.get("region", provider="google", timeout=5)
 cm.query("compute.tags")              # JMESPath against the primary document
 cm.raw()                              # the primary document, unevaluated
 cm.keys()                             # standard keys the provider supports
+cm.identity("token", params={"audience": "https://example.com"})  # a JWT on Google
+cm.identities()                       # identity names the provider offers
 cm.providers()                        # registered provider names
 cm.clear_cache()                      # forget cached documents and the detected provider
 ```
@@ -233,6 +259,8 @@ Errors derive from `cloud_metadata.CloudMetadataError`:
 - `MetadataUnavailable`
 - `DocumentNotFound`, also a `KeyError`: `query` or `raw` got an unknown document
 - `InvalidExpression`, also a `ValueError`: `query` got an invalid expression
+- `InvalidIdentityRequest`, also a `ValueError`: `identity` got an unknown name
+  or an unknown, missing or invalid parameter
 
 ## Standard keys
 

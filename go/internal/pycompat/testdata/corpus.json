@@ -3327,6 +3327,7 @@
    "repr": "''",
    "json": "\"\"",
    "quote": "",
+   "quote_query": "",
    "strip": ""
   },
   {
@@ -3334,6 +3335,7 @@
    "repr": "' '",
    "json": "\" \"",
    "quote": "%20",
+   "quote_query": "%20",
    "strip": ""
   },
   {
@@ -3341,6 +3343,7 @@
    "repr": "'plain'",
    "json": "\"plain\"",
    "quote": "plain",
+   "quote_query": "plain",
    "strip": "plain"
   },
   {
@@ -3348,6 +3351,7 @@
    "repr": "'  padded  '",
    "json": "\"  padded  \"",
    "quote": "%20%20padded%20%20",
+   "quote_query": "%20%20padded%20%20",
    "strip": "padded"
   },
   {
@@ -3355,6 +3359,7 @@
    "repr": "'tab\\tnew\\nline\\r'",
    "json": "\"tab\\tnew\\nline\\r\"",
    "quote": "tab%09new%0Aline%0D",
+   "quote_query": "tab%09new%0Aline%0D",
    "strip": "tab\tnew\nline"
   },
   {
@@ -3362,6 +3367,7 @@
    "repr": "\"quote'single\"",
    "json": "\"quote'single\"",
    "quote": "quote%27single",
+   "quote_query": "quote%27single",
    "strip": "quote'single"
   },
   {
@@ -3369,6 +3375,7 @@
    "repr": "'quote\"double'",
    "json": "\"quote\\\"double\"",
    "quote": "quote%22double",
+   "quote_query": "quote%22double",
    "strip": "quote\"double"
   },
   {
@@ -3376,6 +3383,7 @@
    "repr": "'both\\'\"'",
    "json": "\"both'\\\"\"",
    "quote": "both%27%22",
+   "quote_query": "both%27%22",
    "strip": "both'\""
   },
   {
@@ -3383,6 +3391,7 @@
    "repr": "'back\\\\slash'",
    "json": "\"back\\\\slash\"",
    "quote": "back%5Cslash",
+   "quote_query": "back%5Cslash",
    "strip": "back\\slash"
   },
   {
@@ -3390,6 +3399,7 @@
    "repr": "'del\\x7fchar'",
    "json": "\"del\\u007fchar\"",
    "quote": "del%7Fchar",
+   "quote_query": "del%7Fchar",
    "strip": "del\u007fchar"
   },
   {
@@ -3397,6 +3407,7 @@
    "repr": "'nul\\x00byte'",
    "json": "\"nul\\u0000byte\"",
    "quote": "nul%00byte",
+   "quote_query": "nul%00byte",
    "strip": "nul\u0000byte"
   },
   {
@@ -3404,6 +3415,7 @@
    "repr": "'bell\\x07'",
    "json": "\"bell\\u0007\"",
    "quote": "bell%07",
+   "quote_query": "bell%07",
    "strip": "bell\u0007"
   },
   {
@@ -3411,6 +3423,7 @@
    "repr": "'\\x08\\x0c'",
    "json": "\"\\b\\f\"",
    "quote": "%08%0C",
+   "quote_query": "%08%0C",
    "strip": "\b"
   },
   {
@@ -3418,6 +3431,7 @@
    "repr": "'\\x1c\\x1d\\x1e\\x1f sep'",
    "json": "\"\\u001c\\u001d\\u001e\\u001f sep\"",
    "quote": "%1C%1D%1E%1F%20sep",
+   "quote_query": "%1C%1D%1E%1F%20sep",
    "strip": "sep"
   },
   {
@@ -3425,6 +3439,7 @@
    "repr": "'\\x85next line'",
    "json": "\"\\u0085next line\"",
    "quote": "%C2%85next%20line",
+   "quote_query": "%C2%85next%20line",
    "strip": "next line"
   },
   {
@@ -3432,6 +3447,7 @@
    "repr": "'\\xa0nbsp\\xa0'",
    "json": "\"\\u00a0nbsp\\u00a0\"",
    "quote": "%C2%A0nbsp%C2%A0",
+   "quote_query": "%C2%A0nbsp%C2%A0",
    "strip": "nbsp"
   },
   {
@@ -3439,6 +3455,7 @@
    "repr": "'\\u2003em space\\u3000'",
    "json": "\"\\u2003em space\\u3000\"",
    "quote": "%E2%80%83em%20space%E3%80%80",
+   "quote_query": "%E2%80%83em%20space%E3%80%80",
    "strip": "em space"
   },
   {
@@ -3446,6 +3463,7 @@
    "repr": "'\\u2028line sep\\u2029'",
    "json": "\"\\u2028line sep\\u2029\"",
    "quote": "%E2%80%A8line%20sep%E2%80%A9",
+   "quote_query": "%E2%80%A8line%20sep%E2%80%A9",
    "strip": "line sep"
   },
   {
@@ -3453,6 +3471,7 @@
    "repr": "'\\u200bzero width'",
    "json": "\"\\u200bzero width\"",
    "quote": "%E2%80%8Bzero%20width",
+   "quote_query": "%E2%80%8Bzero%20width",
    "strip": "\u200bzero width"
   },
   {
@@ -3460,6 +3479,7 @@
    "repr": "'\\ufeffbom'",
    "json": "\"\\ufeffbom\"",
    "quote": "%EF%BB%BFbom",
+   "quote_query": "%EF%BB%BFbom",
    "strip": "\ufeffbom"
   },
   {
@@ -3467,6 +3487,7 @@
    "repr": "'caf\u00e9'",
    "json": "\"caf\\u00e9\"",
    "quote": "caf%C3%A9",
+   "quote_query": "caf%C3%A9",
    "strip": "caf\u00e9"
   },
   {
@@ -3474,6 +3495,7 @@
    "repr": "'\u65e5\u672c\u8a9e'",
    "json": "\"\\u65e5\\u672c\\u8a9e\"",
    "quote": "%E6%97%A5%E6%9C%AC%E8%AA%9E",
+   "quote_query": "%E6%97%A5%E6%9C%AC%E8%AA%9E",
    "strip": "\u65e5\u672c\u8a9e"
   },
   {
@@ -3481,6 +3503,7 @@
    "repr": "'emoji \ud83d\ude00 and \ud83d\udca9'",
    "json": "\"emoji \\ud83d\\ude00 and \\ud83d\\udca9\"",
    "quote": "emoji%20%F0%9F%98%80%20and%20%F0%9F%92%A9",
+   "quote_query": "emoji%20%F0%9F%98%80%20and%20%F0%9F%92%A9",
    "strip": "emoji \ud83d\ude00 and \ud83d\udca9"
   },
   {
@@ -3488,6 +3511,7 @@
    "repr": "'\\U0010ffff'",
    "json": "\"\\udbff\\udfff\"",
    "quote": "%F4%8F%BF%BF",
+   "quote_query": "%F4%8F%BF%BF",
    "strip": "\udbff\udfff"
   },
   {
@@ -3495,6 +3519,7 @@
    "repr": "'\\ud7ff\\ue000'",
    "json": "\"\\ud7ff\\ue000\"",
    "quote": "%ED%9F%BF%EE%80%80",
+   "quote_query": "%ED%9F%BF%EE%80%80",
    "strip": "\ud7ff\ue000"
   },
   {
@@ -3502,6 +3527,7 @@
    "repr": "'a/b/c'",
    "json": "\"a/b/c\"",
    "quote": "a%2Fb%2Fc",
+   "quote_query": "a%2Fb%2Fc",
    "strip": "a/b/c"
   },
   {
@@ -3509,6 +3535,7 @@
    "repr": "'a b&c=d?e#f'",
    "json": "\"a b&c=d?e#f\"",
    "quote": "a%20b%26c%3Dd%3Fe%23f",
+   "quote_query": "a%20b%26c%3Dd%3Fe%23f",
    "strip": "a b&c=d?e#f"
   },
   {
@@ -3516,6 +3543,7 @@
    "repr": "'00:1a:2b:3c:4d:5e'",
    "json": "\"00:1a:2b:3c:4d:5e\"",
    "quote": "00:1a:2b:3c:4d:5e",
+   "quote_query": "00%3A1a%3A2b%3A3c%3A4d%3A5e",
    "strip": "00:1a:2b:3c:4d:5e"
   },
   {
@@ -3523,6 +3551,7 @@
    "repr": "'../../etc/passwd'",
    "json": "\"../../etc/passwd\"",
    "quote": "..%2F..%2Fetc%2Fpasswd",
+   "quote_query": "..%2F..%2Fetc%2Fpasswd",
    "strip": "../../etc/passwd"
   },
   {
@@ -3530,6 +3559,7 @@
    "repr": "'100% sure'",
    "json": "\"100% sure\"",
    "quote": "100%25%20sure",
+   "quote_query": "100%25%20sure",
    "strip": "100% sure"
   },
   {
@@ -3537,6 +3567,7 @@
    "repr": "'~tilde_under.dot-dash'",
    "json": "\"~tilde_under.dot-dash\"",
    "quote": "~tilde_under.dot-dash",
+   "quote_query": "~tilde_under.dot-dash",
    "strip": "~tilde_under.dot-dash"
   },
   {
@@ -3544,6 +3575,7 @@
    "repr": "'{braces}'",
    "json": "\"{braces}\"",
    "quote": "%7Bbraces%7D",
+   "quote_query": "%7Bbraces%7D",
    "strip": "{braces}"
   }
  ],

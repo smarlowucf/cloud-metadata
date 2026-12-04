@@ -27,11 +27,14 @@ Example:
     'i-0123456789abcdef0'
 """
 
+from collections.abc import Mapping
+
 from cloud_metadata import _http, detect, engine, registry
 from cloud_metadata.errors import (
     CloudMetadataError,
     DocumentNotFound,
     InvalidExpression,
+    InvalidIdentityRequest,
     KeyNotAvailable,
     MetadataUnavailable,
     ProviderNotDetected,
@@ -40,6 +43,8 @@ from cloud_metadata.providers._spec import (
     STANDARD_KEYS,
     Auth,
     Document,
+    Identity,
+    IdentityParam,
     Probe,
     ProviderSpec,
 )
@@ -53,7 +58,10 @@ __all__ = [
     "CloudMetadataError",
     "Document",
     "DocumentNotFound",
+    "Identity",
+    "IdentityParam",
     "InvalidExpression",
+    "InvalidIdentityRequest",
     "KeyNotAvailable",
     "MetadataUnavailable",
     "Probe",
@@ -62,6 +70,8 @@ __all__ = [
     "clear_cache",
     "detect_provider",
     "get",
+    "identities",
+    "identity",
     "keys",
     "providers",
     "query",
@@ -145,6 +155,53 @@ def raw(
     """
     spec = _spec(provider, timeout)
     return engine.evaluate(spec, None, document, timeout=_timeout(timeout))
+
+
+def identity(
+    name: str | None = None,
+    *,
+    params: Mapping[str, str] | None = None,
+    provider: str | None = None,
+    timeout: float | None = None,
+) -> str:
+    """Request a signed proof of identity, such as a token, from the provider.
+
+    The name defaults to the provider's first identity, see :func:`identities`.
+    The answer is never cached. For example, on Google Compute Engine
+    ``identity(params={"audience": "https://example.com"})`` returns a JWT.
+
+    Args:
+        name: The identity to request. Defaults to the first one.
+        params: Query parameters for the request. Which ones exist depends on
+            the identity.
+        provider: Provider name. Detected automatically if ``None``.
+        timeout: Seconds to wait for each request. Defaults to 2.
+
+    Raises:
+        ProviderNotDetected: If the provider is unknown or not detected.
+        InvalidIdentityRequest: If the name or a parameter is not valid. It is
+            also a ``ValueError``.
+        KeyNotAvailable: If the provider or the instance has no such identity.
+        MetadataUnavailable: If the metadata service cannot be reached.
+    """
+    spec = _spec(provider, timeout)
+    if name is None:
+        if not spec.identities:
+            msg = f"{spec.name}: the provider does not offer an identity"
+            raise KeyNotAvailable(msg)
+        name = next(iter(spec.identities))
+    return engine.fetch_identity(spec, name, params, timeout=_timeout(timeout))
+
+
+def identities(
+    *, provider: str | None = None, timeout: float | None = None
+) -> tuple[str, ...]:
+    """Return the names of the identities the provider offers.
+
+    The first one is the default of :func:`identity`. This does not contact the
+    metadata service when ``provider`` is given.
+    """
+    return tuple(_spec(provider, timeout).identities)
 
 
 def keys(

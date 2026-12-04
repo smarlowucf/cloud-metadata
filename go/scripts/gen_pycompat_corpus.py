@@ -162,6 +162,7 @@ def build() -> str:
                 "repr": repr(text),
                 "json": json.dumps(text),
                 "quote": quote(text, safe=":"),
+                "quote_query": quote(text, safe=""),
                 "strip": text.strip(),
             }
             for text in STRINGS

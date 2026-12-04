@@ -51,6 +51,14 @@ class InvalidExpression(CloudMetadataError, ValueError):
     """
 
 
+class InvalidIdentityRequest(CloudMetadataError, ValueError):
+    """The identity name or one of its parameters is not valid.
+
+    It is also a ``ValueError``, so code that catches ``ValueError`` keeps
+    working.
+    """
+
+
 class MetadataUnavailable(CloudMetadataError):
     """The metadata service is unreachable, timed out or returned an error.
 

@@ -23,16 +23,17 @@ import json
 import logging
 import urllib.error
 from collections.abc import Mapping
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 from cloud_metadata import _http, functions, registry
 from cloud_metadata.errors import (
     DocumentNotFound,
     InvalidExpression,
+    InvalidIdentityRequest,
     KeyNotAvailable,
     MetadataUnavailable,
 )
-from cloud_metadata.providers._spec import Auth, Document, ProviderSpec
+from cloud_metadata.providers._spec import Auth, Document, Identity, ProviderSpec
 
 logger = logging.getLogger(__name__)
 
@@ -327,6 +328,84 @@ def resolve(
     if isinstance(value, str):
         return value
     return json.dumps(value, separators=(",", ":"))
+
+
+def _identity_query(
+    name: str, identity: Identity, params: Mapping[str, str]
+) -> list[tuple[str, str]]:
+    """Check the caller's parameters and return the query pairs in order."""
+    known = {param.name for param in identity.params}
+    for given in params:
+        if given not in known:
+            msg = f"identity {name!r} has no parameter {given!r}"
+            if known:
+                msg += f" (available: {', '.join(sorted(known))})"
+            raise InvalidIdentityRequest(msg)
+    pairs = []
+    for param in identity.params:
+        value = params.get(param.name, param.default)
+        if value is None:
+            if param.required:
+                msg = f"identity {name!r} needs the parameter {param.name!r}"
+                raise InvalidIdentityRequest(msg)
+            continue
+        if not value:
+            msg = f"identity {name!r}: parameter {param.name!r} must not be empty"
+            raise InvalidIdentityRequest(msg)
+        if param.choices and value not in param.choices:
+            msg = (
+                f"identity {name!r}: parameter {param.name!r} must be one of "
+                f"{', '.join(param.choices)}, got {value!r}"
+            )
+            raise InvalidIdentityRequest(msg)
+        pairs.append((param.name, value))
+    return pairs
+
+
+def fetch_identity(
+    spec: ProviderSpec,
+    name: str,
+    params: Mapping[str, str] | None = None,
+    *,
+    timeout: float = _http.DEFAULT_TIMEOUT,
+) -> str:
+    """Request a proof of identity and return the stripped response body.
+
+    The answer is never cached, because it depends on the parameters and on the
+    time of the request. Parameter values are percent-encoded.
+
+    Raises:
+        KeyNotAvailable: If the provider has no identities, or the service
+            has none for this instance (HTTP 404) or answers with nothing.
+        InvalidIdentityRequest: If the name or a parameter is not valid.
+        MetadataUnavailable: If the service cannot be reached or fails.
+    """
+    if not spec.identities:
+        msg = f"{spec.name}: the provider does not offer an identity"
+        raise KeyNotAvailable(msg)
+    identity = spec.identities.get(name)
+    if identity is None:
+        msg = (
+            f"{spec.name}: unknown identity {name!r} "
+            f"(available: {', '.join(spec.identities)})"
+        )
+        raise InvalidIdentityRequest(msg)
+    pairs = _identity_query(name, identity, params or {})
+    path = identity.path
+    if pairs:
+        separator = "&" if "?" in path else "?"
+        path += separator + urlencode(pairs, quote_via=quote)
+    try:
+        body = request(spec, path, timeout=timeout).body.strip()
+    except MetadataUnavailable as err:
+        if err.status == HTTP_NOT_FOUND:
+            msg = f"{spec.name}: identity {name!r} is not available on this instance"
+            raise KeyNotAvailable(msg) from err
+        raise
+    if not body:
+        msg = f"{spec.name}: identity {name!r} returned nothing"
+        raise KeyNotAvailable(msg)
+    return body
 
 
 # A provider change can alter every cached value.

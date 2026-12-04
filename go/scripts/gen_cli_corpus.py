@@ -42,6 +42,7 @@ import re
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 from pathlib import Path
 
 from cloud_metadata import _http, cli, detect, engine, registry
@@ -295,12 +296,35 @@ OFFLINE = [
     "get --timeout=-5 x", "get --provider=google --provider=amazon x", "get --p google x",
     "get x --provider google --provider nope", "query -", "get -", "query --document",
     "keys --timeout=", "keys --provider= ", "get --timeout 3 --provider google nokey extra",
+    "identity -h", "identity --help", "identity", "identity --provider google",
+    "identity token --param", "identity token --param audience --provider google",
+    "identity token --param =x --provider google", "identity token --param= --provider google",
+    "identity a b --provider google", "identity token --provider nope",
+    "identity token --provider google", "identity nope --provider google",
+    "identity token --provider google --param bogus=1",
+    "identity token --provider google --param audience=",
+    "identity token --provider google --param audience=a --param audience=b",
+    "identity token --provider google --param audience=a --param format=tiny",
+    "identity token --provider google --param audience=a --param licenses=true",
+    "identity token --provider google --param audience=a --param audience=",
+    "identity token --provider google --param x=1 --param y=2",
+    "identity pkcs7 --provider amazon --param x=1", "identity x --provider amazon",
+    "identity document --provider oracle", "identity document --provider alibaba",
+    "identity --provider oracle", "identity attested --provider microsoft --param nonce=",
+    "identity attested --provider microsoft --param audience=a",
+    "identity token --provider google --param audience=a --bogus",
+    "identity --param a=b token --provider nope", "identity token --para a=b --provider nope",
+    "identity token --timeout 0 --provider google", "identity -- token --provider google",
+    "identity token -- --provider google", "keys --param a=b --provider google",
+    "get x --param a=b",
 ]  # fmt: skip
 
 WIDTHS = [(["-h"], [60, 40, 25, 11]), (["get", "-h"], [60, 40, 25]),
           (["query", "-h"], [100, 60, 40, 30, 20]), (["raw", "-h"], [100, 60, 40]),
           (["provider", "-h"], [60, 40, 30]), (["keys", "-h"], [40, 30]),
           (["query"], [100, 60, 40, 30, 20]), (["raw", "--document"], [60, 40, 25]),
+          (["identity", "-h"], [100, 60, 40, 30, 20]), (["identity"], [100, 60, 40]),
+          (["identity", "token", "--param"], [60, 30]),
           (["--bogus"], [30, 20]), (["frobnicate"], [60, 30]), ([], [40])]  # fmt: skip
 
 
@@ -511,6 +535,164 @@ def variant_cases() -> None:
     )
 
 
+def identity_url(provider: str, name: str, query: str, base: int = 0) -> str:
+    """The URL of an identity request, built from the provider data."""
+    spec = registry.get_spec(provider)
+    path = spec.identities[name].path
+    if query:
+        path += ("&" if "?" in path else "?") + query
+    return _http.join_url(spec.base_urls[base], path)
+
+
+def identity_cases() -> None:
+    """Identity requests: the query string, the token flow and the failures."""
+    audience = "https://example.com/a b&c=d\u00e9~_.-"
+    quoted = urllib.parse.quote(audience, safe="")
+    google_url = identity_url
+    cases = {
+        "default-format": (
+            f"audience={quoted}&format=standard&licenses=FALSE",
+            ok("jwt\n"),
+        ),
+        "full": (f"audience={quoted}&format=full&licenses=TRUE", ok(" full.jwt ")),
+    }
+    for label, (query, outcome) in cases.items():
+        name = scenario(
+            f"identity-google-{label}",
+            [route("GET", google_url("google", "token", query), outcome)],
+        )
+        args = [
+            "identity",
+            "token",
+            "--provider",
+            "google",
+            "--param",
+            f"audience={audience}",
+        ]
+        if label == "full":
+            args += ["--param", "format=full", "--param", "licenses=TRUE"]
+        run(args, scenario_name=name)
+    # A parameter given in another order is still sent in the declared order.
+    name = scenario(
+        "identity-google-order",
+        [
+            route(
+                "GET",
+                google_url("google", "token", "audience=a&format=full&licenses=TRUE"),
+                ok("jwt"),
+            )
+        ],
+    )
+    run(
+        [
+            "identity",
+            "token",
+            "--provider",
+            "google",
+            "--param",
+            "licenses=TRUE",
+            "--param",
+            "format=full",
+            "--param",
+            "audience=a",
+        ],
+        scenario_name=name,
+    )
+    query = "audience=a&format=standard&licenses=FALSE"
+    url = google_url("google", "token", query)
+    for label, outcome in (
+        ("404", ok("", 404)),
+        ("403", ok("", 403)),
+        ("500", ok("", 500)),
+        ("empty", ok(" \n")),
+        ("down", {"error": "unreachable"}),
+        ("timeout", {"error": "timeout"}),
+    ):
+        name = scenario(f"identity-google-{label}", [route("GET", url, outcome)])
+        run(
+            ["identity", "token", "--provider", "google", "--param", "audience=a"],
+            scenario_name=name,
+        )
+    # The second base URL answers when the first one is down.
+    second = google_url("google", "token", query, base=1)
+    name = scenario("identity-google-base1", [route("GET", second, ok("jwt"))])
+    run(
+        ["identity", "token", "--provider", "google", "--param", "audience=a"],
+        scenario_name=name,
+    )
+    run(
+        ["identity", "token", "--provider", "google", "--param", "audience=a"],
+        scenario_name="",
+    )
+
+    amazon = registry.get_spec("amazon")
+    base = amazon.base_urls[0]
+    routes = [route("PUT", _http.join_url(base, amazon.auth.path), ok("fake-token"))]
+    for ident in amazon.identities:
+        routes.append(
+            route(
+                "GET",
+                identity_url("amazon", ident, ""),
+                ok(f"{ident}-data\n"),
+                require=amazon.auth.apply_header,
+            )
+        )
+    name = scenario("identity-amazon", routes)
+    for ident in amazon.identities:
+        run(["identity", ident, "--provider", "amazon"], scenario_name=name)
+    # IMDSv1: the token request fails and the plain request is used.
+    plain = [route("PUT", _http.join_url(base, amazon.auth.path), ok("", 405))]
+    plain += [{**r, "require_header": ""} for r in routes[1:]]
+    run(
+        ["identity", "pkcs7", "--provider", "amazon"],
+        scenario_name=scenario("identity-amazon-imdsv1", plain),
+    )
+
+    body = '{"encoding": "pkcs7", "signature": "MII"}'
+    name = scenario(
+        "identity-microsoft",
+        [
+            route("GET", identity_url("microsoft", "attested", ""), ok(body)),
+            route(
+                "GET",
+                identity_url("microsoft", "attested", "nonce=1234567890"),
+                ok(body + "\n"),
+            ),
+        ],
+    )
+    run(["identity", "attested", "--provider", "microsoft"], scenario_name=name)
+    run(
+        [
+            "identity",
+            "attested",
+            "--provider",
+            "microsoft",
+            "--param",
+            "nonce=1234567890",
+        ],
+        scenario_name=name,
+    )
+    # Detection picks the provider and the identity still works.
+    run(
+        ["identity", "token", "--param", "audience=a"],
+        scenario_name=scenario(
+            "identity-google-detected",
+            [
+                route(
+                    "GET",
+                    _http.join_url(
+                        registry.get_spec("google").base_urls[0],
+                        registry.get_spec("google").probes[0].path,
+                    ),
+                    ok("probe"),
+                ),
+                route("GET", url, ok("jwt")),
+            ],
+        ),
+        dmi={"product_name": "Google Compute Engine\n"},
+    )
+
+
 def detection_cases() -> None:
     """Detection from DMI, from probes, and from the override."""
     both = scenario("all-providers", [r for n in DOCUMENTS for r in provider_routes(n)])
@@ -569,6 +751,7 @@ def build() -> str:
     offline_cases()
     provider_cases()
     variant_cases()
+    identity_cases()
     detection_cases()
     corpus = {
         # argparse lays out usage and help differently from one minor version to

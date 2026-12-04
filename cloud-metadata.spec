@@ -42,7 +42,7 @@ Cloud. The cloud is detected automatically.
 
 This is the Go version. It is one binary with no dependency on Python, for
 minimal systems and container images. It has the commands get, provider, keys,
-query and raw, and no Python API.
+query, raw and identity, and no Python API.
 
 %prep
 %autosetup -n cloud-metadata-%{version}

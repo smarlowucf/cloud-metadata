@@ -29,6 +29,7 @@ import (
 	"fmt"
 	"io"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/smarlowucf/cloud-metadata/go/internal/errs"
@@ -446,4 +447,117 @@ func (e *Engine) Resolve(s *spec.Spec, key string, timeout time.Duration) (strin
 		return text, nil
 	}
 	return pycompat.EncodeWith(value, result.orders, false)
+}
+
+// Param is one request parameter of an identity, as the caller gave it.
+type Param struct{ Name, Value string }
+
+func invalidIdentity(format string, args ...any) error {
+	return errs.New(errs.Usage, format, args...)
+}
+
+// identityQuery checks the caller's parameters and returns the query pairs in
+// the order the identity declares them.
+func identityQuery(name string, identity spec.Identity, params []Param) ([]Param, error) {
+	known := make([]string, len(identity.Params))
+	for i, param := range identity.Params {
+		known[i] = param.Name
+	}
+	sort.Strings(known)
+	given := map[string]string{}
+	for _, param := range params {
+		if !containsString(known, param.Name) {
+			msg := fmt.Sprintf("identity %s has no parameter %s", pycompat.Repr(name), pycompat.Repr(param.Name))
+			if len(known) > 0 {
+				msg += " (available: " + strings.Join(known, ", ") + ")"
+			}
+			return nil, invalidIdentity("%s", msg)
+		}
+		given[param.Name] = param.Value
+	}
+	var pairs []Param
+	for _, param := range identity.Params {
+		value, ok := given[param.Name]
+		if !ok && param.Default != nil {
+			value, ok = *param.Default, true
+		}
+		if !ok {
+			if param.Required {
+				return nil, invalidIdentity("identity %s needs the parameter %s",
+					pycompat.Repr(name), pycompat.Repr(param.Name))
+			}
+			continue
+		}
+		if value == "" {
+			return nil, invalidIdentity("identity %s: parameter %s must not be empty",
+				pycompat.Repr(name), pycompat.Repr(param.Name))
+		}
+		if len(param.Choices) > 0 && !containsString(param.Choices, value) {
+			return nil, invalidIdentity("identity %s: parameter %s must be one of %s, got %s",
+				pycompat.Repr(name), pycompat.Repr(param.Name), strings.Join(param.Choices, ", "), pycompat.Repr(value))
+		}
+		pairs = append(pairs, Param{param.Name, value})
+	}
+	return pairs, nil
+}
+
+func containsString(list []string, value string) bool {
+	for _, item := range list {
+		if item == value {
+			return true
+		}
+	}
+	return false
+}
+
+// FetchIdentity requests a proof of identity and returns the stripped response
+// body. The answer is never cached, because it depends on the parameters and on
+// the time of the request. Parameter values are percent-encoded.
+//
+// It returns a KeyNotAvailable error if the provider has no identities, or the
+// service has none for this instance (HTTP 404) or answers with nothing, a
+// Usage error if the name or a parameter is not valid, and a
+// MetadataUnavailable error if the service cannot be reached or fails.
+func (e *Engine) FetchIdentity(
+	s *spec.Spec, name string, params []Param, timeout time.Duration,
+) (string, error) {
+	if len(s.Identities) == 0 {
+		return "", errs.New(errs.KeyNotAvailable, "%s: the provider does not offer an identity", s.Name)
+	}
+	identity, ok := s.Identity(name)
+	if !ok {
+		return "", invalidIdentity("%s: unknown identity %s (available: %s)",
+			s.Name, pycompat.Repr(name), strings.Join(s.IdentityNames(), ", "))
+	}
+	pairs, err := identityQuery(name, identity, params)
+	if err != nil {
+		return "", err
+	}
+	path := identity.Path
+	if len(pairs) > 0 {
+		separator := "?"
+		if strings.Contains(path, "?") {
+			separator = "&"
+		}
+		encoded := make([]string, len(pairs))
+		for i, pair := range pairs {
+			encoded[i] = pycompat.QuoteQuery(pair.Name) + "=" + pycompat.QuoteQuery(pair.Value)
+		}
+		path += separator + strings.Join(encoded, "&")
+	}
+	response, err := e.Request(s, "GET", path, timeout)
+	if err != nil {
+		if isUnavailable(err) && errs.StatusOf(err) == statusNotFound {
+			notFound := errs.New(errs.KeyNotAvailable, "%s: identity %s is not available on this instance",
+				s.Name, pycompat.Repr(name))
+			notFound.Cause = err
+			return "", notFound
+		}
+		return "", err
+	}
+	body := pycompat.Strip(response.Body)
+	if body == "" {
+		return "", errs.New(errs.KeyNotAvailable, "%s: identity %s returned nothing", s.Name, pycompat.Repr(name))
+	}
+	return body, nil
 }

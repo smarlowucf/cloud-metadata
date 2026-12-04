@@ -37,6 +37,7 @@ type corpus struct {
 		Repr  string `json:"repr"`
 		JSON  string `json:"json"`
 		Quote string `json:"quote"`
+		Query string `json:"quote_query"`
 		Strip string `json:"strip"`
 	} `json:"strings"`
 	Documents []struct {
@@ -99,6 +100,9 @@ func TestStrings(t *testing.T) {
 		}
 		if got := QuotePath(tc.Value); got != tc.Quote {
 			t.Errorf("QuotePath(%q) = %s, want %s", tc.Value, got, tc.Quote)
+		}
+		if got := QuoteQuery(tc.Value); got != tc.Query {
+			t.Errorf("QuoteQuery(%q) = %s, want %s", tc.Value, got, tc.Query)
 		}
 		if got := Strip(tc.Value); got != tc.Strip {
 			t.Errorf("Strip(%q) = %q, want %q", tc.Value, got, tc.Strip)

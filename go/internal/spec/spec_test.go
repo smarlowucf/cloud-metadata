@@ -197,6 +197,21 @@ func TestValidationErrors(t *testing.T) {
 			s.Keys = nil
 		}, "depends on itself"},
 		{"key unknown document", func(s *Spec) { s.Keys["region"] = KeyMapping{Document: "missing"} }, "keys['region']: unknown document 'missing'"},
+		{"identity name", func(s *Spec) { s.Identities = []Identity{{Name: " ", Path: "/x"}} }, "identities: names must be non-empty"},
+		{"identity path", func(s *Spec) { s.Identities = []Identity{{Name: "t", Path: "x"}} }, "identities['t'].path: must start with '/'"},
+		{"identity placeholder", func(s *Spec) { s.Identities = []Identity{{Name: "t", Path: "/x/{mac}"}} }, "identities['t'].path: placeholders are not supported"},
+		{"identity param name", func(s *Spec) {
+			s.Identities = []Identity{{Name: "t", Path: "/x", Params: []IdentityParam{{Name: " "}}}}
+		}, "identities['t'].params: names must be non-empty"},
+		{"identity duplicate param", func(s *Spec) {
+			s.Identities = []Identity{{Name: "t", Path: "/x", Params: []IdentityParam{{Name: "a"}, {Name: "a"}}}}
+		}, "identities['t'].params['a']: duplicate parameter"},
+		{"identity required default", func(s *Spec) {
+			s.Identities = []Identity{{Name: "t", Path: "/x", Params: []IdentityParam{{Name: "a", Required: true, Default: str("1")}}}}
+		}, "a required parameter cannot have a default"},
+		{"identity default not a choice", func(s *Spec) {
+			s.Identities = []Identity{{Name: "t", Path: "/x", Params: []IdentityParam{{Name: "a", Default: str("z"), Choices: []string{"x", "y"}}}}}
+		}, "identities['t'].params['a'].default: 'z' is not one of the choices"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -297,6 +312,57 @@ func TestLoadFS(t *testing.T) {
 	}
 }
 
+func TestLoadFSIdentities(t *testing.T) {
+	reg, err := LoadFS(provider(`, "identities": [
+		{"name": "token", "path": "/t?v=1", "params": [
+			{"name": "aud", "required": true},
+			{"name": "fmt", "default": "a", "choices": ["a", "b"]}]},
+		{"name": "plain", "path": "/p"}]`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, _ := reg.Get("a")
+	want := []Identity{
+		{Name: "token", Path: "/t?v=1", Params: []IdentityParam{
+			{Name: "aud", Required: true},
+			{Name: "fmt", Default: str("a"), Choices: []string{"a", "b"}},
+		}},
+		{Name: "plain", Path: "/p"},
+	}
+	if !reflect.DeepEqual(a.Identities, want) {
+		t.Errorf("got %+v, want %+v", a.Identities, want)
+	}
+	if got := a.IdentityNames(); !reflect.DeepEqual(got, []string{"token", "plain"}) {
+		t.Errorf("IdentityNames() = %v", got)
+	}
+	if _, ok := a.Identity("plain"); !ok {
+		t.Error("Identity(plain) not found")
+	}
+	if _, ok := a.Identity("nope"); ok {
+		t.Error("Identity(nope) found")
+	}
+}
+
+func TestBuiltinIdentities(t *testing.T) {
+	reg := mustBuiltins(t)
+	want := map[string][]string{
+		"google":    {"token"},
+		"amazon":    {"document", "pkcs7", "signature", "rsa2048"},
+		"microsoft": {"attested"},
+		"oracle":    {},
+		"alibaba":   {},
+	}
+	for name, names := range want {
+		s, err := reg.Get(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := s.IdentityNames(); !reflect.DeepEqual(got, names) {
+			t.Errorf("%s: identities %v, want %v", name, got, names)
+		}
+	}
+}
+
 func TestLoadFSErrors(t *testing.T) {
 	cases := []struct {
 		name string
@@ -322,6 +388,11 @@ func TestLoadFSErrors(t *testing.T) {
 		{"document without format", provider(`, "documents": [{"name": "d", "path": "/"}]`), "documents[0].format: missing field"},
 		{"duplicate document", provider(`, "documents": [
 			{"name": "d", "path": "/", "format": "text"}, {"name": "d", "path": "/", "format": "text"}]`), "documents[1].name: duplicate document 'd'"},
+		{"identity without name", provider(`, "identities": [{"path": "/"}]`), "identities[0].name: missing field"},
+		{"identity without path", provider(`, "identities": [{"name": "t"}]`), "identities[0].path: missing field"},
+		{"identity param without name", provider(`, "identities": [{"name": "t", "path": "/", "params": [{}]}]`), "identities[0].params[0].name: missing field"},
+		{"identity required not a bool", provider(`, "identities": [{"name": "t", "path": "/", "params": [{"name": "a", "required": "y"}]}]`), "a.json: invalid JSON"},
+		{"duplicate identity", provider(`, "identities": [{"name": "t", "path": "/"}, {"name": "t", "path": "/"}]`), "identities[1].name: duplicate identity 't'"},
 		{"key without document", provider(`, "keys": {"hostname": {}}`), "keys['hostname'].document: missing field"},
 		{"validation error names the file", provider(`, "base_urls": ["ftp://x"]`), "a.json: base_urls[0]: must be an http URL"},
 		{"duplicate provider", fstest.MapFS{"index.json": {Data: []byte(`{"providers": ["a", "a"]}`)}, "a.json": {Data: []byte(`{"name": "a"}`)}}, "already registered"},

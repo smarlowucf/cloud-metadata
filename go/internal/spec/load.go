@@ -70,6 +70,19 @@ type fileKey struct {
 	Expression *string `json:"expression"`
 }
 
+type fileIdentityParam struct {
+	Name     *string  `json:"name"`
+	Required *bool    `json:"required"`
+	Default  *string  `json:"default"`
+	Choices  []string `json:"choices"`
+}
+
+type fileIdentity struct {
+	Name   *string             `json:"name"`
+	Path   *string             `json:"path"`
+	Params []fileIdentityParam `json:"params"`
+}
+
 type fileSpec struct {
 	Name           *string            `json:"name"`
 	Notes          []string           `json:"notes"`
@@ -80,6 +93,7 @@ type fileSpec struct {
 	Auth           *fileAuth          `json:"auth"`
 	Documents      []fileDocument     `json:"documents"`
 	Keys           map[string]fileKey `json:"keys"`
+	Identities     []fileIdentity     `json:"identities"`
 }
 
 // Builtins returns the built-in providers in registry (and detection) order.
@@ -198,7 +212,46 @@ func (f fileSpec) convert(source string) (*Spec, error) {
 		}
 		s.Keys[key] = KeyMapping{Document: document, Expression: mapping.Expression}
 	}
+	seenIdentity := map[string]bool{}
+	for i, identity := range f.Identities {
+		where := fmt.Sprintf("identities[%d]", i)
+		converted, err := identity.convert(where)
+		if err != nil {
+			return fail(err)
+		}
+		if seenIdentity[converted.Name] {
+			return fail(fmt.Errorf("%s.name: duplicate identity %s", where, pycompat.Repr(converted.Name)))
+		}
+		seenIdentity[converted.Name] = true
+		s.Identities = append(s.Identities, converted)
+	}
 	return s, nil
+}
+
+func (i fileIdentity) convert(where string) (Identity, error) {
+	name, err := required(i.Name, where+".name")
+	if err != nil {
+		return Identity{}, err
+	}
+	path, err := required(i.Path, where+".path")
+	if err != nil {
+		return Identity{}, err
+	}
+	identity := Identity{Name: name, Path: path}
+	for index, param := range i.Params {
+		here := fmt.Sprintf("%s.params[%d]", where, index)
+		paramName, err := required(param.Name, here+".name")
+		if err != nil {
+			return Identity{}, err
+		}
+		identity.Params = append(identity.Params, IdentityParam{
+			Name:     paramName,
+			Required: param.Required != nil && *param.Required,
+			Default:  param.Default,
+			Choices:  param.Choices,
+		})
+	}
+	return identity, nil
 }
 
 func (a fileAuth) convert() (*Auth, error) {

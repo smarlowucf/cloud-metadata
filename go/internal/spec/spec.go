@@ -79,6 +79,26 @@ type Document struct {
 	Params map[string]string
 }
 
+// IdentityParam is a query parameter that the caller can pass to an identity
+// request. A parameter without a Default that is not Required is left out of the
+// request unless the caller gives it a value. If Choices is not empty, only
+// those values are accepted.
+type IdentityParam struct {
+	Name     string
+	Required bool
+	Default  *string
+	Choices  []string
+}
+
+// Identity is a request for a signed proof of identity, such as a token. It is
+// never cached. Path can already contain a query string, and Params are
+// appended to it in order.
+type Identity struct {
+	Name   string
+	Path   string
+	Params []IdentityParam
+}
+
 // KeyMapping says where a standard key comes from. A nil Expression means the
 // whole document.
 type KeyMapping struct {
@@ -97,6 +117,27 @@ type Spec struct {
 	// Documents are in definition order. The first one is the primary document.
 	Documents []Document
 	Keys      map[string]KeyMapping
+	// Identities are in definition order. The first one is the default.
+	Identities []Identity
+}
+
+// Identity returns the identity with the given name.
+func (s *Spec) Identity(name string) (Identity, bool) {
+	for _, identity := range s.Identities {
+		if identity.Name == name {
+			return identity, true
+		}
+	}
+	return Identity{}, false
+}
+
+// IdentityNames returns the names of the identities, in definition order.
+func (s *Spec) IdentityNames() []string {
+	names := make([]string, len(s.Identities))
+	for i, identity := range s.Identities {
+		names[i] = identity.Name
+	}
+	return names
 }
 
 // Document returns the document with the given name.
@@ -154,7 +195,7 @@ var (
 func (s *Spec) Validate() error {
 	for _, check := range []func() error{
 		s.checkName, s.checkBaseURLs, s.checkProbes, s.checkAuth,
-		s.checkDocuments, s.checkKeys,
+		s.checkDocuments, s.checkKeys, s.checkIdentities,
 	} {
 		if err := check(); err != nil {
 			return err
@@ -283,6 +324,46 @@ func (s *Spec) checkKeys() error {
 		mapping := s.Keys[key]
 		if _, ok := s.Document(mapping.Document); !ok {
 			return fmt.Errorf("keys[%s]: unknown document %s", pycompat.Repr(key), pycompat.Repr(mapping.Document))
+		}
+	}
+	return nil
+}
+
+func (s *Spec) checkIdentities() error {
+	for _, identity := range s.Identities {
+		where := "identities[" + pycompat.Repr(identity.Name) + "]"
+		if pycompat.Strip(identity.Name) == "" {
+			return fmt.Errorf("identities: names must be non-empty")
+		}
+		if err := checkPath(where+".path", identity.Path); err != nil {
+			return err
+		}
+		if strings.ContainsAny(identity.Path, "{}") {
+			return fmt.Errorf("%s.path: placeholders are not supported", where)
+		}
+		if err := checkIdentityParams(where, identity); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func checkIdentityParams(where string, identity Identity) error {
+	seen := map[string]bool{}
+	for _, param := range identity.Params {
+		here := fmt.Sprintf("%s.params[%s]", where, pycompat.Repr(param.Name))
+		if pycompat.Strip(param.Name) == "" {
+			return fmt.Errorf("%s.params: names must be non-empty", where)
+		}
+		if seen[param.Name] {
+			return fmt.Errorf("%s: duplicate parameter", here)
+		}
+		seen[param.Name] = true
+		if param.Required && param.Default != nil {
+			return fmt.Errorf("%s: a required parameter cannot have a default", here)
+		}
+		if param.Default != nil && len(param.Choices) > 0 && !contains(param.Choices, *param.Default) {
+			return fmt.Errorf("%s.default: %s is not one of the choices", here, pycompat.Repr(*param.Default))
 		}
 	}
 	return nil

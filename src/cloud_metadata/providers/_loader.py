@@ -43,12 +43,20 @@ Provider file layout (every field except ``name`` is optional)::
         {"name": "ipv6s", "path": "/x/{mac}", "format": "text",
          "params": {"mac": "mac"}}
       ],
-      "keys": {"instance-id": {"document": "identity", "expression": "id"}}
+      "keys": {"instance-id": {"document": "identity", "expression": "id"}},
+      "identities": [
+        {"name": "token", "path": "/id?v=1",
+         "params": [{"name": "audience", "required": true},
+                    {"name": "format", "default": "full",
+                     "choices": ["full", "standard"]}]}
+      ]
     }
 
 ``documents`` is a list, not an object, because the first document is the
 primary one and a list keeps its order in every language. ``expression`` is
-left out for a key that returns the whole document.
+left out for a key that returns the whole document. An identity is a signed
+proof such as a token. It is never cached, and its ``params`` are query
+parameters that the caller can pass.
 """
 
 import json
@@ -56,7 +64,14 @@ from importlib import resources
 from importlib.resources.abc import Traversable
 from typing import TYPE_CHECKING, Any, cast
 
-from cloud_metadata.providers._spec import Auth, Document, Probe, ProviderSpec
+from cloud_metadata.providers._spec import (
+    Auth,
+    Document,
+    Identity,
+    IdentityParam,
+    Probe,
+    ProviderSpec,
+)
 
 if TYPE_CHECKING:
     from typing import Literal
@@ -177,6 +192,50 @@ def _keys(value: object, where: str) -> dict[str, tuple[str, str | None]]:
     return keys
 
 
+def _identity_params(value: object, where: str) -> tuple[IdentityParam, ...]:
+    params = []
+    for index, item in enumerate(_list(value, where)):
+        here = f"{where}[{index}]"
+        data = _fields(
+            item,
+            here,
+            required=("name",),
+            optional=("required", "default", "choices"),
+        )
+        required = data.get("required", False)
+        if not isinstance(required, bool):
+            msg = f"{here}.required: must be a boolean, got {type(required).__name__}"
+            raise ValueError(msg)
+        default = data.get("default")
+        if default is not None:
+            default = _string(default, f"{here}.default")
+        params.append(
+            IdentityParam(
+                name=_string(data["name"], f"{here}.name"),
+                required=required,
+                default=default,
+                choices=_strings(data.get("choices", []), f"{here}.choices"),
+            )
+        )
+    return tuple(params)
+
+
+def _identities(value: object, where: str) -> dict[str, Identity]:
+    identities: dict[str, Identity] = {}
+    for index, item in enumerate(_list(value, where)):
+        here = f"{where}[{index}]"
+        data = _fields(item, here, required=("name", "path"), optional=("params",))
+        name = _string(data["name"], f"{here}.name")
+        if name in identities:
+            msg = f"{here}.name: duplicate identity {name!r}"
+            raise ValueError(msg)
+        identities[name] = Identity(
+            path=_string(data["path"], f"{here}.path"),
+            params=_identity_params(data.get("params", []), f"{here}.params"),
+        )
+    return identities
+
+
 def spec_from_dict(data: object, source: str) -> ProviderSpec:
     """Build a validated ``ProviderSpec`` from decoded provider JSON.
 
@@ -202,6 +261,7 @@ def spec_from_dict(data: object, source: str) -> ProviderSpec:
             "auth",
             "documents",
             "keys",
+            "identities",
         ),
     )
     if "notes" in fields:
@@ -218,6 +278,9 @@ def spec_from_dict(data: object, source: str) -> ProviderSpec:
         "auth": None if auth is None else _auth(auth, f"{source}: auth"),
         "documents": _documents(fields.get("documents", []), f"{source}: documents"),
         "keys": _keys(fields.get("keys", {}), f"{source}: keys"),
+        "identities": _identities(
+            fields.get("identities", []), f"{source}: identities"
+        ),
     }
     try:
         return ProviderSpec(**parts)

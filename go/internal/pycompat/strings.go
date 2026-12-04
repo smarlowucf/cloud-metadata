@@ -76,14 +76,21 @@ func Repr(s string) string {
 // stay as they are and every other byte becomes %XX. A value from a metadata
 // service goes through this before it is put into a path, so it cannot add a
 // path segment or a query.
-func QuotePath(s string) string {
+func QuotePath(s string) string { return quote(s, ":") }
+
+// QuoteQuery is urllib.parse.quote(s, safe=""), which is what
+// urllib.parse.urlencode(..., quote_via=quote) applies to each name and value
+// of a query string. Only letters, digits and "_.-~" stay as they are.
+func QuoteQuery(s string) string { return quote(s, "") }
+
+func quote(s, safe string) string {
 	const hex = "0123456789ABCDEF"
 	var b strings.Builder
 	for i := 0; i < len(s); i++ {
 		c := s[i]
 		switch {
 		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9',
-			c == '_', c == '.', c == '-', c == '~', c == ':':
+			c == '_', c == '.', c == '-', c == '~', strings.IndexByte(safe, c) >= 0:
 			b.WriteByte(c)
 		default:
 			b.WriteByte('%')

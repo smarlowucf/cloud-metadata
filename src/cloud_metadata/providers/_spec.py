@@ -79,6 +79,35 @@ class Document:
 
 
 @dataclass(frozen=True)
+class IdentityParam:
+    """A query parameter that the caller can pass to an identity request.
+
+    A parameter without a ``default`` that is not ``required`` is left out of
+    the request unless the caller gives it a value. If ``choices`` is not
+    empty, only those values are accepted.
+    """
+
+    name: str
+    required: bool = False
+    default: str | None = None
+    choices: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Identity:
+    """A request for a signed proof of identity, such as a token.
+
+    Unlike a ``Document`` it is never cached, because the answer depends on the
+    parameters and on the time of the request. ``path`` can already contain a
+    query string, for example a fixed ``api-version``. The ``params`` are
+    appended to it in the declared order.
+    """
+
+    path: str
+    params: tuple[IdentityParam, ...] = ()
+
+
+@dataclass(frozen=True)
 class ProviderSpec:
     """Everything the engine and detection need to know about one provider."""
 
@@ -90,6 +119,7 @@ class ProviderSpec:
     auth: Auth | None = None
     documents: Mapping[str, Document] = field(default_factory=dict)
     keys: Mapping[str, tuple[str, str | None]] = field(default_factory=dict)
+    identities: Mapping[str, Identity] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         """Validate the spec. Errors are ``ValueError`` naming the bad field."""
@@ -99,6 +129,7 @@ class ProviderSpec:
         self._check_auth()
         self._check_documents()
         self._check_keys()
+        self._check_identities()
 
     def _check_name(self) -> None:
         if not isinstance(self.name, str) or not self.name.strip():
@@ -186,6 +217,41 @@ class ProviderSpec:
             if expression is not None and not isinstance(expression, str):
                 msg = f"keys[{key!r}]: expression must be a string or None"
                 raise ValueError(msg)
+
+    def _check_identities(self) -> None:
+        for name, identity in self.identities.items():
+            where = f"identities[{name!r}]"
+            if not name.strip():
+                msg = "identities: names must be non-empty"
+                raise ValueError(msg)
+            _check_path(f"{where}.path", identity.path)
+            if "{" in identity.path or "}" in identity.path:
+                msg = f"{where}.path: placeholders are not supported"
+                raise ValueError(msg)
+            _check_identity_params(where, identity)
+
+
+def _check_identity_params(where: str, identity: Identity) -> None:
+    seen: set[str] = set()
+    for param in identity.params:
+        here = f"{where}.params[{param.name!r}]"
+        if not param.name.strip():
+            msg = f"{where}.params: names must be non-empty"
+            raise ValueError(msg)
+        if param.name in seen:
+            msg = f"{here}: duplicate parameter"
+            raise ValueError(msg)
+        seen.add(param.name)
+        if param.required and param.default is not None:
+            msg = f"{here}: a required parameter cannot have a default"
+            raise ValueError(msg)
+        if (
+            param.default is not None
+            and param.choices
+            and param.default not in param.choices
+        ):
+            msg = f"{here}.default: {param.default!r} is not one of the choices"
+            raise ValueError(msg)
 
 
 def _check_path(field_name: str, path: str) -> None:

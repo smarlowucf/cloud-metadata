@@ -123,6 +123,8 @@ func (a *App) run(p *parsed) error {
 		return s.get(p)
 	case "query":
 		return s.query(p)
+	case "identity":
+		return s.identity(p)
 	default:
 		return s.raw(p)
 	}
@@ -193,6 +195,28 @@ func (s *session) query(p *parsed) error {
 		return err
 	}
 	s.println(text)
+	return nil
+}
+
+func (s *session) identity(p *parsed) error {
+	params := make([]engine.Param, 0, len(p.params))
+	seen := map[string]bool{}
+	for _, given := range p.params {
+		if seen[given.name] {
+			return errs.New(errs.Usage, "parameter %s was given more than once", pycompat.Repr(given.name))
+		}
+		seen[given.name] = true
+		params = append(params, engine.Param{Name: given.name, Value: given.value})
+	}
+	provider, err := s.spec(p.provider)
+	if err != nil {
+		return err
+	}
+	token, err := s.engine.FetchIdentity(provider, p.positional, params, s.timeout)
+	if err != nil {
+		return err
+	}
+	s.println(token)
 	return nil
 }
 

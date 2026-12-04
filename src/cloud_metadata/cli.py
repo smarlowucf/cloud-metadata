@@ -33,6 +33,7 @@ from cloud_metadata.errors import (
     CloudMetadataError,
     DocumentNotFound,
     InvalidExpression,
+    InvalidIdentityRequest,
     KeyNotAvailable,
     MetadataUnavailable,
     ProviderNotDetected,
@@ -49,8 +50,15 @@ EXIT_IMDS = 4
 
 def exit_code(error: BaseException) -> int:
     """Map an exception to the process exit code."""
-    # An unknown document and a bad expression are usage errors.
-    if isinstance(error, ProviderNotDetected | DocumentNotFound | InvalidExpression):
+    # An unknown document, a bad expression and a bad identity request are
+    # usage errors.
+    if isinstance(
+        error,
+        ProviderNotDetected
+        | DocumentNotFound
+        | InvalidExpression
+        | InvalidIdentityRequest,
+    ):
         return EXIT_PROVIDER
     if isinstance(error, KeyNotAvailable):
         return EXIT_KEY
@@ -100,6 +108,29 @@ def _raw(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _identity(args: argparse.Namespace) -> int:
+    params: dict[str, str] = {}
+    for name, value in args.param or ():
+        if name in params:
+            msg = f"parameter {name!r} was given more than once"
+            raise InvalidIdentityRequest(msg)
+        params[name] = value
+    print(
+        cm.identity(
+            args.name, params=params, provider=args.provider, timeout=args.timeout
+        )
+    )
+    return EXIT_OK
+
+
+def _key_value(text: str) -> tuple[str, str]:
+    name, separator, value = text.partition("=")
+    if not separator or not name:
+        msg = f"expected KEY=VALUE, got {text!r}"
+        raise argparse.ArgumentTypeError(msg)
+    return name, value
+
+
 def _positive_float(text: str) -> float:
     try:
         value = float(text)
@@ -147,6 +178,7 @@ def build_parser() -> argparse.ArgumentParser:
         "keys": _keys,
         "query": _query,
         "raw": _raw,
+        "identity": _identity,
     }
     helps = {
         "get": "print the value of a standard key, for example private-ipv4",
@@ -154,6 +186,7 @@ def build_parser() -> argparse.ArgumentParser:
         "keys": "print the standard keys the provider supports",
         "query": "evaluate a JMESPath expression against a metadata document",
         "raw": "print a metadata document without evaluating anything",
+        "identity": "request a signed proof of identity, such as a token",
     }
     timeout_only, both = _option_parents()
     for name, handler in handlers.items():
@@ -168,6 +201,15 @@ def build_parser() -> argparse.ArgumentParser:
             sub.add_argument("key", help="standard key, see the keys command")
         if name == "query":
             sub.add_argument("expression", help="JMESPath expression")
+        if name == "identity":
+            sub.add_argument("name", help="identity to request, for example token")
+            sub.add_argument(
+                "--param",
+                action="append",
+                type=_key_value,
+                metavar="KEY=VALUE",
+                help="request parameter, can be repeated",
+            )
         if name in ("query", "raw"):
             sub.add_argument(
                 "--document",

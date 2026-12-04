@@ -263,7 +263,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw')\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'identity')\n",
 "stdout": ""
 },
 {
@@ -275,7 +275,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: '' (choose from 'get', 'provider', 'keys', 'query', 'raw')\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: '' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'identity')\n",
 "stdout": ""
 },
 {
@@ -647,7 +647,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n    identity  request a signed proof of identity, such as a token\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
 },
 {
 "args": [
@@ -659,7 +659,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n    identity  request a signed proof of identity, such as a token\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
 },
 {
 "args": [
@@ -671,7 +671,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n    identity  request a signed proof of identity, such as a token\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
 },
 {
 "args": [
@@ -1131,6 +1131,554 @@
 },
 {
 "args": [
+"identity",
+"-h"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\n\nrequest a signed proof of identity, such as a token\n\npositional arguments:\n  name               identity to request, for example token\n\noptions:\n  -h, --help         show this help message and exit\n  --timeout N        seconds to wait for each request (default: 2)\n  --provider P       provider name, instead of detecting it (default: detect)\n  --param KEY=VALUE  request parameter, can be repeated\n"
+},
+{
+"args": [
+"identity",
+"--help"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\n\nrequest a signed proof of identity, such as a token\n\npositional arguments:\n  name               identity to request, for example token\n\noptions:\n  -h, --help         show this help message and exit\n  --timeout N        seconds to wait for each request (default: 2)\n  --provider P       provider name, instead of detecting it (default: detect)\n  --param KEY=VALUE  request parameter, can be repeated\n"
+},
+{
+"args": [
+"identity"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: the following arguments are required: name\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: the following arguments are required: name\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--param"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: argument --param: expected one argument\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--param",
+"audience",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: argument --param: expected KEY=VALUE, got 'audience'\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--param",
+"=x",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: argument --param: expected KEY=VALUE, got '=x'\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--param=",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: argument --param: expected KEY=VALUE, got ''\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"a",
+"b",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: b\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: identity 'token' needs the parameter 'audience'\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"nope",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: google: unknown identity 'nope' (available: token)\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"bogus=1"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: identity 'token' has no parameter 'bogus' (available: audience, format, licenses)\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"audience="
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: identity 'token': parameter 'audience' must not be empty\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"audience=a",
+"--param",
+"audience=b"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: parameter 'audience' was given more than once\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"audience=a",
+"--param",
+"format=tiny"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: identity 'token': parameter 'format' must be one of full, standard, got 'tiny'\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"audience=a",
+"--param",
+"licenses=true"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: identity 'token': parameter 'licenses' must be one of TRUE, FALSE, got 'true'\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"audience=a",
+"--param",
+"audience="
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: parameter 'audience' was given more than once\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"x=1",
+"--param",
+"y=2"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: identity 'token' has no parameter 'x' (available: audience, format, licenses)\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"pkcs7",
+"--provider",
+"amazon",
+"--param",
+"x=1"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: identity 'pkcs7' has no parameter 'x'\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"x",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: amazon: unknown identity 'x' (available: document, pkcs7, signature, rsa2048)\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"document",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "",
+"stderr": "cloud-metadata: error: oracle: the provider does not offer an identity\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"document",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "",
+"stderr": "cloud-metadata: error: alibaba: the provider does not offer an identity\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: the following arguments are required: name\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"attested",
+"--provider",
+"microsoft",
+"--param",
+"nonce="
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: identity 'attested': parameter 'nonce' must not be empty\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"attested",
+"--provider",
+"microsoft",
+"--param",
+"audience=a"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: identity 'attested' has no parameter 'audience' (available: nonce)\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"audience=a",
+"--bogus"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --bogus\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"--param",
+"a=b",
+"token",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--para",
+"a=b",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--timeout",
+"0",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: argument --timeout: expected a number of seconds greater than 0, got '0'\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"--",
+"token",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --provider google\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --provider google\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--param",
+"a=b",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --param a=b\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"x",
+"--param",
+"a=b"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --param a=b\n",
+"stdout": ""
+},
+{
+"args": [
 "-h"
 ],
 "columns": 60,
@@ -1139,7 +1687,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public\ncloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for\n              example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider\n              supports\n    query     evaluate a JMESPath expression against a\n              metadata document\n    raw       print a metadata document without evaluating\n              anything\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public\ncloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for\n              example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider\n              supports\n    query     evaluate a JMESPath expression against a\n              metadata document\n    raw       print a metadata document without evaluating\n              anything\n    identity  request a signed proof of identity, such as\n              a token\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
 },
 {
 "args": [
@@ -1151,7 +1699,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] [--version]\n                      COMMAND ...\n\nPrint instance metadata in the same\nway on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a\n              standard key, for\n              example private-ipv4\n    provider  print the detected cloud\n              provider\n    keys      print the standard keys\n              the provider supports\n    query     evaluate a JMESPath\n              expression against a\n              metadata document\n    raw       print a metadata\n              document without\n              evaluating anything\n\noptions:\n  -h, --help  show this help message\n              and exit\n  --version   show program's version\n              number and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version]\n                      COMMAND ...\n\nPrint instance metadata in the same\nway on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a\n              standard key, for\n              example private-ipv4\n    provider  print the detected cloud\n              provider\n    keys      print the standard keys\n              the provider supports\n    query     evaluate a JMESPath\n              expression against a\n              metadata document\n    raw       print a metadata\n              document without\n              evaluating anything\n    identity  request a signed proof\n              of identity, such as a\n              token\n\noptions:\n  -h, --help  show this help message\n              and exit\n  --version   show program's version\n              number and exit\n"
 },
 {
 "args": [
@@ -1163,7 +1711,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata\n       [-h] [--version]\n       COMMAND ...\n\nPrint instance metadata\nin the same way on\nevery public cloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the value of\n    a standard key, for\n    example private-\n    ipv4\n    provider\n    print the detected\n    cloud provider\n    keys\n    print the standard\n    keys the provider\n    supports\n    query\n    evaluate a JMESPath\n    expression against\n    a metadata document\n    raw\n    print a metadata\n    document without\n    evaluating anything\n\noptions:\n  -h, --help\n    show this help\n    message and exit\n  --version\n    show program's\n    version number and\n    exit\n"
+"stdout": "usage: cloud-metadata\n       [-h] [--version]\n       COMMAND ...\n\nPrint instance metadata\nin the same way on\nevery public cloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the value of\n    a standard key, for\n    example private-\n    ipv4\n    provider\n    print the detected\n    cloud provider\n    keys\n    print the standard\n    keys the provider\n    supports\n    query\n    evaluate a JMESPath\n    expression against\n    a metadata document\n    raw\n    print a metadata\n    document without\n    evaluating anything\n    identity\n    request a signed\n    proof of identity,\n    such as a token\n\noptions:\n  -h, --help\n    show this help\n    message and exit\n  --version\n    show program's\n    version number and\n    exit\n"
 },
 {
 "args": [
@@ -1175,7 +1723,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata\n       [-h]\n       [--version]\n       COMMAND ...\n\nPrint\ninstance\nmetadata in\nthe same\nway on\nevery\npublic\ncloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the\n    value of a\n    standard\n    key, for\n    example\n    private-\n    ipv4\n    provider\n    print the\n    detected\n    cloud\n    provider\n    keys\n    print the\n    standard\n    keys the\n    provider\n    supports\n    query\n    evaluate a\n    JMESPath\n    expression\n    against a\n    metadata\n    document\n    raw\n    print a\n    metadata\n    document\n    without\n    evaluating\n    anything\n\noptions:\n  -h, --help\n    show this\n    help\n    message and\n    exit\n  --version\n    show\n    program's\n    version\n    number and\n    exit\n"
+"stdout": "usage: cloud-metadata\n       [-h]\n       [--version]\n       COMMAND ...\n\nPrint\ninstance\nmetadata in\nthe same\nway on\nevery\npublic\ncloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the\n    value of a\n    standard\n    key, for\n    example\n    private-\n    ipv4\n    provider\n    print the\n    detected\n    cloud\n    provider\n    keys\n    print the\n    standard\n    keys the\n    provider\n    supports\n    query\n    evaluate a\n    JMESPath\n    expression\n    against a\n    metadata\n    document\n    raw\n    print a\n    metadata\n    document\n    without\n    evaluating\n    anything\n    identity\n    request a\n    signed\n    proof of\n    identity,\n    such as a\n    token\n\noptions:\n  -h, --help\n    show this\n    help\n    message and\n    exit\n  --version\n    show\n    program's\n    version\n    number and\n    exit\n"
 },
 {
 "args": [
@@ -1486,6 +2034,135 @@
 },
 {
 "args": [
+"identity",
+"-h"
+],
+"columns": 100,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P] [--param KEY=VALUE] name\n\nrequest a signed proof of identity, such as a token\n\npositional arguments:\n  name               identity to request, for example token\n\noptions:\n  -h, --help         show this help message and exit\n  --timeout N        seconds to wait for each request (default: 2)\n  --provider P       provider name, instead of detecting it (default: detect)\n  --param KEY=VALUE  request parameter, can be repeated\n"
+},
+{
+"args": [
+"identity",
+"-h"
+],
+"columns": 60,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata identity [-h] [--timeout N]\n                               [--provider P]\n                               [--param KEY=VALUE]\n                               name\n\nrequest a signed proof of identity, such as a token\n\npositional arguments:\n  name               identity to request, for example\n                     token\n\noptions:\n  -h, --help         show this help message and exit\n  --timeout N        seconds to wait for each request\n                     (default: 2)\n  --provider P       provider name, instead of detecting\n                     it (default: detect)\n  --param KEY=VALUE  request parameter, can be repeated\n"
+},
+{
+"args": [
+"identity",
+"-h"
+],
+"columns": 40,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata identity\n       [-h] [--timeout N]\n       [--provider P]\n       [--param KEY=VALUE]\n       name\n\nrequest a signed proof of identity,\nsuch as a token\n\npositional arguments:\n  name            identity to request,\n                  for example token\n\noptions:\n  -h, --help      show this help\n                  message and exit\n  --timeout N     seconds to wait for\n                  each request\n                  (default: 2)\n  --provider P    provider name,\n                  instead of detecting\n                  it (default: detect)\n  --param KEY=VALUE\n                  request parameter,\n                  can be repeated\n"
+},
+{
+"args": [
+"identity",
+"-h"
+],
+"columns": 30,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata identity\n       [-h] [--timeout N]\n       [--provider P]\n       [--param KEY=VALUE]\n       name\n\nrequest a signed proof of\nidentity, such as a token\n\npositional arguments:\n  name  identity to request,\n        for example token\n\noptions:\n  -h, --help\n        show this help\n        message and exit\n  --timeout N\n        seconds to wait for\n        each request\n        (default: 2)\n  --provider P\n        provider name,\n        instead of detecting\n        it (default: detect)\n  --param KEY=VALUE\n        request parameter,\n        can be repeated\n"
+},
+{
+"args": [
+"identity",
+"-h"
+],
+"columns": 20,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata identity\n       [-h]\n       [--timeout N]\n       [--provider P]\n       [--param KEY=VALUE]\n       name\n\nrequest a signed\nproof of identity,\nsuch as a token\n\npositional arguments:\n  name\n    identity to\n    request, for\n    example token\n\noptions:\n  -h, --help\n    show this help\n    message and\n    exit\n  --timeout N\n    seconds to\n    wait for each\n    request\n    (default: 2)\n  --provider P\n    provider name,\n    instead of\n    detecting it\n    (default:\n    detect)\n  --param KEY=VALUE\n    request\n    parameter, can\n    be repeated\n"
+},
+{
+"args": [
+"identity"
+],
+"columns": 100,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P] [--param KEY=VALUE] name\ncloud-metadata identity: error: the following arguments are required: name\n",
+"stdout": ""
+},
+{
+"args": [
+"identity"
+],
+"columns": 60,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N]\n                               [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: the following arguments are required: name\n",
+"stdout": ""
+},
+{
+"args": [
+"identity"
+],
+"columns": 40,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata identity\n       [-h] [--timeout N]\n       [--provider P]\n       [--param KEY=VALUE]\n       name\ncloud-metadata identity: error: the following arguments are required: name\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--param"
+],
+"columns": 60,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N]\n                               [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: argument --param: expected one argument\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--param"
+],
+"columns": 30,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata identity\n       [-h] [--timeout N]\n       [--provider P]\n       [--param KEY=VALUE]\n       name\ncloud-metadata identity: error: argument --param: expected one argument\n",
+"stdout": ""
+},
+{
+"args": [
 "--bogus"
 ],
 "columns": 30,
@@ -1517,7 +2194,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw')\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'identity')\n",
 "stdout": ""
 },
 {
@@ -1529,7 +2206,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h]\n                      [--version]\n                      COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw')\n",
+"stderr": "usage: cloud-metadata [-h]\n                      [--version]\n                      COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'identity')\n",
 "stdout": ""
 },
 {
@@ -5264,6 +5941,325 @@
 },
 {
 "args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"audience=https://example.com/a b&c=d\u00e9~_.-"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "identity-google-default-format",
+"stderr": "",
+"stdout": "jwt\n"
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"audience=https://example.com/a b&c=d\u00e9~_.-",
+"--param",
+"format=full",
+"--param",
+"licenses=TRUE"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "identity-google-full",
+"stderr": "",
+"stdout": "full.jwt\n"
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"licenses=TRUE",
+"--param",
+"format=full",
+"--param",
+"audience=a"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "identity-google-order",
+"stderr": "",
+"stdout": "jwt\n"
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"audience=a"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "identity-google-404",
+"stderr": "cloud-metadata: error: google: identity 'token' is not available on this instance\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"audience=a"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "identity-google-403",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=a&format=standard&licenses=FALSE returned HTTP 403\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"audience=a"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "identity-google-500",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=a&format=standard&licenses=FALSE returned HTTP 500\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"audience=a"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "identity-google-empty",
+"stderr": "cloud-metadata: error: google: identity 'token' returned nothing\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"audience=a"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "identity-google-down",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/service-accounts/default/identity?audience=a&format=standard&licenses=FALSE failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"audience=a"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "identity-google-timeout",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/service-accounts/default/identity?audience=a&format=standard&licenses=FALSE failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"audience=a"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "identity-google-base1",
+"stderr": "",
+"stdout": "jwt\n"
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--param",
+"audience=a"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/service-accounts/default/identity?audience=a&format=standard&licenses=FALSE failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"document",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "identity-amazon",
+"stderr": "",
+"stdout": "document-data\n"
+},
+{
+"args": [
+"identity",
+"pkcs7",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "identity-amazon",
+"stderr": "",
+"stdout": "pkcs7-data\n"
+},
+{
+"args": [
+"identity",
+"signature",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "identity-amazon",
+"stderr": "",
+"stdout": "signature-data\n"
+},
+{
+"args": [
+"identity",
+"rsa2048",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "identity-amazon",
+"stderr": "",
+"stdout": "rsa2048-data\n"
+},
+{
+"args": [
+"identity",
+"pkcs7",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "identity-amazon-imdsv1",
+"stderr": "amazon: token request failed (PUT http://169.254.169.254/latest/api/token returned HTTP 405)\n",
+"stdout": "pkcs7-data\n"
+},
+{
+"args": [
+"identity",
+"attested",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "identity-microsoft",
+"stderr": "",
+"stdout": "{\"encoding\": \"pkcs7\", \"signature\": \"MII\"}\n"
+},
+{
+"args": [
+"identity",
+"attested",
+"--provider",
+"microsoft",
+"--param",
+"nonce=1234567890"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "identity-microsoft",
+"stderr": "",
+"stdout": "{\"encoding\": \"pkcs7\", \"signature\": \"MII\"}\n"
+},
+{
+"args": [
+"identity",
+"token",
+"--param",
+"audience=a"
+],
+"columns": 80,
+"dmi": {
+"product_name": "Google Compute Engine\n"
+},
+"env": {},
+"rc": 0,
+"scenario": "identity-google-detected",
+"stderr": "",
+"stdout": "jwt\n"
+},
+{
+"args": [
 "provider"
 ],
 "columns": 80,
@@ -7214,6 +8210,296 @@
 ],
 "require_header": "",
 "url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+}
+],
+"identity-amazon": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "fake-token",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "document-data\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/document"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "pkcs7-data\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/pkcs7"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "signature-data\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/signature"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "rsa2048-data\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/rsa2048"
+}
+],
+"identity-amazon-imdsv1": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "",
+"status": 405
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "document-data\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/document"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "pkcs7-data\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/pkcs7"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "signature-data\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/signature"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "rsa2048-data\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/rsa2048"
+}
+],
+"identity-google-403": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 403
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=a&format=standard&licenses=FALSE"
+}
+],
+"identity-google-404": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 404
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=a&format=standard&licenses=FALSE"
+}
+],
+"identity-google-500": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 500
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=a&format=standard&licenses=FALSE"
+}
+],
+"identity-google-base1": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "jwt",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/identity?audience=a&format=standard&licenses=FALSE"
+}
+],
+"identity-google-default-format": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "jwt\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=https%3A%2F%2Fexample.com%2Fa%20b%26c%3Dd%C3%A9~_.-&format=standard&licenses=FALSE"
+}
+],
+"identity-google-detected": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "jwt",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=a&format=standard&licenses=FALSE"
+}
+],
+"identity-google-down": [
+{
+"method": "GET",
+"outcomes": [
+{
+"error": "unreachable"
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=a&format=standard&licenses=FALSE"
+}
+],
+"identity-google-empty": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": " \n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=a&format=standard&licenses=FALSE"
+}
+],
+"identity-google-full": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": " full.jwt ",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=https%3A%2F%2Fexample.com%2Fa%20b%26c%3Dd%C3%A9~_.-&format=full&licenses=TRUE"
+}
+],
+"identity-google-order": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "jwt",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=a&format=full&licenses=TRUE"
+}
+],
+"identity-google-timeout": [
+{
+"method": "GET",
+"outcomes": [
+{
+"error": "timeout"
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=a&format=standard&licenses=FALSE"
+}
+],
+"identity-microsoft": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"encoding\": \"pkcs7\", \"signature\": \"MII\"}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/attested/document?api-version=2025-04-07"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"encoding\": \"pkcs7\", \"signature\": \"MII\"}\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/attested/document?api-version=2025-04-07&nonce=1234567890"
 }
 ],
 "microsoft": [

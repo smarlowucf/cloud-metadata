@@ -41,6 +41,7 @@ type command struct {
 	help       string
 	provider   bool   // takes --provider
 	document   bool   // takes --document
+	param      bool   // takes --param, which can be repeated
 	positional string // the name of its one positional argument, if any
 }
 
@@ -50,6 +51,7 @@ var commands = []command{
 	{name: "keys", help: "print the standard keys the provider supports", provider: true},
 	{name: "query", help: "evaluate a JMESPath expression against a metadata document", provider: true, document: true, positional: "expression"},
 	{name: "raw", help: "print a metadata document without evaluating anything", provider: true, document: true},
+	{name: "identity", help: "request a signed proof of identity, such as a token", provider: true, param: true, positional: "name"},
 }
 
 const description = "Print instance metadata in the same way on every public cloud."
@@ -61,7 +63,11 @@ type parsed struct {
 	timeout    time.Duration
 	provider   *string
 	document   *string
+	params     []param
 }
+
+// param is one --param KEY=VALUE, in the order given.
+type param struct{ name, value string }
 
 // usageError is bad usage. output is set when the user asked for help or the
 // version, which is not an error.
@@ -81,6 +87,9 @@ func (c command) usageParts() (optionals, positionals []string) {
 	}
 	if c.document {
 		optionals = append(optionals, "[--document NAME]")
+	}
+	if c.param {
+		optionals = append(optionals, "[--param KEY=VALUE]")
 	}
 	if c.positional != "" {
 		positionals = []string{c.positional}
@@ -116,7 +125,11 @@ func topHelp() string {
 func (c command) helpText() string {
 	var sections []helpSection
 	if c.positional != "" {
-		help := map[string]string{"key": "standard key, see the keys command", "expression": "JMESPath expression"}
+		help := map[string]string{
+			"key":        "standard key, see the keys command",
+			"expression": "JMESPath expression",
+			"name":       "identity to request, for example token",
+		}
 		sections = append(sections, helpSection{"positional arguments", []helpEntry{{c.positional, help[c.positional], 2}}})
 	}
 	options := []helpEntry{
@@ -128,6 +141,9 @@ func (c command) helpText() string {
 	}
 	if c.document {
 		options = append(options, helpEntry{"--document NAME", "document to use (default: the provider's primary document)", 2})
+	}
+	if c.param {
+		options = append(options, helpEntry{"--param KEY=VALUE", "request parameter, can be repeated", 2})
 	}
 	sections = append(sections, helpSection{"options", options})
 	return c.usage() + "\n\n" + strings.Join(wrapWords(c.help, textWidth()), "\n") + "\n\n" +
@@ -150,6 +166,9 @@ func (c command) options() []option {
 	}
 	if c.document {
 		options = append(options, option{"--document", true})
+	}
+	if c.param {
+		options = append(options, option{"--param", true})
 	}
 	return options
 }
@@ -332,6 +351,12 @@ func (c command) parse(args []string) (*parsed, []string, *usageError) {
 				p.provider = &value
 			case "--document":
 				p.document = &value
+			case "--param":
+				name, text, found := strings.Cut(value, "=")
+				if !found || name == "" {
+					return nil, nil, c.fail("argument --param: expected KEY=VALUE, got %s", pycompat.Repr(value))
+				}
+				p.params = append(p.params, param{name, text})
 			}
 		}
 	}

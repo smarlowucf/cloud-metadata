@@ -3,7 +3,8 @@
   "notes": [
     "Amazon EC2 instance metadata service (IMDSv2, with IMDSv1 fallback).",
     "Detection values (base URLs, probe path, token flow) come from provider.py in cloud-registration-engine. Key mappings follow the EC2 User Guide: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-identity-documents.html",
-    "private-ipv4 uses local-ipv4, not the identity document's privateIp, because privateIp holds the IPv6 address on an IPv6-only instance. local-ipv4 answers 404 there, which is reported as unavailable. public-ipv6 is ipv6 (the first IPv6 address of the primary network interface; AWS IPv6 addresses are globally unique). EC2 has no private IPv6 address, so private-ipv6 is not mapped."
+    "private-ipv4 uses local-ipv4, not the identity document's privateIp, because privateIp holds the IPv6 address on an IPv6-only instance. local-ipv4 answers 404 there, which is reported as unavailable. public-ipv6 is ipv6 (the first IPv6 address of the primary network interface; AWS IPv6 addresses are globally unique). EC2 has no private IPv6 address, so private-ipv6 is not mapped.",
+    "The identities are the signed instance identity data under /latest/dynamic/instance-identity/. They are returned as the service sends them: the PKCS7 and signature are base64 without PEM header lines."
   ],
   "dmi_match": [
     "amazon",
@@ -93,5 +94,23 @@
       "document": "identity",
       "expression": "architecture"
     }
-  }
+  },
+  "identities": [
+    {
+      "name": "document",
+      "path": "/latest/dynamic/instance-identity/document"
+    },
+    {
+      "name": "pkcs7",
+      "path": "/latest/dynamic/instance-identity/pkcs7"
+    },
+    {
+      "name": "signature",
+      "path": "/latest/dynamic/instance-identity/signature"
+    },
+    {
+      "name": "rsa2048",
+      "path": "/latest/dynamic/instance-identity/rsa2048"
+    }
+  ]
 }
