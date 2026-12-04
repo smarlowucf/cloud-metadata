@@ -19,6 +19,7 @@
 
 import pytest
 
+import cloud_metadata as cm
 from cloud_metadata import detect, engine, registry
 from cloud_metadata.errors import KeyNotAvailable
 from cloud_metadata.providers._spec import STANDARD_KEYS
@@ -27,8 +28,10 @@ SPEC = registry.get_spec("google")
 
 DNS = "http://metadata.google.internal"
 V4 = "http://169.254.169.254"
+NATIVE_V6 = "http://[fd20:ce::254]"
 V6 = "http://[::ffff:169.254.169.254]"
 PATH = "/computeMetadata/v1/instance/?recursive=true"
+PROJECT_PATH = "/computeMetadata/v1/project/?recursive=true"
 
 EXPECTED = {
     "instance-id": "1234567890123456789",
@@ -45,6 +48,16 @@ EXPECTED = {
 }
 
 
+PROJECT_KEYS = {
+    "project-id": "example-project",
+    "numeric-project-id": "123456789012",
+}
+
+
+def cm_keys():
+    return cm.keys(provider="google")
+
+
 @pytest.fixture
 def gce(imds):
     imds.add_fixture("GET", DNS + PATH, "google", "instance.json")
@@ -57,8 +70,8 @@ def test_every_standard_key_resolves(gce, key, value):
 
 
 def test_all_standard_keys_are_mapped():
-    assert set(SPEC.keys) == set(EXPECTED)
-    assert set(SPEC.keys) == set(STANDARD_KEYS)
+    assert set(SPEC.keys) == set(EXPECTED) | set(PROJECT_KEYS)
+    assert set(STANDARD_KEYS) <= set(SPEC.keys)
 
 
 def test_metadata_flavor_header_is_sent(gce):
@@ -71,10 +84,57 @@ def test_dns_name_is_tried_first(gce):
     assert gce.calls[0].full_url == DNS + PATH
 
 
-def test_falls_back_to_ipv4_then_mapped_ipv6(imds):
+def test_falls_back_to_ipv4_then_the_native_ipv6_address(imds):
+    imds.add_fixture("GET", NATIVE_V6 + PATH, "google", "instance.json")
+    assert engine.resolve(SPEC, "zone") == "us-central1-a"
+    assert [r.full_url for r in imds.calls] == [
+        DNS + PATH,
+        V4 + PATH,
+        NATIVE_V6 + PATH,
+    ]
+
+
+def test_falls_back_to_the_mapped_ipv6_address_last(imds):
     imds.add_fixture("GET", V6 + PATH, "google", "instance.json")
     assert engine.resolve(SPEC, "zone") == "us-central1-a"
-    assert [r.full_url for r in imds.calls] == [DNS + PATH, V4 + PATH, V6 + PATH]
+    assert [r.full_url for r in imds.calls] == [
+        DNS + PATH,
+        V4 + PATH,
+        NATIVE_V6 + PATH,
+        V6 + PATH,
+    ]
+
+
+def test_base_urls_keep_the_dns_name_first():
+    assert SPEC.base_urls == (DNS, V4, NATIVE_V6, V6)
+
+
+def test_instance_is_the_primary_document():
+    assert next(iter(SPEC.documents)) == "instance"
+
+
+@pytest.mark.parametrize(("key", "value"), PROJECT_KEYS.items())
+def test_project_keys_resolve_from_the_project_document(imds, key, value):
+    imds.add_fixture("GET", DNS + PROJECT_PATH, "google", "project.json")
+    assert engine.resolve(SPEC, key) == value
+    assert [r.full_url for r in imds.calls] == [DNS + PROJECT_PATH]
+
+
+def test_project_keys_do_not_fetch_the_instance_document(imds):
+    imds.add_fixture("GET", DNS + PROJECT_PATH, "google", "project.json")
+    engine.resolve(SPEC, "project-id")
+    assert imds.count("GET", DNS + PATH) == 0
+
+
+def test_project_id_is_not_available_without_a_project_id(imds):
+    imds.add("GET", DNS + PROJECT_PATH, '{"projectId": ""}')
+    with pytest.raises(KeyNotAvailable, match="project-id"):
+        engine.resolve(SPEC, "project-id")
+
+
+def test_project_keys_are_not_standard_keys():
+    assert not set(PROJECT_KEYS) & set(STANDARD_KEYS)
+    assert cm_keys()[-2:] == ("numeric-project-id", "project-id")
 
 
 def test_instance_without_external_ip_has_no_public_ip(imds):

@@ -51,6 +51,7 @@ var commands = []command{
 	{name: "keys", help: "print the standard keys the provider supports", provider: true},
 	{name: "query", help: "evaluate a JMESPath expression against a metadata document", provider: true, document: true, positional: "expression"},
 	{name: "raw", help: "print a metadata document without evaluating anything", provider: true, document: true},
+	{name: "fetch", help: "request one path of the metadata service and print the answer", provider: true, positional: "path"},
 	{name: "identity", help: "request a signed proof of identity, such as a token", provider: true, param: true, positional: "name"},
 }
 
@@ -129,6 +130,7 @@ func (c command) helpText() string {
 			"key":        "standard key, see the keys command",
 			"expression": "JMESPath expression",
 			"name":       "identity to request, for example token",
+			"path":       "path to request, starting with /",
 		}
 		sections = append(sections, helpSection{"positional arguments", []helpEntry{{c.positional, help[c.positional], 2}}})
 	}

@@ -250,6 +250,10 @@ Known gaps:
   `first_ipv6` accepts brackets, quotes, commas and prefix lengths.
 - Azure `ipv6` entries are only documented with `privateIpAddress`. The
   `publicIpAddress` path for IPv6 is assumed to mirror IPv4.
+- `project-id` and `numeric-project-id` are mapped on Google only, from the
+  `project` document (the recursive JSON view of `/computeMetadata/v1/project/`).
+  They are not standard keys. The `instance` document stays first, so it is
+  still the primary document.
 - `architecture` is mapped on AWS only, from the identity document, and is not
   a standard key. Azure, Google, Oracle and Alibaba have no architecture field
   in their instance metadata (Google's `cpuPlatform` is a CPU vendor and
@@ -322,7 +326,9 @@ follows:
   probe must request a token first, as the original `check_aws_imds` does.
 - The original base URLs move into the specs as data: Azure uses
   `169.254.169.254` and `[::ffff:169.254.169.254]`, Google tries
-  `metadata.google.internal` before the IP addresses, and AWS uses
+  `metadata.google.internal` before the IP addresses (then `169.254.169.254`,
+  `fd20:ce::254` for IPv6-only instances, and `[::ffff:169.254.169.254]`), and
+  AWS uses
   `169.254.169.254` and `[fd00:ec2::254]`.
 - The original returns the string `"unknown"`. This package raises
   `ProviderNotDetected`.
@@ -359,6 +365,7 @@ cm.get("region", provider="google", timeout=5)
 cm.query("compute.tags")              # JMESPath against the provider's primary document
 cm.raw()                              # the provider's primary document, unevaluated
 cm.keys()                             # standard keys the current provider supports
+cm.fetch("/path")                     # one path of the service, uncached
 cm.identity("token", params={"audience": "..."})   # signed proof of identity
 cm.identities()                       # identity names the current provider offers
 cm.providers()                        # tuple of registered provider names
@@ -393,6 +400,7 @@ CloudMetadataError
   DocumentNotFound         # no such document; also a KeyError
   InvalidExpression        # bad JMESPath; also a ValueError
   InvalidIdentityRequest   # bad identity name or parameter; also a ValueError
+  InvalidPath              # bad path for fetch; also a ValueError
 ```
 
 ### Identities
@@ -423,6 +431,18 @@ The first identity is the default of `cm.identity()`. Errors:
 
 The values are returned as the service sends them, without PEM wrapping.
 
+### Fetch
+
+`fetch(path)` is the escape hatch below `raw`: one request to an absolute path
+on the metadata service, for entries that have no standard key and no document,
+such as `/computeMetadata/v1/instance/disks/`. It goes through `engine.request`,
+so the provider's headers, base URL fallback and token flow apply. It does not
+use the document cache, it does not parse the answer, and it returns the
+stripped body, which can be empty. A 404 raises `KeyNotAvailable`. The path must
+start with `/` and have only printable ASCII characters and no spaces, which
+keeps a value from breaking the request line. Anything else raises
+`InvalidPath` before a request is sent.
+
 ## 10. CLI
 
 ```
@@ -431,6 +451,7 @@ cloud-metadata provider
 cloud-metadata keys
 cloud-metadata query '<jmespath>' [--document NAME]
 cloud-metadata raw [--document NAME]
+cloud-metadata fetch <path>
 cloud-metadata identity <name> [--param KEY=VALUE]...
 ```
 
@@ -448,7 +469,8 @@ cloud-metadata identity <name> [--param KEY=VALUE]...
 (Argparse usage errors also exit with 2, its default. An invalid JMESPath
 expression (`InvalidExpression`) and an unknown `--document` name
 (`DocumentNotFound`) are treated as usage errors and also exit with 2, and so
-is a bad identity name or parameter (`InvalidIdentityRequest`). Any
+is a bad identity name or parameter (`InvalidIdentityRequest`) or a bad `fetch`
+path (`InvalidPath`). Any
 other `CloudMetadataError` exits with 1. The CLI does not catch a bare
 `KeyError` or `ValueError`, so a bug shows as a traceback.)
 
@@ -620,7 +642,8 @@ The commit-level breakdown, with one pull request per phase, is in
 
 `go/` is a Go implementation of the command line tool, for minimal container
 images that have no Python interpreter. It covers the CLI only: `get`,
-`provider`, `keys`, `query`, `raw` and `identity`, with the same exit codes. There is no
+`provider`, `keys`, `query`, `raw`, `fetch` and `identity`, with the same exit
+codes. There is no
 Go library API and no `register()`. It has its own RPM, `cloud-metadata.spec`.
 
 ### Layout

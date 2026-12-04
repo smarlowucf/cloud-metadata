@@ -125,6 +125,8 @@ func (a *App) run(p *parsed) error {
 		return s.query(p)
 	case "identity":
 		return s.identity(p)
+	case "fetch":
+		return s.fetch(p)
 	default:
 		return s.raw(p)
 	}
@@ -195,6 +197,19 @@ func (s *session) query(p *parsed) error {
 		return err
 	}
 	s.println(text)
+	return nil
+}
+
+func (s *session) fetch(p *parsed) error {
+	provider, err := s.spec(p.provider)
+	if err != nil {
+		return err
+	}
+	body, err := s.engine.Fetch(provider, p.positional, s.timeout)
+	if err != nil {
+		return err
+	}
+	s.println(body)
 	return nil
 }
 

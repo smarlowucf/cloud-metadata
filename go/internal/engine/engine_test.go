@@ -872,3 +872,90 @@ func TestIdentityServiceFailures(t *testing.T) {
 		t.Errorf("unreachable: got %v", err)
 	}
 }
+
+func TestFetchReturnsTheStrippedBodyAndSendsHeaders(t *testing.T) {
+	e := newEnv(t, baseSpec())
+	e.serve("a.test", map[string]string{"/a/b": "0/\n1/\n\n", "/q": "x"})
+	got, err := e.eng.Fetch(e.spec, "/a/b", timeout)
+	if err != nil || got != "0/\n1/" {
+		t.Fatalf("got %q, %v", got, err)
+	}
+	if _, err := e.eng.Fetch(e.spec, "/q?recursive=true&alt=text", timeout); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"GET /a/b", "GET /q?recursive=true&alt=text"}
+	if got := e.rec.all(); strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("requests %q, want %q", got, want)
+	}
+	if e.rec.header(0, "X-Flavor") != "Test" {
+		t.Error("the provider headers must be sent")
+	}
+}
+
+func TestFetchIsNeverCachedAndMayBeEmpty(t *testing.T) {
+	e := newEnv(t, baseSpec())
+	e.serve("a.test", map[string]string{"/a": "\n"})
+	for i := 0; i < 2; i++ {
+		got, err := e.eng.Fetch(e.spec, "/a", timeout)
+		if err != nil || got != "" {
+			t.Fatalf("got %q, %v", got, err)
+		}
+	}
+	if n := e.rec.count("GET /a"); n != 2 {
+		t.Errorf("%d requests, want 2", n)
+	}
+}
+
+func TestFetchUsesTheTokenFlow(t *testing.T) {
+	e := newEnv(t, authSpec())
+	e.net.HandleFunc("a.test", func(w http.ResponseWriter, r *http.Request) {
+		e.rec.add(r)
+		if r.Method == "PUT" {
+			_, _ = w.Write([]byte("tok"))
+			return
+		}
+		_, _ = w.Write([]byte("ok"))
+	})
+	if _, err := e.eng.Fetch(e.spec, "/a", timeout); err != nil {
+		t.Fatal(err)
+	}
+	if got := e.rec.header(1, "X-Token"); got != "tok" {
+		t.Errorf("token header %q", got)
+	}
+}
+
+func TestFetchRejectsInvalidPathsBeforeAnyRequest(t *testing.T) {
+	for _, path := range []string{"", "a", "http://x/a", "/a b", "/a\n", "/a\tb", "/\u00e9", "/a\x7f", "/\x00", "/\xff"} {
+		e := newEnv(t, baseSpec())
+		_, err := e.eng.Fetch(e.spec, path, timeout)
+		want := "the path must start with '/' and have only printable ASCII characters and no spaces, got " + pycompat.Repr(path)
+		if !errs.Is(err, errs.Usage) || err.Error() != want {
+			t.Errorf("%q: got %v, want a usage error %q", path, err, want)
+		}
+		if len(e.rec.all()) != 0 {
+			t.Errorf("%q: no request may be sent", path)
+		}
+	}
+}
+
+func TestFetchErrors(t *testing.T) {
+	e := newEnv(t, baseSpec())
+	e.serve("a.test", map[string]string{})
+	_, err := e.eng.Fetch(e.spec, "/a", timeout)
+	if !errs.Is(err, errs.KeyNotAvailable) || err.Error() != "fake: nothing at '/a' (HTTP 404)" {
+		t.Errorf("404: got %v", err)
+	}
+	e = newEnv(t, baseSpec())
+	e.net.HandleFunc("a.test", func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "no", http.StatusForbidden)
+	})
+	_, err = e.eng.Fetch(e.spec, "/a", timeout)
+	if !isUnavailable(err) || errs.StatusOf(err) != http.StatusForbidden {
+		t.Errorf("403: got %v", err)
+	}
+	e = newEnv(t, baseSpec())
+	_, err = e.eng.Fetch(e.spec, "/a", timeout)
+	if !isUnavailable(err) || errs.StatusOf(err) != 0 {
+		t.Errorf("unreachable: got %v", err)
+	}
+}

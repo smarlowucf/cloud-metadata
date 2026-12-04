@@ -561,3 +561,44 @@ func (e *Engine) FetchIdentity(
 	}
 	return body, nil
 }
+
+// checkPath accepts only a path that cannot break the request line: it starts
+// with "/" and has only printable ASCII characters and no spaces.
+func checkPath(path string) error {
+	printable := true
+	for _, r := range path {
+		if r < 0x21 || r > 0x7e {
+			printable = false
+		}
+	}
+	if !strings.HasPrefix(path, "/") || !printable {
+		return errs.New(errs.Usage,
+			"the path must start with '/' and have only printable ASCII characters and no spaces, got %s",
+			pycompat.Repr(path))
+	}
+	return nil
+}
+
+// Fetch requests one path of the metadata service and returns the stripped
+// body. The path is sent as it is, after the base URL, with the provider's
+// headers and token flow. It can have a query string. The answer is never
+// cached and can be empty.
+//
+// It returns a Usage error if the path is not valid, a KeyNotAvailable error if
+// the service has nothing at the path (HTTP 404), and a MetadataUnavailable
+// error if the service cannot be reached or fails.
+func (e *Engine) Fetch(s *spec.Spec, path string, timeout time.Duration) (string, error) {
+	if err := checkPath(path); err != nil {
+		return "", err
+	}
+	response, err := e.Request(s, "GET", path, timeout)
+	if err != nil {
+		if isUnavailable(err) && errs.StatusOf(err) == statusNotFound {
+			notFound := errs.New(errs.KeyNotAvailable, "%s: nothing at %s (HTTP 404)", s.Name, pycompat.Repr(path))
+			notFound.Cause = err
+			return "", notFound
+		}
+		return "", err
+	}
+	return pycompat.Strip(response.Body), nil
+}

@@ -40,7 +40,7 @@ FIXTURES = {
         "hostname": "hostname.txt",
     },
     "microsoft": {"instance": "instance.json"},
-    "google": {"instance": "instance.json"},
+    "google": {"instance": "instance.json", "project": "project.json"},
     "oracle": {"instance": "instance.json", "vnics": "vnics.json"},
     "alibaba": {
         "instance-id": "instance-id.txt",
@@ -60,6 +60,8 @@ FIXTURES = {
 PROVIDER_SPECIFIC_KEYS = {
     # only the EC2 identity document has an architecture
     "amazon": {"architecture"},
+    # only Google has a project that the instance belongs to
+    "google": {"project-id", "numeric-project-id"},
 }
 
 # Standard keys that a provider cannot return for its fixture, and why.

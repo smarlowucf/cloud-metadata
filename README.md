@@ -55,7 +55,8 @@ region=$(cloud-metadata get region) || exit 1
   never go through a proxy from the environment.
 - **Standard keys.** `instance-id`, `region`, `zone`, `private-ipv4`,
   `public-ipv6` and so on mean the same on every cloud.
-- **Escape hatch.** When a standard key is not enough, `query` runs a
+- **Escape hatches.** `fetch` requests any path of the metadata service. When
+  a standard key is not enough, `query` runs a
   [JMESPath](https://jmespath.org/) expression against the cloud's own
   metadata document, and `raw` prints it unchanged.
 - **Identity tokens.** `identity` asks the metadata service for a signed proof
@@ -192,6 +193,7 @@ cloud-metadata provider [--timeout N]
 cloud-metadata keys [--provider P] [--timeout N]
 cloud-metadata query '<jmespath>' [--document NAME] [--provider P] [--timeout N]
 cloud-metadata raw [--document NAME] [--provider P] [--timeout N]
+cloud-metadata fetch <path> [--provider P] [--timeout N]
 cloud-metadata identity <name> [--param KEY=VALUE]... [--provider P] [--timeout N]
 cloud-metadata --version
 ```
@@ -201,6 +203,7 @@ cloud-metadata --version
 - `keys` prints the standard keys the provider supports.
 - `query` evaluates a JMESPath expression against a metadata document. `raw`
   prints the document unchanged.
+- `fetch` requests one path of the metadata service, see below.
 - `identity` requests a signed proof of identity, see below.
 - `--provider` skips detection. `--timeout` is in seconds (default 2).
 - `--version` prints the version, for example `cloud-metadata 1.1.0`. The
@@ -208,6 +211,22 @@ cloud-metadata --version
 
 Strings are printed as they are. Other values from `query` and `raw` are
 printed as JSON. Messages go to stderr.
+
+### Fetch
+
+`fetch` is for entries that no standard key or document covers. The path
+comes after the base URL, so it includes the version prefix, and it can have a
+query string. The provider's headers, base URL fallback and token flow apply.
+
+```
+cloud-metadata fetch /computeMetadata/v1/instance/disks/ --provider google
+cloud-metadata fetch '/latest/meta-data/instance-id' --provider amazon
+```
+
+The answer is stripped of surrounding whitespace, never cached and can be
+empty. A path that does not start with `/` or has a space or a character that
+is not printable ASCII is a usage error (exit 2). A 404 from the service is
+"key not available" (exit 3).
 
 ### Identity
 
@@ -246,6 +265,7 @@ cm.get("region", provider="google", timeout=5)
 cm.query("compute.tags")              # JMESPath against the primary document
 cm.raw()                              # the primary document, unevaluated
 cm.keys()                             # standard keys the provider supports
+cm.fetch("/computeMetadata/v1/instance/disks/")  # one path of the service, uncached
 cm.identity("token", params={"audience": "https://example.com"})  # a JWT on Google
 cm.identities()                       # identity names the provider offers
 cm.providers()                        # registered provider names
@@ -259,6 +279,7 @@ Errors derive from `cloud_metadata.CloudMetadataError`:
 - `MetadataUnavailable`
 - `DocumentNotFound`, also a `KeyError`: `query` or `raw` got an unknown document
 - `InvalidExpression`, also a `ValueError`: `query` got an invalid expression
+- `InvalidPath`, also a `ValueError`: `fetch` got a path that is not valid
 - `InvalidIdentityRequest`, also a `ValueError`: `identity` got an unknown name
   or an unknown, missing or invalid parameter
 
@@ -289,6 +310,13 @@ with code 3.
   private, so `private-ipv6` and `public-ipv6` are unavailable. Use `ipv6`.
 - **Google:** internal and external IPv6 addresses share one field, so they
   are told apart by range (`fd..` is private, `2...` is public).
+- **Google:** `project-id` and `numeric-project-id` come from the project
+  metadata, which is a second document. They are mapped on Google only, so they
+  are not standard keys. `cloud-metadata keys` lists them after the standard
+  keys. The instance document stays the primary one, so `query` and `raw` use it
+  unless you pass `--document project`.
+- **Google:** the metadata service is tried at `metadata.google.internal`, then
+  `169.254.169.254`, then `fd20:ce::254` (the address of IPv6-only instances).
 - **AWS:** `architecture` (`x86_64`, `arm64` and so on, as EC2 spells it) is
   mapped on AWS only, so it is not a standard key. The other clouds have no
   such field in their metadata. `cloud-metadata keys` lists it after the

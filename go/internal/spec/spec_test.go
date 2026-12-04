@@ -106,8 +106,11 @@ func TestBuiltinInvariants(t *testing.T) {
 			t.Errorf("%s: documents, base_urls, probes and dmi_match must not be empty", s.Name)
 		}
 		for key := range s.Keys {
-			// Only EC2 has an architecture, so it is not a standard key.
-			if !contains(StandardKeys, key) && !(s.Name == "amazon" && key == "architecture") {
+			// Only EC2 has an architecture, and only Google has a project, so
+			// these are not standard keys.
+			extra := (s.Name == "amazon" && key == "architecture") ||
+				(s.Name == "google" && (key == "project-id" || key == "numeric-project-id"))
+			if !contains(StandardKeys, key) && !extra {
 				t.Errorf("%s: key %q is not a standard key", s.Name, key)
 			}
 		}
@@ -138,6 +141,36 @@ func TestSpecificBuiltinValues(t *testing.T) {
 	ipv6s, _ := alibaba.Document("ipv6s")
 	if ipv6s.Params["mac"] != "mac" || !strings.Contains(ipv6s.Path, "{mac}") {
 		t.Errorf("alibaba ipv6s: %+v", ipv6s)
+	}
+}
+
+func TestGoogleProjectAndBaseURLs(t *testing.T) {
+	google, err := mustBuiltins(t).Get("google")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantURLs := []string{
+		"http://metadata.google.internal", "http://169.254.169.254",
+		"http://[fd20:ce::254]", "http://[::ffff:169.254.169.254]",
+	}
+	if !reflect.DeepEqual(google.BaseURLs, wantURLs) {
+		t.Errorf("base URLs %v, want %v", google.BaseURLs, wantURLs)
+	}
+	if primary, _ := google.PrimaryDocument(); primary != "instance" {
+		t.Errorf("primary document is %q, want instance", primary)
+	}
+	project, ok := google.Document("project")
+	if !ok || project.Format != FormatJSON || project.Path != "/computeMetadata/v1/project/?recursive=true" {
+		t.Errorf("project document: %+v", project)
+	}
+	for key, expression := range map[string]string{"project-id": "projectId", "numeric-project-id": "numericProjectId"} {
+		if m := google.Keys[key]; m.Document != "project" || m.Expression == nil || *m.Expression != expression {
+			t.Errorf("%s: %+v", key, m)
+		}
+	}
+	names := google.KeyNames()
+	if got := names[len(names)-2:]; !reflect.DeepEqual(got, []string{"numeric-project-id", "project-id"}) {
+		t.Errorf("the extra keys come last, sorted: %v", got)
 	}
 }
 

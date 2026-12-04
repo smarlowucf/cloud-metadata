@@ -59,6 +59,14 @@ class InvalidIdentityRequest(CloudMetadataError, ValueError):
     """
 
 
+class InvalidPath(CloudMetadataError, ValueError):
+    """The path for ``fetch`` is not a path on the metadata service.
+
+    It is also a ``ValueError``, so code that catches ``ValueError`` keeps
+    working.
+    """
+
+
 class MetadataUnavailable(CloudMetadataError):
     """The metadata service is unreachable, timed out or returned an error.
 

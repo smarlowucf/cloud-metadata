@@ -35,6 +35,7 @@ from cloud_metadata.errors import (
     DocumentNotFound,
     InvalidExpression,
     InvalidIdentityRequest,
+    InvalidPath,
     KeyNotAvailable,
     MetadataUnavailable,
     ProviderNotDetected,
@@ -62,6 +63,7 @@ __all__ = [
     "IdentityParam",
     "InvalidExpression",
     "InvalidIdentityRequest",
+    "InvalidPath",
     "KeyNotAvailable",
     "MetadataUnavailable",
     "Probe",
@@ -69,6 +71,7 @@ __all__ = [
     "ProviderSpec",
     "clear_cache",
     "detect_provider",
+    "fetch",
     "get",
     "identities",
     "identity",
@@ -157,6 +160,32 @@ def raw(
     return engine.evaluate(spec, None, document, timeout=_timeout(timeout))
 
 
+def fetch(
+    path: str, *, provider: str | None = None, timeout: float | None = None
+) -> str:
+    """Request one path of the metadata service and return the answer.
+
+    This is for entries that no standard key or document covers, for example
+    ``fetch("/computeMetadata/v1/instance/disks/")`` on Google Compute Engine.
+    The path comes after the base URL, so it includes the version prefix, and
+    can have a query string. The provider's headers and token flow are applied.
+    The answer is stripped and never cached, and it can be empty.
+
+    Args:
+        path: Absolute path on the metadata service, starting with ``/``.
+        provider: Provider name. Detected automatically if ``None``.
+        timeout: Seconds to wait for each request. Defaults to 2.
+
+    Raises:
+        ProviderNotDetected: If the provider is unknown or not detected.
+        InvalidPath: If the path is not valid. It is also a ``ValueError``.
+        KeyNotAvailable: If the service has nothing at the path (HTTP 404).
+        MetadataUnavailable: If the metadata service cannot be reached.
+    """
+    spec = _spec(provider, timeout)
+    return engine.fetch(spec, path, timeout=_timeout(timeout))
+
+
 def identity(
     name: str | None = None,
     *,
@@ -210,12 +239,12 @@ def keys(
     """Return the standard keys the provider supports.
 
     Standard keys come first, in :data:`STANDARD_KEYS` order, followed by any
-    other keys the provider defines. This does not contact the metadata
+    other keys the provider defines, sorted by name. This does not contact the metadata
     service when ``provider`` is given.
     """
     mapped = _spec(provider, timeout).keys
     standard = tuple(key for key in STANDARD_KEYS if key in mapped)
-    return standard + tuple(key for key in mapped if key not in STANDARD_KEYS)
+    return standard + tuple(sorted(key for key in mapped if key not in STANDARD_KEYS))
 
 
 def clear_cache() -> None:

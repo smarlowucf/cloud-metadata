@@ -73,7 +73,7 @@ DOCUMENTS = {
         "hostname": "hostname.txt",
     },
     "microsoft": {"instance": "instance.json"},
-    "google": {"instance": "instance.json"},
+    "google": {"instance": "instance.json", "project": "project.json"},
     "oracle": {"instance": "instance.json", "vnics": "vnics.json"},
     "alibaba": {
         "instance-id": "instance-id.txt",
@@ -317,6 +317,12 @@ OFFLINE = [
     "identity token --timeout 0 --provider google", "identity -- token --provider google",
     "identity token -- --provider google", "keys --param a=b --provider google",
     "get x --param a=b",
+    "fetch -h", "fetch --help", "fetch", "fetch --provider google", "fetch /a b --provider google",
+    "fetch a --provider google", "fetch '' --provider google", "fetch '/a b' --provider google",
+    "fetch /a --provider nope", "fetch /a --timeout 0 --provider google", "fetch /a --bogus",
+    "fetch --param a=b /a", "fetch -- /a --provider google", "fetch /a -- --provider google",
+    "fetch /a --provider oracle", "fetch /\u00e9 --provider google", "fetch /a\tb --provider google",
+    "fetch -1 --provider google", "fetch /a --prov nope",
 ]  # fmt: skip
 
 WIDTHS = [(["-h"], [60, 40, 25, 11]), (["get", "-h"], [60, 40, 25]),
@@ -325,6 +331,7 @@ WIDTHS = [(["-h"], [60, 40, 25, 11]), (["get", "-h"], [60, 40, 25]),
           (["query"], [100, 60, 40, 30, 20]), (["raw", "--document"], [60, 40, 25]),
           (["identity", "-h"], [100, 60, 40, 30, 20]), (["identity"], [100, 60, 40]),
           (["identity", "token", "--param"], [60, 30]),
+          (["fetch", "-h"], [100, 60, 40, 30, 20]), (["fetch"], [100, 60, 40]),
           (["--bogus"], [30, 20]), (["frobnicate"], [60, 30]), ([], [40])]  # fmt: skip
 
 
@@ -458,7 +465,13 @@ def variant_cases() -> None:
         scenario_name=scenario("amazon-ipv6-only", second),
     )
 
-    for name, base in (("google", 1), ("google", 2), ("microsoft", 1), ("oracle", 1)):
+    for name, base in (
+        ("google", 1),
+        ("google", 2),
+        ("google", 3),
+        ("microsoft", 1),
+        ("oracle", 1),
+    ):
         fallback = scenario(f"{name}-base{base}", provider_routes(name, base=base))
         run(["get", "instance-id", "--provider", name], scenario_name=fallback)
         run(["get", "region", "--provider", name], scenario_name=fallback)
@@ -693,6 +706,85 @@ def identity_cases() -> None:
     )
 
 
+def fetch_cases() -> None:
+    """Fetching one path: the body, the query string, the token flow, failures."""
+    google = registry.get_spec("google")
+    disks = "/computeMetadata/v1/instance/disks/"
+    listing = _http.join_url(google.base_urls[0], disks)
+    args = ["fetch", disks, "--provider", "google"]
+    for label, outcome in (
+        ("listing", ok("0/\n1/\n\n")),
+        ("empty", ok("")),
+        ("blank", ok(" \n")),
+        ("404", ok("", 404)),
+        ("400", ok("", 400)),
+        ("403", ok("", 403)),
+        ("500", ok("", 500)),
+        ("down", {"error": "unreachable"}),
+        ("timeout", {"error": "timeout"}),
+    ):
+        name = scenario(f"fetch-google-{label}", [route("GET", listing, outcome)])
+        run(args, scenario_name=name)
+    run(args, scenario_name="")
+    # Every base URL is tried in order: the IPv4, native IPv6 and mapped IPv6 ones.
+    for base in (1, 2, 3):
+        url = _http.join_url(google.base_urls[base], disks)
+        name = scenario(f"fetch-google-base{base}", [route("GET", url, ok("0/"))])
+        run(args, scenario_name=name)
+    query = "/computeMetadata/v1/instance/disks/?recursive=true&alt=text"
+    name = scenario(
+        "fetch-google-query",
+        [route("GET", _http.join_url(google.base_urls[0], query), ok("0/index 0\n"))],
+    )
+    run(["fetch", query, "--provider", "google"], scenario_name=name)
+    run(["fetch", disks, "--provider", "google"], scenario_name=name)
+    # The project keys read the project document, not the instance document.
+    project = scenario("project", provider_routes("google"))
+    run(["get", "project-id", "--provider", "google"], scenario_name=project)
+    run(["get", "numeric-project-id", "--provider", "google"], scenario_name=project)
+    run(["raw", "--provider", "google", "--document", "project"], scenario_name=project)
+    run(
+        ["query", "attributes", "--provider", "google", "--document", "project"],
+        scenario_name=project,
+    )
+
+    amazon = registry.get_spec("amazon")
+    base = amazon.base_urls[0]
+    path = "/latest/meta-data/instance-id"
+    routes = [
+        route("PUT", _http.join_url(base, amazon.auth.path), ok("fake-token")),
+        route(
+            "GET",
+            _http.join_url(base, path),
+            ok("i-1\n"),
+            require=amazon.auth.apply_header,
+        ),
+    ]
+    name = scenario("fetch-amazon", routes)
+    run(["fetch", path, "--provider", "amazon"], scenario_name=name)
+    plain = [route("PUT", _http.join_url(base, amazon.auth.path), ok("", 405))]
+    plain.append({**routes[1], "require_header": ""})
+    run(
+        ["fetch", path, "--provider", "amazon"],
+        scenario_name=scenario("fetch-amazon-imdsv1", plain),
+    )
+    run(
+        ["fetch", path],
+        scenario_name=scenario(
+            "fetch-detected",
+            [
+                route(
+                    "GET",
+                    _http.join_url(google.base_urls[0], google.probes[0].path),
+                    ok("probe"),
+                ),
+                route("GET", _http.join_url(google.base_urls[0], path), ok("x")),
+            ],
+        ),
+        dmi={"product_name": "Google Compute Engine\n"},
+    )
+
+
 def detection_cases() -> None:
     """Detection from DMI, from probes, and from the override."""
     both = scenario("all-providers", [r for n in DOCUMENTS for r in provider_routes(n)])
@@ -752,6 +844,7 @@ def build() -> str:
     provider_cases()
     variant_cases()
     identity_cases()
+    fetch_cases()
     detection_cases()
     corpus = {
         # argparse lays out usage and help differently from one minor version to

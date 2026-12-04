@@ -1,0 +1,7 @@
+{
+  "attributes": {
+    "ssh-keys": "user:ssh-rsa AAAA user"
+  },
+  "numericProjectId": 123456789012,
+  "projectId": "example-project"
+}

@@ -30,6 +30,7 @@ from cloud_metadata.errors import (
     DocumentNotFound,
     InvalidExpression,
     InvalidIdentityRequest,
+    InvalidPath,
     KeyNotAvailable,
     MetadataUnavailable,
 )
@@ -406,6 +407,42 @@ def fetch_identity(
         msg = f"{spec.name}: identity {name!r} returned nothing"
         raise KeyNotAvailable(msg)
     return body
+
+
+def _check_path(path: str) -> None:
+    """Accept only a path that cannot break the request line."""
+    printable = all(0x21 <= ord(char) <= 0x7E for char in path)  # noqa: PLR2004
+    if not path.startswith("/") or not printable:
+        msg = (
+            "the path must start with '/' and have only printable ASCII "
+            f"characters and no spaces, got {path!r}"
+        )
+        raise InvalidPath(msg)
+
+
+def fetch(
+    spec: ProviderSpec, path: str, *, timeout: float = _http.DEFAULT_TIMEOUT
+) -> str:
+    """Request one path of the metadata service and return the stripped body.
+
+    The path is sent as it is, after the base URL, with the provider's headers
+    and token flow. It can have a query string. The answer is never cached and
+    can be empty.
+
+    Raises:
+        InvalidPath: If the path does not start with ``/`` or has a character
+            that is not printable ASCII, or a space.
+        KeyNotAvailable: If the service has nothing at the path (HTTP 404).
+        MetadataUnavailable: If the service cannot be reached or fails.
+    """
+    _check_path(path)
+    try:
+        return request(spec, path, timeout=timeout).body.strip()
+    except MetadataUnavailable as err:
+        if err.status == HTTP_NOT_FOUND:
+            msg = f"{spec.name}: nothing at {path!r} (HTTP 404)"
+            raise KeyNotAvailable(msg) from err
+        raise
 
 
 # A provider change can alter every cached value.

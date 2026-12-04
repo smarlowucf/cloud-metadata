@@ -12,7 +12,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\nnumeric-project-id\nproject-id\n"
 },
 {
 "args": [
@@ -82,7 +82,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\nnumeric-project-id\nproject-id\n"
 },
 {
 "args": [
@@ -95,7 +95,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\nnumeric-project-id\nproject-id\n"
 },
 {
 "args": [
@@ -111,7 +111,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\nnumeric-project-id\nproject-id\n"
 },
 {
 "args": [
@@ -263,7 +263,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'identity')\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'fetch', 'identity')\n",
 "stdout": ""
 },
 {
@@ -275,7 +275,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: '' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'identity')\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: '' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'fetch', 'identity')\n",
 "stdout": ""
 },
 {
@@ -647,7 +647,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n    identity  request a signed proof of identity, such as a token\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n    fetch     request one path of the metadata service and print the answer\n    identity  request a signed proof of identity, such as a token\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
 },
 {
 "args": [
@@ -659,7 +659,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n    identity  request a signed proof of identity, such as a token\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n    fetch     request one path of the metadata service and print the answer\n    identity  request a signed proof of identity, such as a token\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
 },
 {
 "args": [
@@ -671,7 +671,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n    identity  request a signed proof of identity, such as a token\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n    fetch     request one path of the metadata service and print the answer\n    identity  request a signed proof of identity, such as a token\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
 },
 {
 "args": [
@@ -1679,6 +1679,288 @@
 },
 {
 "args": [
+"fetch",
+"-h"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P] path\n\nrequest one path of the metadata service and print the answer\n\npositional arguments:\n  path          path to request, starting with /\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default: 2)\n  --provider P  provider name, instead of detecting it (default: detect)\n"
+},
+{
+"args": [
+"fetch",
+"--help"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P] path\n\nrequest one path of the metadata service and print the answer\n\npositional arguments:\n  path          path to request, starting with /\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default: 2)\n  --provider P  provider name, instead of detecting it (default: detect)\n"
+},
+{
+"args": [
+"fetch"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P] path\ncloud-metadata fetch: error: the following arguments are required: path\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P] path\ncloud-metadata fetch: error: the following arguments are required: path\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/a",
+"b",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: b\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"a",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: the path must start with '/' and have only printable ASCII characters and no spaces, got 'a'\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: the path must start with '/' and have only printable ASCII characters and no spaces, got ''\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/a b",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: the path must start with '/' and have only printable ASCII characters and no spaces, got '/a b'\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/a",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/a",
+"--timeout",
+"0",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P] path\ncloud-metadata fetch: error: argument --timeout: expected a number of seconds greater than 0, got '0'\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/a",
+"--bogus"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --bogus\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"--param",
+"a=b",
+"/a"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --param /a\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"--",
+"/a",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --provider google\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/a",
+"--",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --provider google\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/a",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "",
+"stderr": "cloud-metadata: error: oracle: no metadata service reachable (GET http://[fd00:c1::a9fe:a9fe]/a failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/\u00e9",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: the path must start with '/' and have only printable ASCII characters and no spaces, got '/\u00e9'\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/a",
+"b",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: b\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"-1",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: the path must start with '/' and have only printable ASCII characters and no spaces, got '-1'\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/a",
+"--prov",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
 "-h"
 ],
 "columns": 60,
@@ -1687,7 +1969,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public\ncloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for\n              example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider\n              supports\n    query     evaluate a JMESPath expression against a\n              metadata document\n    raw       print a metadata document without evaluating\n              anything\n    identity  request a signed proof of identity, such as\n              a token\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public\ncloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for\n              example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider\n              supports\n    query     evaluate a JMESPath expression against a\n              metadata document\n    raw       print a metadata document without evaluating\n              anything\n    fetch     request one path of the metadata service and\n              print the answer\n    identity  request a signed proof of identity, such as\n              a token\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
 },
 {
 "args": [
@@ -1699,7 +1981,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] [--version]\n                      COMMAND ...\n\nPrint instance metadata in the same\nway on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a\n              standard key, for\n              example private-ipv4\n    provider  print the detected cloud\n              provider\n    keys      print the standard keys\n              the provider supports\n    query     evaluate a JMESPath\n              expression against a\n              metadata document\n    raw       print a metadata\n              document without\n              evaluating anything\n    identity  request a signed proof\n              of identity, such as a\n              token\n\noptions:\n  -h, --help  show this help message\n              and exit\n  --version   show program's version\n              number and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version]\n                      COMMAND ...\n\nPrint instance metadata in the same\nway on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a\n              standard key, for\n              example private-ipv4\n    provider  print the detected cloud\n              provider\n    keys      print the standard keys\n              the provider supports\n    query     evaluate a JMESPath\n              expression against a\n              metadata document\n    raw       print a metadata\n              document without\n              evaluating anything\n    fetch     request one path of the\n              metadata service and\n              print the answer\n    identity  request a signed proof\n              of identity, such as a\n              token\n\noptions:\n  -h, --help  show this help message\n              and exit\n  --version   show program's version\n              number and exit\n"
 },
 {
 "args": [
@@ -1711,7 +1993,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata\n       [-h] [--version]\n       COMMAND ...\n\nPrint instance metadata\nin the same way on\nevery public cloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the value of\n    a standard key, for\n    example private-\n    ipv4\n    provider\n    print the detected\n    cloud provider\n    keys\n    print the standard\n    keys the provider\n    supports\n    query\n    evaluate a JMESPath\n    expression against\n    a metadata document\n    raw\n    print a metadata\n    document without\n    evaluating anything\n    identity\n    request a signed\n    proof of identity,\n    such as a token\n\noptions:\n  -h, --help\n    show this help\n    message and exit\n  --version\n    show program's\n    version number and\n    exit\n"
+"stdout": "usage: cloud-metadata\n       [-h] [--version]\n       COMMAND ...\n\nPrint instance metadata\nin the same way on\nevery public cloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the value of\n    a standard key, for\n    example private-\n    ipv4\n    provider\n    print the detected\n    cloud provider\n    keys\n    print the standard\n    keys the provider\n    supports\n    query\n    evaluate a JMESPath\n    expression against\n    a metadata document\n    raw\n    print a metadata\n    document without\n    evaluating anything\n    fetch\n    request one path of\n    the metadata\n    service and print\n    the answer\n    identity\n    request a signed\n    proof of identity,\n    such as a token\n\noptions:\n  -h, --help\n    show this help\n    message and exit\n  --version\n    show program's\n    version number and\n    exit\n"
 },
 {
 "args": [
@@ -1723,7 +2005,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata\n       [-h]\n       [--version]\n       COMMAND ...\n\nPrint\ninstance\nmetadata in\nthe same\nway on\nevery\npublic\ncloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the\n    value of a\n    standard\n    key, for\n    example\n    private-\n    ipv4\n    provider\n    print the\n    detected\n    cloud\n    provider\n    keys\n    print the\n    standard\n    keys the\n    provider\n    supports\n    query\n    evaluate a\n    JMESPath\n    expression\n    against a\n    metadata\n    document\n    raw\n    print a\n    metadata\n    document\n    without\n    evaluating\n    anything\n    identity\n    request a\n    signed\n    proof of\n    identity,\n    such as a\n    token\n\noptions:\n  -h, --help\n    show this\n    help\n    message and\n    exit\n  --version\n    show\n    program's\n    version\n    number and\n    exit\n"
+"stdout": "usage: cloud-metadata\n       [-h]\n       [--version]\n       COMMAND ...\n\nPrint\ninstance\nmetadata in\nthe same\nway on\nevery\npublic\ncloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the\n    value of a\n    standard\n    key, for\n    example\n    private-\n    ipv4\n    provider\n    print the\n    detected\n    cloud\n    provider\n    keys\n    print the\n    standard\n    keys the\n    provider\n    supports\n    query\n    evaluate a\n    JMESPath\n    expression\n    against a\n    metadata\n    document\n    raw\n    print a\n    metadata\n    document\n    without\n    evaluating\n    anything\n    fetch\n    request one\n    path of the\n    metadata\n    service and\n    print the\n    answer\n    identity\n    request a\n    signed\n    proof of\n    identity,\n    such as a\n    token\n\noptions:\n  -h, --help\n    show this\n    help\n    message and\n    exit\n  --version\n    show\n    program's\n    version\n    number and\n    exit\n"
 },
 {
 "args": [
@@ -2163,6 +2445,107 @@
 },
 {
 "args": [
+"fetch",
+"-h"
+],
+"columns": 100,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P] path\n\nrequest one path of the metadata service and print the answer\n\npositional arguments:\n  path          path to request, starting with /\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default: 2)\n  --provider P  provider name, instead of detecting it (default: detect)\n"
+},
+{
+"args": [
+"fetch",
+"-h"
+],
+"columns": 60,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata fetch [-h] [--timeout N]\n                            [--provider P]\n                            path\n\nrequest one path of the metadata service and print the\nanswer\n\npositional arguments:\n  path          path to request, starting with /\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default:\n                2)\n  --provider P  provider name, instead of detecting it\n                (default: detect)\n"
+},
+{
+"args": [
+"fetch",
+"-h"
+],
+"columns": 40,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata fetch [-h]\n                            [--timeout N]\n                            [--provider P]\n                            path\n\nrequest one path of the metadata\nservice and print the answer\n\npositional arguments:\n  path          path to request,\n                starting with /\n\noptions:\n  -h, --help    show this help message\n                and exit\n  --timeout N   seconds to wait for\n                each request (default:\n                2)\n  --provider P  provider name, instead\n                of detecting it\n                (default: detect)\n"
+},
+{
+"args": [
+"fetch",
+"-h"
+],
+"columns": 30,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata fetch\n       [-h] [--timeout N]\n       [--provider P]\n       path\n\nrequest one path of the\nmetadata service and print\nthe answer\n\npositional arguments:\n  path  path to request,\n        starting with /\n\noptions:\n  -h, --help\n        show this help\n        message and exit\n  --timeout N\n        seconds to wait for\n        each request\n        (default: 2)\n  --provider P\n        provider name,\n        instead of detecting\n        it (default: detect)\n"
+},
+{
+"args": [
+"fetch",
+"-h"
+],
+"columns": 20,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata fetch\n       [-h]\n       [--timeout N]\n       [--provider P]\n       path\n\nrequest one path\nof the metadata\nservice and print\nthe answer\n\npositional arguments:\n  path\n    path to\n    request,\n    starting with\n    /\n\noptions:\n  -h, --help\n    show this help\n    message and\n    exit\n  --timeout N\n    seconds to\n    wait for each\n    request\n    (default: 2)\n  --provider P\n    provider name,\n    instead of\n    detecting it\n    (default:\n    detect)\n"
+},
+{
+"args": [
+"fetch"
+],
+"columns": 100,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P] path\ncloud-metadata fetch: error: the following arguments are required: path\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch"
+],
+"columns": 60,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata fetch [-h] [--timeout N]\n                            [--provider P]\n                            path\ncloud-metadata fetch: error: the following arguments are required: path\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch"
+],
+"columns": 40,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata fetch [-h]\n                            [--timeout N]\n                            [--provider P]\n                            path\ncloud-metadata fetch: error: the following arguments are required: path\n",
+"stdout": ""
+},
+{
+"args": [
 "--bogus"
 ],
 "columns": 30,
@@ -2194,7 +2577,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'identity')\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'fetch', 'identity')\n",
 "stdout": ""
 },
 {
@@ -2206,7 +2589,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h]\n                      [--version]\n                      COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'identity')\n",
+"stderr": "usage: cloud-metadata [-h]\n                      [--version]\n                      COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'fetch', 'identity')\n",
 "stdout": ""
 },
 {
@@ -2905,7 +3288,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\nnumeric-project-id\nproject-id\n"
 },
 {
 "args": [
@@ -3101,6 +3484,22 @@
 "scenario": "google",
 "stderr": "",
 "stdout": "{\n  \"cpuPlatform\": \"Intel Broadwell\",\n  \"description\": \"\",\n  \"hostname\": \"example-vm.us-central1-a.c.example-project.internal\",\n  \"id\": 1234567890123456789,\n  \"image\": \"projects/debian-cloud/global/images/debian-12-bookworm-v20260101\",\n  \"machineType\": \"projects/123456789012/machineTypes/e2-medium\",\n  \"name\": \"example-vm\",\n  \"networkInterfaces\": [\n    {\n      \"accessConfigs\": [\n        {\n          \"externalIp\": \"203.0.113.30\",\n          \"type\": \"ONE_TO_ONE_NAT\"\n        }\n      ],\n      \"ip\": \"10.128.0.5\",\n      \"network\": \"projects/123456789012/networks/default\",\n      \"ipv6s\": [\n        \"fd20:1a2b:3c4d::/96\",\n        \"2600:1900:4000:1a2b::/96\"\n      ]\n    }\n  ],\n  \"zone\": \"projects/123456789012/zones/us-central1-a\"\n}\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"google",
+"--document",
+"project"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google",
+"stderr": "",
+"stdout": "{\n  \"attributes\": {\n    \"ssh-keys\": \"user:ssh-rsa AAAA user\"\n  },\n  \"numericProjectId\": 123456789012,\n  \"projectId\": \"example-project\"\n}\n"
 },
 {
 "args": [
@@ -4371,6 +4770,51 @@
 "env": {},
 "rc": 0,
 "scenario": "google-base2",
+"stderr": "",
+"stdout": "fd20:1a2b:3c4d::\n"
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-base3",
+"stderr": "",
+"stdout": "1234567890123456789\n"
+},
+{
+"args": [
+"get",
+"region",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-base3",
+"stderr": "",
+"stdout": "us-central1\n"
+},
+{
+"args": [
+"get",
+"ipv6",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "google-base3",
 "stderr": "",
 "stdout": "fd20:1a2b:3c4d::\n"
 },
@@ -6260,6 +6704,339 @@
 },
 {
 "args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "fetch-google-listing",
+"stderr": "",
+"stdout": "0/\n1/\n"
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "fetch-google-empty",
+"stderr": "",
+"stdout": "\n"
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "fetch-google-blank",
+"stderr": "",
+"stdout": "\n"
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "fetch-google-404",
+"stderr": "cloud-metadata: error: google: nothing at '/computeMetadata/v1/instance/disks/' (HTTP 404)\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "fetch-google-400",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/disks/ returned HTTP 400\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "fetch-google-403",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/disks/ returned HTTP 403\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "fetch-google-500",
+"stderr": "cloud-metadata: error: GET http://metadata.google.internal/computeMetadata/v1/instance/disks/ returned HTTP 500\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "fetch-google-down",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/disks/ failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "fetch-google-timeout",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/disks/ failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/disks/ failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "fetch-google-base1",
+"stderr": "",
+"stdout": "0/\n"
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "fetch-google-base2",
+"stderr": "",
+"stdout": "0/\n"
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "fetch-google-base3",
+"stderr": "",
+"stdout": "0/\n"
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/?recursive=true&alt=text",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "fetch-google-query",
+"stderr": "",
+"stdout": "0/index 0\n"
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "fetch-google-query",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/disks/ failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"project-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "project",
+"stderr": "",
+"stdout": "example-project\n"
+},
+{
+"args": [
+"get",
+"numeric-project-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "project",
+"stderr": "",
+"stdout": "123456789012\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"google",
+"--document",
+"project"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "project",
+"stderr": "",
+"stdout": "{\n  \"attributes\": {\n    \"ssh-keys\": \"user:ssh-rsa AAAA user\"\n  },\n  \"numericProjectId\": 123456789012,\n  \"projectId\": \"example-project\"\n}\n"
+},
+{
+"args": [
+"query",
+"attributes",
+"--provider",
+"google",
+"--document",
+"project"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "project",
+"stderr": "",
+"stdout": "{\n  \"ssh-keys\": \"user:ssh-rsa AAAA user\"\n}\n"
+},
+{
+"args": [
+"fetch",
+"/latest/meta-data/instance-id",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "fetch-amazon",
+"stderr": "",
+"stdout": "i-1\n"
+},
+{
+"args": [
+"fetch",
+"/latest/meta-data/instance-id",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "fetch-amazon-imdsv1",
+"stderr": "amazon: token request failed (PUT http://169.254.169.254/latest/api/token returned HTTP 405)\n",
+"stdout": "i-1\n"
+},
+{
+"args": [
+"fetch",
+"/latest/meta-data/instance-id"
+],
+"columns": 80,
+"dmi": {
+"product_name": "Google Compute Engine\n"
+},
+"env": {},
+"rc": 0,
+"scenario": "fetch-detected",
+"stderr": "",
+"stdout": "x\n"
+},
+{
+"args": [
 "provider"
 ],
 "columns": 80,
@@ -6479,7 +7256,7 @@
 "rc": 0,
 "scenario": "only-google",
 "stderr": "amazon: token request failed (amazon: no metadata service reachable (PUT http://[fd00:ec2::254]/latest/api/token failed: <detail>\n",
-"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\n"
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\nnumeric-project-id\nproject-id\n"
 },
 {
 "args": [
@@ -7263,6 +8040,17 @@
 "method": "GET",
 "outcomes": [
 {
+"body": "{\n  \"attributes\": {\n    \"ssh-keys\": \"user:ssh-rsa AAAA user\"\n  },\n  \"numericProjectId\": 123456789012,\n  \"projectId\": \"example-project\"\n}\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/project/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
 "body": "probe",
 "status": 200
 }
@@ -7986,6 +8774,245 @@
 "url": "http://169.254.169.254/latest/meta-data/"
 }
 ],
+"fetch-amazon": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "fake-token",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "i-1\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/instance-id"
+}
+],
+"fetch-amazon-imdsv1": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "",
+"status": 405
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "i-1\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/meta-data/instance-id"
+}
+],
+"fetch-detected": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "x",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/latest/meta-data/instance-id"
+}
+],
+"fetch-google-400": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 400
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/disks/"
+}
+],
+"fetch-google-403": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 403
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/disks/"
+}
+],
+"fetch-google-404": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 404
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/disks/"
+}
+],
+"fetch-google-500": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 500
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/disks/"
+}
+],
+"fetch-google-base1": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "0/",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/computeMetadata/v1/instance/disks/"
+}
+],
+"fetch-google-base2": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "0/",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://[fd20:ce::254]/computeMetadata/v1/instance/disks/"
+}
+],
+"fetch-google-base3": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "0/",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/disks/"
+}
+],
+"fetch-google-blank": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": " \n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/disks/"
+}
+],
+"fetch-google-down": [
+{
+"method": "GET",
+"outcomes": [
+{
+"error": "unreachable"
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/disks/"
+}
+],
+"fetch-google-empty": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/disks/"
+}
+],
+"fetch-google-listing": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "0/\n1/\n\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/disks/"
+}
+],
+"fetch-google-query": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "0/index 0\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/disks/?recursive=true&alt=text"
+}
+],
+"fetch-google-timeout": [
+{
+"method": "GET",
+"outcomes": [
+{
+"error": "timeout"
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/disks/"
+}
+],
 "google": [
 {
 "method": "GET",
@@ -7997,6 +9024,17 @@
 ],
 "require_header": "",
 "url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"attributes\": {\n    \"ssh-keys\": \"user:ssh-rsa AAAA user\"\n  },\n  \"numericProjectId\": 123456789012,\n  \"projectId\": \"example-project\"\n}\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/project/?recursive=true"
 },
 {
 "method": "GET",
@@ -8078,6 +9116,17 @@
 "method": "GET",
 "outcomes": [
 {
+"body": "{\n  \"attributes\": {\n    \"ssh-keys\": \"user:ssh-rsa AAAA user\"\n  },\n  \"numericProjectId\": 123456789012,\n  \"projectId\": \"example-project\"\n}\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/computeMetadata/v1/project/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
 "body": "probe",
 "status": 200
 }
@@ -8096,7 +9145,53 @@
 }
 ],
 "require_header": "",
+"url": "http://[fd20:ce::254]/computeMetadata/v1/instance/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"attributes\": {\n    \"ssh-keys\": \"user:ssh-rsa AAAA user\"\n  },\n  \"numericProjectId\": 123456789012,\n  \"projectId\": \"example-project\"\n}\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://[fd20:ce::254]/computeMetadata/v1/project/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://[fd20:ce::254]/computeMetadata/v1/"
+}
+],
+"google-base3": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"cpuPlatform\": \"Intel Broadwell\",\n  \"description\": \"\",\n  \"hostname\": \"example-vm.us-central1-a.c.example-project.internal\",\n  \"id\": 1234567890123456789,\n  \"image\": \"projects/debian-cloud/global/images/debian-12-bookworm-v20260101\",\n  \"machineType\": \"projects/123456789012/machineTypes/e2-medium\",\n  \"name\": \"example-vm\",\n  \"networkInterfaces\": [\n    {\n      \"accessConfigs\": [\n        {\n          \"externalIp\": \"203.0.113.30\",\n          \"type\": \"ONE_TO_ONE_NAT\"\n        }\n      ],\n      \"ip\": \"10.128.0.5\",\n      \"network\": \"projects/123456789012/networks/default\",\n      \"ipv6s\": [\n        \"fd20:1a2b:3c4d::/96\",\n        \"2600:1900:4000:1a2b::/96\"\n      ]\n    }\n  ],\n  \"zone\": \"projects/123456789012/zones/us-central1-a\"\n}",
+"status": 200
+}
+],
+"require_header": "",
 "url": "http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"attributes\": {\n    \"ssh-keys\": \"user:ssh-rsa AAAA user\"\n  },\n  \"numericProjectId\": 123456789012,\n  \"projectId\": \"example-project\"\n}\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://[::ffff:169.254.169.254]/computeMetadata/v1/project/?recursive=true"
 },
 {
 "method": "GET",
@@ -8779,6 +9874,17 @@
 "method": "GET",
 "outcomes": [
 {
+"body": "{\n  \"attributes\": {\n    \"ssh-keys\": \"user:ssh-rsa AAAA user\"\n  },\n  \"numericProjectId\": 123456789012,\n  \"projectId\": \"example-project\"\n}\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/project/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
 "body": "probe",
 "status": 200
 }
@@ -8881,6 +9987,41 @@
 ],
 "require_header": "",
 "url": "http://[fd00:c1::a9fe:a9fe]/opc/v2/vnics/"
+}
+],
+"project": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"cpuPlatform\": \"Intel Broadwell\",\n  \"description\": \"\",\n  \"hostname\": \"example-vm.us-central1-a.c.example-project.internal\",\n  \"id\": 1234567890123456789,\n  \"image\": \"projects/debian-cloud/global/images/debian-12-bookworm-v20260101\",\n  \"machineType\": \"projects/123456789012/machineTypes/e2-medium\",\n  \"name\": \"example-vm\",\n  \"networkInterfaces\": [\n    {\n      \"accessConfigs\": [\n        {\n          \"externalIp\": \"203.0.113.30\",\n          \"type\": \"ONE_TO_ONE_NAT\"\n        }\n      ],\n      \"ip\": \"10.128.0.5\",\n      \"network\": \"projects/123456789012/networks/default\",\n      \"ipv6s\": [\n        \"fd20:1a2b:3c4d::/96\",\n        \"2600:1900:4000:1a2b::/96\"\n      ]\n    }\n  ],\n  \"zone\": \"projects/123456789012/zones/us-central1-a\"\n}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"attributes\": {\n    \"ssh-keys\": \"user:ssh-rsa AAAA user\"\n  },\n  \"numericProjectId\": 123456789012,\n  \"projectId\": \"example-project\"\n}\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/project/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/"
 }
 ]
 }

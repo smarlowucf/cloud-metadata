@@ -34,6 +34,7 @@ from cloud_metadata.errors import (
     DocumentNotFound,
     InvalidExpression,
     InvalidIdentityRequest,
+    InvalidPath,
     KeyNotAvailable,
     MetadataUnavailable,
     ProviderNotDetected,
@@ -50,14 +51,15 @@ EXIT_IMDS = 4
 
 def exit_code(error: BaseException) -> int:
     """Map an exception to the process exit code."""
-    # An unknown document, a bad expression and a bad identity request are
-    # usage errors.
+    # An unknown document, a bad expression, a bad identity request and a bad
+    # path are usage errors.
     if isinstance(
         error,
         ProviderNotDetected
         | DocumentNotFound
         | InvalidExpression
-        | InvalidIdentityRequest,
+        | InvalidIdentityRequest
+        | InvalidPath,
     ):
         return EXIT_PROVIDER
     if isinstance(error, KeyNotAvailable):
@@ -105,6 +107,11 @@ def _query(args: argparse.Namespace) -> int:
 def _raw(args: argparse.Namespace) -> int:
     value = cm.raw(document=args.document, provider=args.provider, timeout=args.timeout)
     _print_value(value)
+    return EXIT_OK
+
+
+def _fetch(args: argparse.Namespace) -> int:
+    print(cm.fetch(args.path, provider=args.provider, timeout=args.timeout))
     return EXIT_OK
 
 
@@ -178,6 +185,7 @@ def build_parser() -> argparse.ArgumentParser:
         "keys": _keys,
         "query": _query,
         "raw": _raw,
+        "fetch": _fetch,
         "identity": _identity,
     }
     helps = {
@@ -186,6 +194,7 @@ def build_parser() -> argparse.ArgumentParser:
         "keys": "print the standard keys the provider supports",
         "query": "evaluate a JMESPath expression against a metadata document",
         "raw": "print a metadata document without evaluating anything",
+        "fetch": "request one path of the metadata service and print the answer",
         "identity": "request a signed proof of identity, such as a token",
     }
     timeout_only, both = _option_parents()
@@ -201,6 +210,8 @@ def build_parser() -> argparse.ArgumentParser:
             sub.add_argument("key", help="standard key, see the keys command")
         if name == "query":
             sub.add_argument("expression", help="JMESPath expression")
+        if name == "fetch":
+            sub.add_argument("path", help="path to request, starting with /")
         if name == "identity":
             sub.add_argument("name", help="identity to request, for example token")
             sub.add_argument(

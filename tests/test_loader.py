@@ -85,12 +85,13 @@ class TestBuiltinData:
         assert files == set(index["providers"])
 
     def test_builtin_keys_are_standard_keys(self):
-        # Other implementations sort keys by STANDARD_KEYS and do not keep the
-        # order of the JSON object, so a built-in must not define extra keys.
-        # The one exception is the architecture of AWS: with a single extra
-        # key, the Python order (JSON order) and the Go order (sorted by name)
-        # are the same. Do not add a second one without changing that.
-        extras = {"amazon": {"architecture"}}
+        # Extra keys are listed after the standard ones, sorted by name, in
+        # Python and in Go, so a built-in can define them. Each one must be
+        # declared here and in the README, and it is not a standard key.
+        extras = {
+            "amazon": {"architecture"},
+            "google": {"project-id", "numeric-project-id"},
+        }
         for spec in _loader.load_builtins():
             allowed = set(STANDARD_KEYS) | extras.get(spec.name, set())
             assert set(spec.keys) <= allowed, spec.name
