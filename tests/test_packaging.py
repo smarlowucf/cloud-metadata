@@ -147,3 +147,64 @@ def test_every_spec_has_a_changes_file_with_an_entry():
         changes = spec.with_suffix(".changes")
         assert changes.is_file(), changes.name
         assert changes.read_text("utf-8").startswith("-" * 67 + "\n")
+
+
+# --- the gcemetadata command ---------------------------------------------------------
+
+
+def test_the_gcemetadata_script_points_at_the_command():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
+    scripts = project["tool"]["poetry"]["scripts"]
+    assert scripts["gcemetadata"] == "cloud_metadata.compat.gcemetadata:main"
+    assert scripts["cloud-metadata"] == "cloud_metadata.cli:main"
+    from cloud_metadata.compat import gcemetadata  # noqa: PLC0415
+
+    assert callable(gcemetadata.main)
+
+
+def test_the_sdist_has_the_man_page_that_the_spec_installs():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
+    sdist = {
+        entry["path"]
+        for entry in project["tool"]["poetry"]["include"]
+        if entry.get("format") == "sdist"
+    }
+    assert {"man", "tests"} <= sdist
+    assert (ROOT / "man" / "gcemetadata.1").is_file()
+    assert "man/gcemetadata.1" in PYTHON_SPEC.read_text("utf-8")
+
+
+def test_the_python_package_replaces_the_old_gcemetadata_package():
+    # %python_subpackages turns "python-" names into the name of a flavour, but
+    # the old package is called python-gcemetadata and has no flavours, so the
+    # name is written so that the macro does not see it.
+    assert tags(PYTHON_SPEC, "Obsoletes") == ["python%{nil}-gcemetadata"]
+    assert "gcemetadata" in tags(PYTHON_SPEC, "Provides")
+    text = PYTHON_SPEC.read_text("utf-8")
+    assert not re.search(
+        r"^(Obsoletes|Conflicts|Provides):.*\bpython-gcemetadata", text, re.M
+    )
+
+
+def test_the_gcemetadata_command_is_an_alternative_like_cloud_metadata():
+    text = PYTHON_SPEC.read_text("utf-8")
+    assert "%python_clone -a %{buildroot}%{_bindir}/gcemetadata" in text
+    assert "%python_alternative %{_bindir}/gcemetadata" in text
+    assert "%python_install_alternative cloud-metadata gcemetadata" in text
+    assert "%python_uninstall_alternative cloud-metadata gcemetadata" in text
+    assert "%{_mandir}/man1/gcemetadata.1%{?ext_man}" in text
+
+
+def test_the_go_package_does_not_claim_gcemetadata():
+    # The Go tool has no gcemetadata command, and it conflicts with the Python
+    # package, so it must not provide it or replace the old package.
+    assert "gcemetadata" not in GO_SPEC.read_text("utf-8").split("%description")[0]
+
+
+def test_the_man_page_documents_every_option_that_the_help_lists():
+    from cloud_metadata.compat import gcemetadata  # noqa: PLC0415
+
+    page = (ROOT / "man" / "gcemetadata.1").read_text("utf-8")
+    for flags, _ in gcemetadata.STATIC_HELP:
+        for flag in re.findall(r"--?[a-z][a-z-]*", flags):
+            assert flag in page, flag

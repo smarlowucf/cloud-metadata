@@ -1,0 +1,73 @@
+<enable-guest-attributes>true</enable-guest-attributes>
+<ssh-keys>alice:ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCexample alice@example.com</ssh-keys>
+<cpu-platform>Intel Broadwell</cpu-platform>
+<mds-client-certificate>{
+ "encrypted_credentials": "QUJDREVGRw==",
+ "key_import_blob": {
+  "duplicate": "REVGR0hJSg==",
+  "encrypted_seed": "S0xNTk9QUQ==",
+  "public_area": "UlNUVVZXWA=="
+ }
+}
+</mds-client-certificate>
+<description>unavailable</description>
+<device-name>example-vm</device-name>
+<index>0</index>
+<interface>SCSI</interface>
+<mode>READ_WRITE</mode>
+<type>PERSISTENT</type>
+<sshable>1796671962</sshable>
+<ecdsa-sha2-nistp256>AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBexample</ecdsa-sha2-nistp256>
+<ssh-ed25519>AAAAC3NzaC1lZDI1NTE5AAAAIexample</ssh-ed25519>
+<ssh-rsa>AAAAB3NzaC1yc2EAAAADAQABAAABgQDexampleexampleexampleexampleexampleexampleexample</ssh-rsa>
+<hostname>example-vm.us-west1-a.c.example-project.internal</hostname>
+<id>5422776498422280384</id>
+<identity-uuid>182d552b-fdeb-7481-35a1-fdb835e921f1</identity-uuid>
+<image>projects/suse-cloud/global/images/sles-15-sp7-v20261111-x86-64</image>
+<id>5422776498422280384</id>
+<machine-type>projects/123456789012/machineTypes/n1-standard-1</machine-type>
+<maintenance-event>NONE</maintenance-event>
+<name>example-vm</name>
+<external-ip>203.0.113.30</external-ip>
+<type>PERSISTENT</type>
+<dns-servers>169.254.169.254
+</dns-servers>
+<gateway>10.240.0.1</gateway>
+<ip>10.240.0.64</ip>
+<mac>42:01:0a:f0:00:40</mac>
+<mtu>1460</mtu>
+<network>projects/123456789012/networks/default</network>
+<nic-type>VIRTIO_NET</nic-type>
+<subnetmask>255.255.0.0</subnetmask>
+<target-instance-ips>unavailable</target-instance-ips>
+<preempted>FALSE</preempted>
+<remaining-cpu-time>-1</remaining-cpu-time>
+<automatic-restart>TRUE</automatic-restart>
+<on-host-maintenance>MIGRATE</on-host-maintenance>
+<preemptible>FALSE</preemptible>
+<aliases>default
+</aliases>
+<email>automation@example-project.iam.gserviceaccount.com</email>
+<identity>fake.jwt.audience=None&format=standard&licenses=FALSE</identity>
+<scopes>https://www.googleapis.com/auth/devstorage.read_only
+</scopes>
+<token>{"access_token":"ya29.fake","expires_in":3502,"token_type":"Bearer"}</token>
+<max-duration>unavailable</max-duration>
+<request-timestamp>unavailable</request-timestamp>
+<stop-state>UNSPECIFIED</stop-state>
+<target-state>UNSPECIFIED</target-state>
+<tags>[]</tags>
+<upcoming-maintenance>NONE</upcoming-maintenance>
+<drift-token>0</drift-token>
+<zone>projects/123456789012/zones/us-west1-a</zone>
+<VmDnsSetting>ZonalOnly</VmDnsSetting>
+<enable-guest-attributes>true</enable-guest-attributes>
+<enable-osconfig>PER-VM</enable-osconfig>
+<google-compute-default-data-protection>NONE</google-compute-default-data-protection>
+<google-compute-default-region>europe-west10</google-compute-default-region>
+<osconfig-poll-interval>60</osconfig-poll-interval>
+<ssh-keys>bob:ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCexample bob
+carol:ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIexample carol@example.com
+</ssh-keys>
+<numeric-project-id>123456789012</numeric-project-id>
+<project-id>example-project</project-id>

@@ -1,0 +1,73 @@
+enable-guest-attributes: true
+ssh-keys: alice:ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCexample alice@example.com
+cpu-platform: Intel Broadwell
+mds-client-certificate: {
+ "encrypted_credentials": "QUJDREVGRw==",
+ "key_import_blob": {
+  "duplicate": "REVGR0hJSg==",
+  "encrypted_seed": "S0xNTk9QUQ==",
+  "public_area": "UlNUVVZXWA=="
+ }
+}
+
+description: unavailable
+device-name: example-vm
+index: 0
+interface: SCSI
+mode: READ_WRITE
+type: PERSISTENT
+sshable: 1796671962
+ecdsa-sha2-nistp256: AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBexample
+ssh-ed25519: AAAAC3NzaC1lZDI1NTE5AAAAIexample
+ssh-rsa: AAAAB3NzaC1yc2EAAAADAQABAAABgQDexampleexampleexampleexampleexampleexampleexample
+hostname: example-vm.us-west1-a.c.example-project.internal
+id: 5422776498422280384
+identity-uuid: 182d552b-fdeb-7481-35a1-fdb835e921f1
+image: projects/suse-cloud/global/images/sles-15-sp7-v20261111-x86-64
+id: 5422776498422280384
+machine-type: projects/123456789012/machineTypes/n1-standard-1
+maintenance-event: NONE
+name: example-vm
+external-ip: 203.0.113.30
+type: PERSISTENT
+dns-servers: 169.254.169.254
+
+gateway: 10.240.0.1
+ip: 10.240.0.64
+mac: 42:01:0a:f0:00:40
+mtu: 1460
+network: projects/123456789012/networks/default
+nic-type: VIRTIO_NET
+subnetmask: 255.255.0.0
+target-instance-ips: unavailable
+preempted: FALSE
+remaining-cpu-time: -1
+automatic-restart: TRUE
+on-host-maintenance: MIGRATE
+preemptible: FALSE
+aliases: default
+
+email: automation@example-project.iam.gserviceaccount.com
+identity: fake.jwt.audience=None&format=standard&licenses=FALSE
+scopes: https://www.googleapis.com/auth/devstorage.read_only
+
+token: {"access_token":"ya29.fake","expires_in":3502,"token_type":"Bearer"}
+max-duration: unavailable
+request-timestamp: unavailable
+stop-state: UNSPECIFIED
+target-state: UNSPECIFIED
+tags: []
+upcoming-maintenance: NONE
+drift-token: 0
+zone: projects/123456789012/zones/us-west1-a
+VmDnsSetting: ZonalOnly
+enable-guest-attributes: true
+enable-osconfig: PER-VM
+google-compute-default-data-protection: NONE
+google-compute-default-region: europe-west10
+osconfig-poll-interval: 60
+ssh-keys: bob:ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCexample bob
+carol:ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIexample carol@example.com
+
+numeric-project-id: 123456789012
+project-id: example-project

@@ -292,6 +292,46 @@ are percent-encoded. A `licenses` value only has an effect with `format=full`.
 | 3 | Key not available |
 | 4 | The metadata service failed, timed out or cannot be reached |
 
+## The gcemetadata command
+
+The Python package also installs `gcemetadata`, a drop-in for the older
+[gcemetadata](https://github.com/SUSE/Enceladus) tool for Google Compute
+Engine. It takes the same options and prints the same output, but reads the
+metadata through cloud-metadata. Installing the package replaces the old
+`python-gcemetadata` package. The Go binary has no `gcemetadata` command.
+
+```
+gcemetadata                                      # everything, as name: value
+gcemetadata --query project --project-id
+gcemetadata --query instance --netid 0 --external-ip
+gcemetadata --query instance --identity https://example.com
+gcemetadata --help                               # the options of this instance
+```
+
+The options come from the directory listings of the metadata server, one for
+each entry, so `--help` shows what the instance has. `man gcemetadata` lists
+the options that are always there.
+
+What differs from the old tool, apart from the version it prints:
+
+- Messages and the usage text that follows a mistake go to stderr. The old tool
+  wrote the usage text and `The use of --query is required.` to stdout.
+- Where the old tool stopped with a Python error (a name that the category does
+  not have, a subnet that does not exist, a file that cannot be opened, a disk
+  with a number of ten or more, `-a` as the last argument), this one prints a
+  message and goes on.
+- It works with the same API versions through `cm.api_versions()`. `--version`
+  works without a metadata server. Each request waits up to five seconds (the
+  old tool waited twenty).
+- The audience of the identity token is percent-encoded.
+
+The rest is kept on purpose, including its oddities: a name used in more than
+one place (`id`, `type`) is looked up in a fixed order, XML values are not
+escaped, and with no options the dump has the token of the default service
+account and an identity token for the audience `None`. The tests run the old
+tool against the same fake server when its checkout is next to this one, or in
+the directory in `GCEMETADATA_OLD`.
+
 ## Python API
 
 ```python
@@ -488,8 +528,9 @@ PyPI uses trusted publishing, so there is no API token. The project's
 `python-cloud-metadata.spec` is a SUSE multibuild Python spec. It builds the
 package for each Python flavour that is 3.11 or later and installs
 `/usr/bin/cloud-metadata` through `update-alternatives`.
-`python-cloud-metadata.changes` is the changelog for OBS. The details are in
-`DESIGN.md` section 12.
+`python-cloud-metadata.changes` is the changelog for OBS. It also installs
+`/usr/bin/gcemetadata` and its man page, and obsoletes `python-gcemetadata`.
+The details are in `DESIGN.md` section 12.
 
 The Go version has its own spec, `cloud-metadata.spec`. Make its sources with
 `go/scripts/make-rpm-sources.sh`. The two packages install the same

@@ -50,6 +50,11 @@ Requires:       python-jmespath
 # with it.
 Conflicts:      cloud-metadata
 Provides:       cloud-metadata-python
+# The gcemetadata command replaces the older python-gcemetadata package. The
+# name is written with %{nil} so that %python_subpackages does not turn it into
+# the name of a flavour: the old package has no flavours.
+Provides:       gcemetadata
+Obsoletes:      python%{nil}-gcemetadata
 Requires(post): update-alternatives
 Requires(postun):update-alternatives
 BuildArch:      noarch
@@ -64,6 +69,9 @@ Infrastructure and Alibaba Cloud. The cloud is detected automatically.
 Each cloud is described by a small table that maps the standard keys to
 JMESPath expressions. Further clouds can be registered at runtime.
 
+The package also has the gcemetadata command, which takes the options of the
+older gcemetadata tool and prints the same output, and replaces its package.
+
 %prep
 %autosetup -p1 -n cloud_metadata-%{version}
 
@@ -73,13 +81,18 @@ JMESPath expressions. Further clouds can be registered at runtime.
 %install
 %pyproject_install
 %python_clone -a %{buildroot}%{_bindir}/cloud-metadata
+%python_clone -a %{buildroot}%{_bindir}/gcemetadata
+# The same man page in every flavour: rpm lets packages share a file whose
+# contents are the same.
+install -d -m 755 %{buildroot}%{_mandir}/man1
+install -m 644 man/gcemetadata.1 %{buildroot}%{_mandir}/man1/gcemetadata.1
 %python_expand %fdupes %{buildroot}%{$python_sitelib}
 
 %post
-%python_install_alternative cloud-metadata
+%python_install_alternative cloud-metadata gcemetadata
 
 %postun
-%python_uninstall_alternative cloud-metadata
+%python_uninstall_alternative cloud-metadata gcemetadata
 
 %check
 # The test suite uses no network access.
@@ -89,6 +102,8 @@ JMESPath expressions. Further clouds can be registered at runtime.
 %license LICENSE
 %doc README.md
 %python_alternative %{_bindir}/cloud-metadata
+%python_alternative %{_bindir}/gcemetadata
+%{_mandir}/man1/gcemetadata.1%{?ext_man}
 %{python_sitelib}/cloud_metadata
 %{python_sitelib}/cloud_metadata-%{version}.dist-info
 

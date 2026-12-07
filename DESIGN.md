@@ -595,6 +595,12 @@ SUSE multibuild Python spec, `python-cloud-metadata.spec`:
   any installed flavour.
 - `%check` runs the test suite with no network. The sdist includes `tests/`
   for this.
+- `/usr/bin/gcemetadata` is a second alternative (see section 17). The package
+  provides `gcemetadata` and obsoletes `python-gcemetadata`, the older package
+  that has no flavours. That name is written `python%{nil}-gcemetadata`,
+  because `%python_subpackages` would otherwise turn it into the name of a
+  flavour. The man page, `man/gcemetadata.1`, is in the sdist and the same file
+  in every flavour.
 
 A real build needs a SUSE build host (`osc build` or `rpmbuild`). The spec
 has **not been built or linted** yet: the machine it was written on has no
@@ -872,4 +878,50 @@ image names beyond the registry's tag list, `ldd` in the builder image, whether
 the DMI files are visible and readable inside a container, and behaviour on a
 real cloud. Build the image, run `provider` and `get region` on each cloud, and
 fix what turns up before relying on it.
+
+## 17. The gcemetadata command
+
+`cloud_metadata.compat.gcemetadata` is a drop-in for the older gcemetadata tool
+for Google Compute Engine, for systems whose scripts use it. It is the Python
+package only. `compat/_gce.py` holds the tree and the rules, and
+`compat/gcemetadata.py` the command line and the output.
+
+**Why a port and not the standard keys.** The old tool makes one option of every
+leaf of the directory listings of the server and prints the raw value of a
+path. cloud-metadata reads one recursive JSON document, whose names differ
+(`machineType`, `networkInterfaces`), so mapping them back would be a guess. The
+wrapper walks the listings like the old tool and reads each path with
+`engine.request`, so it uses the headers, the server addresses and the proxy
+handling of cloud-metadata. `cm.api_versions()` and `cm.identity()` answer
+`--listapis`, `--api` and `--identity`.
+
+**What is kept.** The output is the goal, so the rules that decide it are ported
+as they were: which entry wins when a name is used twice, the numbers that
+`--diskid`, `--licenseid`, `--netid` and `--subnetid` set, the order of the
+options, the values that are not stripped, `unavailable` for an empty value,
+XML that is not escaped, and the default dump. The dump of a real instance is
+reproduced exactly, including that `id` is the license and the `type` of a
+network interface is the one of the disk.
+
+**What is changed.** Only what stopped the old tool with a Python error:
+`-a` without a value; the `except` clause that named a class that does not exist
+(so an unknown name was a crash and not `Error:`); an empty or missing listing;
+the numbers of ten or more (the tree was keyed by the first character of the
+number); a subnet that is not there; a file that cannot be opened. Messages
+go to stderr, and `--version` is the version of the package and works without a
+server. The wrapper waits five seconds for a request, because the default of
+two would turn a slow answer into `unavailable`, and the old tool waited twenty.
+
+**One thing that is not the old behaviour.** An access config with the same
+number as its network interface is merged into the interface, and the others
+are subnets. For the network interface 1 that makes the access config 0 a
+subnet, as in the old tool. That is probably not what its author meant, and it
+is kept.
+
+**How it is tested.** `tests/fixtures/gcemetadata/` has a tree and the output of
+the default dump. Both were made from a real instance, with the values replaced.
+`tests/gce_fake.py` serves the tree to the wrapper and to the old library. If the
+old checkout is found (next to this one, or in `GCEMETADATA_OLD`), the same
+command lines run through both tools and the standard output, standard error
+and exit status must be the same.
 

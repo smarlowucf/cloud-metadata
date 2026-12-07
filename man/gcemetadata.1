@@ -1,0 +1,160 @@
+.\" Process this file with
+.\" groff -man -Tascii gcemetadata.1
+.\"
+.TH GCEMETADATA 1 "" "cloud-metadata" "User Commands"
+.SH NAME
+gcemetadata \- Query the Google Compute Engine metadata server
+.SH SYNOPSIS
+.B gcemetadata
+[\fIoption\fR ...]
+.SH DESCRIPTION
+.B gcemetadata
+queries the Google Compute Engine metadata server. The available data is
+documented at
+https://cloud.google.com/compute/docs/storing-retrieving-metadata .
+.P
+This command is part of the cloud-metadata package. It accepts the options of
+the older gcemetadata tool and prints what that tool printed, so that scripts
+keep working. It reads the metadata through cloud-metadata, which uses the
+same request headers and server addresses as
+.BR cloud-metadata (1).
+.P
+Most options are generated from the directory listings of the metadata server,
+one for each entry, and change as endpoints are added. Use
+.B --help
+to list the ones that the instance has. The options that are always there are
+described here.
+.P
+Without options everything is printed, one
+.I name: value
+line for each entry. The only options that can be used then are
+.B --output
+and
+.BR --xml .
+If any other option is given the
+.B --query
+option is needed as well. If a query has no value, or fails, the value is
+printed as
+.IR unavailable .
+.SH OPTIONS
+.IP "-a, --api \fIVERSION\fR"
+Use this version of the metadata server API. The default is
+.IR v1 .
+The version can be a separate argument, or be given as
+.BR --api=VERSION .
+.IP "-h, --help"
+Print the options of this instance and exit.
+.IP "-l, --listapis"
+List the API versions of the metadata server and exit.
+.IP "-o, --output \fIFILE\fR"
+Write the output to the file. With
+.B --query
+each value is written as
+.IR "name: value" .
+.IP "-q, --query \fICATEGORY\fR"
+Choose what to query,
+.I project
+or
+.IR instance .
+It is needed for every option that asks for a value.
+.IP "-v, --version"
+Print the version of the tool and exit. This works without a metadata server.
+.IP "-x, --xml"
+Print XML snippets: every value is wrapped in a tag that has the name of the
+option, for example
+.IR "<name>my_instance_name</name>" .
+The values are not escaped.
+.IP "--diskid \fIID\fR"
+Choose the disk that the options of a disk, such as
+.BR --device-name ,
+use. The default is disk 0. The ids are listed by
+.BR --disks .
+.IP "--licenseid \fIID\fR"
+Choose the license that the options of a license use. The default is 0.
+.IP "--netid \fIID\fR"
+Choose the network interface that its options, such as
+.BR --ip ,
+use. The default is 0.
+.IP "--subnetid \fIID\fR"
+Choose an access config of the network interface, other than the first one.
+It needs
+.BR --netid .
+.IP "--identity \fIAUDIENCE\fR"
+Set the audience of the identity token and print the token. This option is
+there if the instance has a service account.
+.IP "--identity-format \fIFORMAT\fR"
+Set the format of the identity token:
+.I standard
+(the default, the least information) or
+.IR full .
+.IP "--identity-licenses \fIVALUE\fR"
+Set if the license codes are in the token,
+.I TRUE
+or
+.I FALSE
+(the default). It has an effect with the
+.I full
+format.
+.SH EXAMPLES
+.nf
+gcemetadata --query project --project-id
+.fi
+.P
+Prints the name of the project that the instance is in.
+.P
+.nf
+gcemetadata --query instance --netid 0 --external-ip
+.fi
+.P
+Prints the external IPv4 address of the instance.
+.P
+.nf
+gcemetadata --query instance --identity https://example.com
+.fi
+.P
+Prints an identity token for the audience https://example.com.
+.SH EXIT STATUS
+.B 0
+if the command ran, even if some values are
+.IR unavailable .
+.B 1
+if the metadata server cannot be reached, an option or a value is not valid,
+or a file cannot be written.
+.SH CAVEATS
+Errors, and the options with the usage text that follow a mistake, are written
+to standard error. The older tool wrote the usage text and
+.I The use of --query is required.
+to standard output.
+.P
+When everything is requested, the identity entry is a token for the audience
+.IR None ,
+because no audience is known. The token of the default service account is
+printed too, which gives access to Google APIs. Take care when the output is
+logged.
+.P
+Some names are used in more than one place:
+.B --id
+is the instance and a license,
+.B --type
+is a disk and an access config. If a number was given, the name is looked up
+there first. A disk is looked at before a network interface, so
+.B --type
+prints the type of the disk, also with
+.BR --netid .
+When all entries are requested, the same rules apply.
+.P
+The older tool stopped with an error trace in some cases. This one prints
+.I Error:
+and the message, prints
+.I unavailable
+for the value and goes on. That happens with a name that the category does not
+have, a subnet that does not exist, and a file that cannot be opened, which is
+reported as
+.IR "Unable to open file ... for writing" .
+Numbers with more than one digit work.
+.P
+Each request waits up to five seconds. The older tool waited twenty.
+.SH SEE ALSO
+.BR cloud-metadata (1)
+.SH AUTHOR
+Robert Schweikert (rjschwei@suse.com), the cloud-metadata authors.
