@@ -188,13 +188,14 @@ zypper install python311-cloud-metadata  # or the Python package
 ## Command line
 
 ```
-cloud-metadata get <key> [--provider P] [--timeout N]
+cloud-metadata get <key> [--api-version V] [--format F] [--provider P] [--timeout N]
 cloud-metadata provider [--timeout N]
-cloud-metadata keys [--provider P] [--timeout N]
-cloud-metadata query '<jmespath>' [--document NAME] [--provider P] [--timeout N]
-cloud-metadata raw [--document NAME] [--provider P] [--timeout N]
-cloud-metadata fetch <path> [--provider P] [--timeout N]
-cloud-metadata identity <name> [--param KEY=VALUE]... [--provider P] [--timeout N]
+cloud-metadata keys [--format F] [--provider P] [--timeout N]
+cloud-metadata query '<jmespath>' [--document NAME] [--api-version V] [--format F] [--provider P] [--timeout N]
+cloud-metadata raw [--document NAME] [--api-version V] [--format F] [--provider P] [--timeout N]
+cloud-metadata fetch <path> [--format F] [--provider P] [--timeout N]
+cloud-metadata identity <name> [--param KEY=VALUE]... [--api-version V] [--format F] [--provider P] [--timeout N]
+cloud-metadata versions [--format F] [--provider P] [--timeout N]
 cloud-metadata --version
 ```
 
@@ -205,12 +206,49 @@ cloud-metadata --version
   prints the document unchanged.
 - `fetch` requests one path of the metadata service, see below.
 - `identity` requests a signed proof of identity, see below.
+- `versions` prints the API versions that the metadata service lists.
+- `--api-version` picks the API version of the metadata service, see below.
+- `--format` picks the output format, see below.
 - `--provider` skips detection. `--timeout` is in seconds (default 2).
 - `--version` prints the version, for example `cloud-metadata 1.1.0`. The
   Python and Go tools report the same version for the same release.
 
 Strings are printed as they are. Other values from `query` and `raw` are
 printed as JSON. Messages go to stderr.
+
+### API version
+
+Google, AWS and Azure have versioned metadata services, and `--api-version`
+chooses the version that `get`, `query`, `raw` and `identity` use. The default
+is `v1` on Google, `latest` on AWS and `2025-04-07` on Azure. `versions` asks
+the service which versions it lists (some services leave out their newest).
+
+```
+cloud-metadata versions --provider google
+cloud-metadata get project-id --provider google --api-version beta
+```
+
+A version can have only letters, digits, `.`, `_` and `-`, so it cannot change
+the path. The service rejects a version that it does not know. A version on a
+provider with no API versions (Oracle, Alibaba) is a usage error (exit 2), and
+`versions` there is "key not available" (exit 3). On Azure an old version has
+fewer fields, so some keys can be unavailable with it. `fetch` takes a full
+path, so it has no `--api-version`.
+
+### Format
+
+`--format` is `text` (the default), `json` or `xml`.
+
+| Format | `get`, `fetch`, `identity` | `keys`, `versions` |
+|---|---|---|
+| `text` | the bare value | one value per line |
+| `json` | `{"name": "value"}`, indented by two spaces | an array of strings |
+| `xml` | `<name>value</name>`, with `&`, `<` and `>` escaped | one `<key>` or `<version>` element per line |
+
+The name is the key for `get`, the identity name for `identity` and `value` for
+`fetch`. XML has no root element. `query` and `raw` take `text` and `json`:
+`text` prints a string as it is, and `json` prints every value as JSON,
+so a string is quoted.
 
 ### Fetch
 
@@ -265,6 +303,8 @@ cm.get("region", provider="google", timeout=5)
 cm.query("compute.tags")              # JMESPath against the primary document
 cm.raw()                              # the primary document, unevaluated
 cm.keys()                             # standard keys the provider supports
+cm.get("project-id", provider="google", api_version="beta")
+cm.api_versions()                     # versions the service lists
 cm.fetch("/computeMetadata/v1/instance/disks/")  # one path of the service, uncached
 cm.identity("token", params={"audience": "https://example.com"})  # a JWT on Google
 cm.identities()                       # identity names the provider offers
@@ -279,9 +319,16 @@ Errors derive from `cloud_metadata.CloudMetadataError`:
 - `MetadataUnavailable`
 - `DocumentNotFound`, also a `KeyError`: `query` or `raw` got an unknown document
 - `InvalidExpression`, also a `ValueError`: `query` got an invalid expression
+- `InvalidApiVersion`, also a `ValueError`: an `api_version` that is not valid,
+  or one for a provider with no API versions
 - `InvalidPath`, also a `ValueError`: `fetch` got a path that is not valid
 - `InvalidIdentityRequest`, also a `ValueError`: `identity` got an unknown name
   or an unknown, missing or invalid parameter
+
+`cloud_metadata.formatting` has `render(pairs, fmt, prefix=False)` and
+`render_list(values, fmt, name="item")`, the code behind `--format`. Tools that
+wrap cloud-metadata can use it to print their own names and values, for example
+`render(pairs, "text", prefix=True)` for `name: value` lines.
 
 ## Standard keys
 

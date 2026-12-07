@@ -83,6 +83,17 @@ type fileIdentity struct {
 	Params []fileIdentityParam `json:"params"`
 }
 
+type fileVersionList struct {
+	Path   *string `json:"path"`
+	Format *string `json:"format"`
+	Field  *string `json:"field"`
+}
+
+type fileAPIVersion struct {
+	Default  *string          `json:"default"`
+	Versions *fileVersionList `json:"versions"`
+}
+
 type fileSpec struct {
 	Name           *string            `json:"name"`
 	Notes          []string           `json:"notes"`
@@ -94,6 +105,7 @@ type fileSpec struct {
 	Documents      []fileDocument     `json:"documents"`
 	Keys           map[string]fileKey `json:"keys"`
 	Identities     []fileIdentity     `json:"identities"`
+	APIVersion     *fileAPIVersion    `json:"api_version"`
 }
 
 // Builtins returns the built-in providers in registry (and detection) order.
@@ -225,7 +237,31 @@ func (f fileSpec) convert(source string) (*Spec, error) {
 		seenIdentity[converted.Name] = true
 		s.Identities = append(s.Identities, converted)
 	}
+	if f.APIVersion != nil {
+		if s.APIVersion, err = f.APIVersion.convert("api_version"); err != nil {
+			return fail(err)
+		}
+	}
 	return s, nil
+}
+
+func (a fileAPIVersion) convert(where string) (*APIVersion, error) {
+	def, err := required(a.Default, where+".default")
+	if err != nil {
+		return nil, err
+	}
+	if a.Versions == nil {
+		return nil, fmt.Errorf("%s.versions: missing field", where)
+	}
+	path, err := required(a.Versions.Path, where+".versions.path")
+	if err != nil {
+		return nil, err
+	}
+	format := ListLines
+	if a.Versions.Format != nil {
+		format = *a.Versions.Format
+	}
+	return &APIVersion{Default: def, Versions: VersionList{Path: path, Format: format, Field: a.Versions.Field}}, nil
 }
 
 func (i fileIdentity) convert(where string) (Identity, error) {

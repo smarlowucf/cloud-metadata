@@ -113,6 +113,13 @@ def read(provider: str, document: str) -> str:
     return (FIXTURES / provider / DOCUMENTS[provider][document]).read_text()
 
 
+def versioned(spec, path: str, version: str | None = None) -> str:
+    """Put an API version (by default the provider's) into a path."""
+    if spec.api_version is None:
+        return path
+    return path.replace("{api_version}", version or spec.api_version.default)
+
+
 def provider_routes(
     name: str, base: int = 0, *, auth_reply: str = "fake-token", v2_only: bool = True
 ) -> list[dict]:
@@ -126,7 +133,7 @@ def provider_routes(
             route(spec.auth.method, _http.join_url(url, spec.auth.path), ok(auth_reply))
         )
     for doc_name, doc in spec.documents.items():
-        path = doc.path
+        path = versioned(spec, doc.path)
         for param, target in doc.params.items():
             path = path.replace("{" + param + "}", read(name, target).strip())
         routes.append(
@@ -323,6 +330,25 @@ OFFLINE = [
     "fetch --param a=b /a", "fetch -- /a --provider google", "fetch /a -- --provider google",
     "fetch /a --provider oracle", "fetch /\u00e9 --provider google", "fetch /a\tb --provider google",
     "fetch -1 --provider google", "fetch /a --prov nope",
+    "versions -h", "versions --help", "versions --provider nope", "versions --provider oracle",
+    "versions --provider alibaba", "versions --provider google --api-version v1",
+    "versions --provider google --format yaml", "versions extra --provider google",
+    "get instance-id --provider oracle --api-version v1", "get instance-id --provider alibaba --api-version v1",
+    "get instance-id --provider google --api-version a/b", "get instance-id --provider google --api-version ''",
+    "get instance-id --provider google --api-version=", "get instance-id --provider google --api-version",
+    "get instance-id --provider google --api-version a?b", "get instance-id --provider google --api-version 'a b'",
+    "get instance-id --provider google --api-version ../x", "get instance-id --provider google --api-version a%41",
+    "get instance-id --provider google --api-version -1", "get x --api-version v1 --provider nope",
+    "get --api v1 x --provider nope", "query id --api-version a/b --provider google",
+    "raw --api-version a/b --provider google", "identity token --api-version a/b --provider google --param audience=a",
+    "identity token --api-version v1 --provider oracle", "fetch /a --api-version v1",
+    "keys --api-version v1 --provider google", "provider --api-version v1", "provider --format json",
+    "get zone --format yaml", "get zone --format", "get zone --format ''", "get zone --format TEXT",
+    "get zone --format=xml --provider nope", "get zone --for json --provider nope",
+    "query x --format xml", "query x --format yaml", "raw --format xml", "raw --format ''",
+    "keys --format xml --provider google", "keys --format json --provider google",
+    "keys --format text --provider alibaba", "keys --format xml --provider oracle",
+    "fetch /a --format yaml", "identity token --format yaml", "versions --format xml --provider nope",
 ]  # fmt: skip
 
 WIDTHS = [(["-h"], [60, 40, 25, 11]), (["get", "-h"], [60, 40, 25]),
@@ -332,6 +358,7 @@ WIDTHS = [(["-h"], [60, 40, 25, 11]), (["get", "-h"], [60, 40, 25]),
           (["identity", "-h"], [100, 60, 40, 30, 20]), (["identity"], [100, 60, 40]),
           (["identity", "token", "--param"], [60, 30]),
           (["fetch", "-h"], [100, 60, 40, 30, 20]), (["fetch"], [100, 60, 40]),
+          (["versions", "-h"], [100, 60, 40, 30]), (["get", "--format", "x"], [60, 30]),
           (["--bogus"], [30, 20]), (["frobnicate"], [60, 30]), ([], [40])]  # fmt: skip
 
 
@@ -478,7 +505,9 @@ def variant_cases() -> None:
         run(["get", "ipv6", "--provider", name], scenario_name=fallback)
 
     google = registry.get_spec("google")
-    doc = _http.join_url(google.base_urls[0], google.documents["instance"].path)
+    doc = _http.join_url(
+        google.base_urls[0], versioned(google, google.documents["instance"].path)
+    )
     for label, outcome in (
         ("404", ok("", 404)),
         ("500", ok("", 500)),
@@ -551,7 +580,7 @@ def variant_cases() -> None:
 def identity_url(provider: str, name: str, query: str, base: int = 0) -> str:
     """The URL of an identity request, built from the provider data."""
     spec = registry.get_spec(provider)
-    path = spec.identities[name].path
+    path = versioned(spec, spec.identities[name].path)
     if query:
         path += ("&" if "?" in path else "?") + query
     return _http.join_url(spec.base_urls[base], path)
@@ -785,6 +814,306 @@ def fetch_cases() -> None:
     )
 
 
+def api_version_cases() -> None:
+    """API versions: the version in paths, the listings and the failures."""
+    host = registry.get_spec("google").base_urls[0]
+    amazon = registry.get_spec("amazon")
+    aws = amazon.base_urls[0]
+    azure = registry.get_spec("microsoft").base_urls[0]
+    token = route("PUT", _http.join_url(aws, amazon.auth.path), ok("fake-token"))
+    header = amazon.auth.apply_header
+
+    def google_url(path: str) -> str:
+        return _http.join_url(host, path)
+
+    identity_query = "audience=a&format=standard&licenses=FALSE"
+    name = scenario(
+        "version-google",
+        [
+            route(
+                "GET",
+                google_url("/computeMetadata/beta/project/?recursive=true"),
+                ok('{"projectId": "beta-project"}'),
+            ),
+            route(
+                "GET",
+                google_url("/computeMetadata/beta/instance/?recursive=true"),
+                ok('{"id": 5, "name": "n"}'),
+            ),
+            route(
+                "GET",
+                google_url(
+                    f"/computeMetadata/beta/instance/service-accounts/default/identity?{identity_query}"
+                ),
+                ok("beta.jwt"),
+            ),
+            route("GET", google_url("/computeMetadata"), ok("v1/\n beta/\n\n")),
+        ],
+    )
+    for args in (
+        ["get", "project-id", "--api-version", "beta"],
+        ["get", "project-id"],
+        ["get", "instance-id", "--api-version=beta"],
+        ["query", "name", "--api-version", "beta"],
+        ["raw", "--api-version", "beta"],
+        ["identity", "token", "--api-version", "beta", "--param", "audience=a"],
+        ["get", "project-id", "--api-version", "v1"],
+        ["get", "project-id", "--api-version", "BETA"],
+        ["versions"],
+        ["versions", "--format", "json"],
+        ["versions", "--format", "xml"],
+    ):
+        run([*args, "--provider", "google"], scenario_name=name)
+
+    name = scenario(
+        "version-amazon",
+        [
+            token,
+            route(
+                "GET",
+                _http.join_url(aws, "/2021-07-15/meta-data/hostname"),
+                ok("host-1\n"),
+                require=header,
+            ),
+            route(
+                "GET",
+                _http.join_url(aws, "/2021-07-15/dynamic/instance-identity/pkcs7"),
+                ok("MII"),
+                require=header,
+            ),
+            route(
+                "GET",
+                _http.join_url(aws, "/"),
+                ok("1.0\n2021-07-15\nlatest\n"),
+                require=header,
+            ),
+        ],
+    )
+    run(
+        ["get", "hostname", "--provider", "amazon", "--api-version", "2021-07-15"],
+        scenario_name=name,
+    )
+    run(
+        ["identity", "pkcs7", "--provider", "amazon", "--api-version", "2021-07-15"],
+        scenario_name=name,
+    )
+    run(["versions", "--provider", "amazon"], scenario_name=name)
+
+    listing = _http.join_url(azure, "/metadata/versions")
+    body = '{"apiVersions": ["2017-03-01", "2021-02-01", "2025-04-07"]}'
+    name = scenario(
+        "version-microsoft",
+        [
+            route(
+                "GET",
+                _http.join_url(azure, "/metadata/instance?api-version=2021-02-01"),
+                ok('{"compute": {"vmId": "vm-1", "name": "old"}}'),
+            ),
+            route(
+                "GET",
+                _http.join_url(
+                    azure,
+                    "/metadata/attested/document?api-version=2020-09-01&nonce=1234567890",
+                ),
+                ok('{"signature": "MII"}'),
+            ),
+            route("GET", listing, ok(body)),
+        ],
+    )
+    run(
+        [
+            "query",
+            "compute.vmId",
+            "--provider",
+            "microsoft",
+            "--api-version",
+            "2021-02-01",
+        ],
+        scenario_name=name,
+    )
+    run(
+        [
+            "identity",
+            "attested",
+            "--provider",
+            "microsoft",
+            "--api-version",
+            "2020-09-01",
+            "--param",
+            "nonce=1234567890",
+        ],
+        scenario_name=name,
+    )
+    run(["versions", "--provider", "microsoft"], scenario_name=name)
+    run(["versions", "--provider", "microsoft", "--format", "json"], scenario_name=name)
+
+    for label, outcome in (
+        ("404", ok("", 404)),
+        ("500", ok("", 500)),
+        ("badjson", ok("<html>")),
+        ("nofield", ok('{"other": []}')),
+        ("notlist", ok('{"apiVersions": "x"}')),
+        ("notstrings", ok('{"apiVersions": [1, 2]}')),
+        ("array", ok("[]")),
+        ("empty", ok('{"apiVersions": []}')),
+        ("down", {"error": "unreachable"}),
+        ("timeout", {"error": "timeout"}),
+    ):
+        name = scenario(f"version-microsoft-{label}", [route("GET", listing, outcome)])
+        run(["versions", "--provider", "microsoft"], scenario_name=name)
+    name = scenario(
+        "version-microsoft-empty", [route("GET", listing, ok('{"apiVersions": []}'))]
+    )
+    run(["versions", "--provider", "microsoft", "--format", "json"], scenario_name=name)
+    run(["versions", "--provider", "microsoft", "--format", "xml"], scenario_name=name)
+    google_listing = google_url("/computeMetadata")
+    for label, outcome in (
+        ("404", ok("", 404)),
+        ("blank", ok(" \n/\n")),
+        ("slashes", ok("v1/\r\n beta /\n")),
+    ):
+        name = scenario(
+            f"version-google-{label}", [route("GET", google_listing, outcome)]
+        )
+        run(["versions", "--provider", "google"], scenario_name=name)
+    name = scenario("version-google-blank", [route("GET", google_listing, ok(""))])
+    run(["versions", "--provider", "google", "--format", "json"], scenario_name=name)
+    # Detection picks the provider, and the version is still used.
+    probe = registry.get_spec("google").probes[0].path
+    run(
+        ["get", "project-id", "--api-version", "beta"],
+        scenario_name=scenario(
+            "version-detected",
+            [
+                route("GET", google_url(probe), ok("probe")),
+                route(
+                    "GET",
+                    google_url("/computeMetadata/beta/project/?recursive=true"),
+                    ok('{"projectId": "p"}'),
+                ),
+            ],
+        ),
+        dmi={"product_name": "Google Compute Engine\n"},
+    )
+
+
+def format_cases() -> None:
+    """The output formats of every command."""
+    tricky = '{"id": 7, "name": "a&b <c> \\"q\\" \\u00e9 \\n x", "hostname": "h&<>", "tags": ["a", "b"]}'
+    host = registry.get_spec("google").base_urls[0]
+    instance = _http.join_url(host, "/computeMetadata/v1/instance/?recursive=true")
+    name = scenario(
+        "format-google",
+        [
+            *provider_routes("google"),
+            route(
+                "GET",
+                _http.join_url(host, "/computeMetadata/v1/instance/disks/"),
+                ok("0/\n1/&\n"),
+            ),
+            route(
+                "GET",
+                _http.join_url(host, "/computeMetadata/v1/instance/?alt=text"),
+                ok(""),
+            ),
+        ],
+    )
+    tricky_name = scenario("format-tricky", [route("GET", instance, ok(tricky))])
+    for fmt in ("text", "json", "xml"):
+        run(
+            ["get", "zone", "--provider", "google", "--format", fmt], scenario_name=name
+        )
+        run(
+            ["get", "project-id", "--provider", "google", "--format", fmt],
+            scenario_name=name,
+        )
+        run(["keys", "--provider", "google", "--format", fmt])
+        run(["keys", "--provider", "amazon", "--format", fmt])
+        for path in (
+            "/computeMetadata/v1/instance/disks/",
+            "/computeMetadata/v1/instance/?alt=text",
+        ):
+            run(
+                ["fetch", path, "--provider", "google", "--format", fmt],
+                scenario_name=name,
+            )
+        run(
+            ["get", "hostname", "--provider", "google", "--format", fmt],
+            scenario_name=tricky_name,
+        )
+        run(
+            [
+                "fetch",
+                "/computeMetadata/v1/instance/?recursive=true",
+                "--provider",
+                "google",
+                "--format",
+                fmt,
+            ],
+            scenario_name=tricky_name,
+        )
+    for fmt in ("text", "json"):
+        for expression in ("id", "name", "tags", "@", "missing", "to_string(id)"):
+            run(
+                ["query", expression, "--provider", "google", "--format", fmt],
+                scenario_name=tricky_name,
+            )
+        run(["raw", "--provider", "google", "--format", fmt], scenario_name=tricky_name)
+        run(
+            ["raw", "--provider", "google", "--format", fmt, "--document", "project"],
+            scenario_name=name,
+        )
+    amazon = registry.get_spec("amazon")
+    base = amazon.base_urls[0]
+    header = amazon.auth.apply_header
+    name = scenario(
+        "format-amazon",
+        [
+            route("PUT", _http.join_url(base, amazon.auth.path), ok("fake-token")),
+            route(
+                "GET",
+                identity_url("amazon", "pkcs7", ""),
+                ok("MII+/=\n"),
+                require=header,
+            ),
+            route(
+                "GET",
+                _http.join_url(base, "/latest/meta-data/hostname"),
+                ok("h-1"),
+                require=header,
+            ),
+        ],
+    )
+    for fmt in ("text", "json", "xml"):
+        run(
+            ["identity", "pkcs7", "--provider", "amazon", "--format", fmt],
+            scenario_name=name,
+        )
+    for fmt in ("text", "json"):
+        run(
+            ["raw", "--provider", "amazon", "--document", "hostname", "--format", fmt],
+            scenario_name=name,
+        )
+        run(
+            [
+                "query",
+                "@",
+                "--provider",
+                "amazon",
+                "--document",
+                "hostname",
+                "--format",
+                fmt,
+            ],
+            scenario_name=name,
+        )
+    # A failure is reported the same way with every format.
+    for fmt in ("json", "xml"):
+        run(["get", "zone", "--provider", "google", "--format", fmt], scenario_name="")
+        run(["get", "nokey", "--provider", "google", "--format", fmt])
+        run(["identity", "token", "--provider", "google", "--format", fmt])
+
+
 def detection_cases() -> None:
     """Detection from DMI, from probes, and from the override."""
     both = scenario("all-providers", [r for n in DOCUMENTS for r in provider_routes(n)])
@@ -845,6 +1174,8 @@ def build() -> str:
     variant_cases()
     identity_cases()
     fetch_cases()
+    api_version_cases()
+    format_cases()
     detection_cases()
     corpus = {
         # argparse lays out usage and help differently from one minor version to

@@ -239,7 +239,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: the following arguments are required: key\n",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\ncloud-metadata get: error: the following arguments are required: key\n",
 "stdout": ""
 },
 {
@@ -251,7 +251,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME]\n                            expression\ncloud-metadata query: error: the following arguments are required: expression\n",
+"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME] [--api-version V]\n                            [--format FORMAT]\n                            expression\ncloud-metadata query: error: the following arguments are required: expression\n",
 "stdout": ""
 },
 {
@@ -263,7 +263,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'fetch', 'identity')\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'fetch', 'identity', 'versions')\n",
 "stdout": ""
 },
 {
@@ -275,7 +275,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: '' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'fetch', 'identity')\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: '' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'fetch', 'identity', 'versions')\n",
 "stdout": ""
 },
 {
@@ -306,7 +306,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got 'abc'\n",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got 'abc'\n",
 "stdout": ""
 },
 {
@@ -321,7 +321,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got '0'\n",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got '0'\n",
 "stdout": ""
 },
 {
@@ -336,7 +336,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got '-1'\n",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got '-1'\n",
 "stdout": ""
 },
 {
@@ -351,7 +351,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got 'nan'\n",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got 'nan'\n",
 "stdout": ""
 },
 {
@@ -364,7 +364,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: argument --timeout: expected one argument\n",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\ncloud-metadata get: error: argument --timeout: expected one argument\n",
 "stdout": ""
 },
 {
@@ -380,7 +380,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: argument --timeout: expected one argument\n",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\ncloud-metadata get: error: argument --timeout: expected one argument\n",
 "stdout": ""
 },
 {
@@ -449,7 +449,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata raw [-h] [--timeout N] [--provider P] [--document NAME]\ncloud-metadata raw: error: argument --document: expected one argument\n",
+"stderr": "usage: cloud-metadata raw [-h] [--timeout N] [--provider P] [--document NAME]\n                          [--api-version V] [--format FORMAT]\ncloud-metadata raw: error: argument --document: expected one argument\n",
 "stdout": ""
 },
 {
@@ -647,7 +647,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n    fetch     request one path of the metadata service and print the answer\n    identity  request a signed proof of identity, such as a token\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n    fetch     request one path of the metadata service and print the answer\n    identity  request a signed proof of identity, such as a token\n    versions  print the API versions that the metadata service lists\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
 },
 {
 "args": [
@@ -659,7 +659,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n    fetch     request one path of the metadata service and print the answer\n    identity  request a signed proof of identity, such as a token\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n    fetch     request one path of the metadata service and print the answer\n    identity  request a signed proof of identity, such as a token\n    versions  print the API versions that the metadata service lists\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
 },
 {
 "args": [
@@ -671,7 +671,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n    fetch     request one path of the metadata service and print the answer\n    identity  request a signed proof of identity, such as a token\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider supports\n    query     evaluate a JMESPath expression against a metadata document\n    raw       print a metadata document without evaluating anything\n    fetch     request one path of the metadata service and print the answer\n    identity  request a signed proof of identity, such as a token\n    versions  print the API versions that the metadata service lists\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
 },
 {
 "args": [
@@ -684,7 +684,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\n\nprint the value of a standard key, for example private-ipv4\n\npositional arguments:\n  key           standard key, see the keys command\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default: 2)\n  --provider P  provider name, instead of detecting it (default: detect)\n"
+"stdout": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\n\nprint the value of a standard key, for example private-ipv4\n\npositional arguments:\n  key              standard key, see the keys command\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --api-version V  API version of the metadata service (default: the\n                   provider's)\n  --format FORMAT  output format: text, json or xml (default: text)\n"
 },
 {
 "args": [
@@ -697,7 +697,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\n\nprint the value of a standard key, for example private-ipv4\n\npositional arguments:\n  key           standard key, see the keys command\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default: 2)\n  --provider P  provider name, instead of detecting it (default: detect)\n"
+"stdout": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\n\nprint the value of a standard key, for example private-ipv4\n\npositional arguments:\n  key              standard key, see the keys command\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --api-version V  API version of the metadata service (default: the\n                   provider's)\n  --format FORMAT  output format: text, json or xml (default: text)\n"
 },
 {
 "args": [
@@ -723,7 +723,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata keys [-h] [--timeout N] [--provider P]\n\nprint the standard keys the provider supports\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default: 2)\n  --provider P  provider name, instead of detecting it (default: detect)\n"
+"stdout": "usage: cloud-metadata keys [-h] [--timeout N] [--provider P] [--format FORMAT]\n\nprint the standard keys the provider supports\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --format FORMAT  output format: text, json or xml (default: text)\n"
 },
 {
 "args": [
@@ -736,7 +736,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME]\n                            expression\n\nevaluate a JMESPath expression against a metadata document\n\npositional arguments:\n  expression       JMESPath expression\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --document NAME  document to use (default: the provider's primary document)\n"
+"stdout": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME] [--api-version V]\n                            [--format FORMAT]\n                            expression\n\nevaluate a JMESPath expression against a metadata document\n\npositional arguments:\n  expression       JMESPath expression\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --document NAME  document to use (default: the provider's primary document)\n  --api-version V  API version of the metadata service (default: the\n                   provider's)\n  --format FORMAT  output format: text or json (default: text)\n"
 },
 {
 "args": [
@@ -749,7 +749,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata raw [-h] [--timeout N] [--provider P] [--document NAME]\n\nprint a metadata document without evaluating anything\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --document NAME  document to use (default: the provider's primary document)\n"
+"stdout": "usage: cloud-metadata raw [-h] [--timeout N] [--provider P] [--document NAME]\n                          [--api-version V] [--format FORMAT]\n\nprint a metadata document without evaluating anything\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --document NAME  document to use (default: the provider's primary document)\n  --api-version V  API version of the metadata service (default: the\n                   provider's)\n  --format FORMAT  output format: text or json (default: text)\n"
 },
 {
 "args": [
@@ -764,7 +764,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME]\n                            expression\n\nevaluate a JMESPath expression against a metadata document\n\npositional arguments:\n  expression       JMESPath expression\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --document NAME  document to use (default: the provider's primary document)\n"
+"stdout": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME] [--api-version V]\n                            [--format FORMAT]\n                            expression\n\nevaluate a JMESPath expression against a metadata document\n\npositional arguments:\n  expression       JMESPath expression\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --document NAME  document to use (default: the provider's primary document)\n  --api-version V  API version of the metadata service (default: the\n                   provider's)\n  --format FORMAT  output format: text or json (default: text)\n"
 },
 {
 "args": [
@@ -778,7 +778,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\n\nprint the value of a standard key, for example private-ipv4\n\npositional arguments:\n  key           standard key, see the keys command\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default: 2)\n  --provider P  provider name, instead of detecting it (default: detect)\n"
+"stdout": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\n\nprint the value of a standard key, for example private-ipv4\n\npositional arguments:\n  key              standard key, see the keys command\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --api-version V  API version of the metadata service (default: the\n                   provider's)\n  --format FORMAT  output format: text, json or xml (default: text)\n"
 },
 {
 "args": [
@@ -866,7 +866,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME]\n                            expression\ncloud-metadata query: error: argument --document: expected one argument\n",
+"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME] [--api-version V]\n                            [--format FORMAT]\n                            expression\ncloud-metadata query: error: argument --document: expected one argument\n",
 "stdout": ""
 },
 {
@@ -880,7 +880,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME]\n                            expression\ncloud-metadata query: error: the following arguments are required: expression\n",
+"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME] [--api-version V]\n                            [--format FORMAT]\n                            expression\ncloud-metadata query: error: the following arguments are required: expression\n",
 "stdout": ""
 },
 {
@@ -931,7 +931,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got '0x10'\n",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got '0x10'\n",
 "stdout": ""
 },
 {
@@ -996,7 +996,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got '-5'\n",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\ncloud-metadata get: error: argument --timeout: expected a number of seconds greater than 0, got '-5'\n",
 "stdout": ""
 },
 {
@@ -1082,7 +1082,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME]\n                            expression\ncloud-metadata query: error: argument --document: expected one argument\n",
+"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME] [--api-version V]\n                            [--format FORMAT]\n                            expression\ncloud-metadata query: error: argument --document: expected one argument\n",
 "stdout": ""
 },
 {
@@ -1095,7 +1095,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata keys [-h] [--timeout N] [--provider P]\ncloud-metadata keys: error: argument --timeout: expected a number of seconds greater than 0, got ''\n",
+"stderr": "usage: cloud-metadata keys [-h] [--timeout N] [--provider P] [--format FORMAT]\ncloud-metadata keys: error: argument --timeout: expected a number of seconds greater than 0, got ''\n",
 "stdout": ""
 },
 {
@@ -1140,7 +1140,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\n\nrequest a signed proof of identity, such as a token\n\npositional arguments:\n  name               identity to request, for example token\n\noptions:\n  -h, --help         show this help message and exit\n  --timeout N        seconds to wait for each request (default: 2)\n  --provider P       provider name, instead of detecting it (default: detect)\n  --param KEY=VALUE  request parameter, can be repeated\n"
+"stdout": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE] [--api-version V]\n                               [--format FORMAT]\n                               name\n\nrequest a signed proof of identity, such as a token\n\npositional arguments:\n  name               identity to request, for example token\n\noptions:\n  -h, --help         show this help message and exit\n  --timeout N        seconds to wait for each request (default: 2)\n  --provider P       provider name, instead of detecting it (default: detect)\n  --param KEY=VALUE  request parameter, can be repeated\n  --api-version V    API version of the metadata service (default: the\n                     provider's)\n  --format FORMAT    output format: text, json or xml (default: text)\n"
 },
 {
 "args": [
@@ -1153,7 +1153,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\n\nrequest a signed proof of identity, such as a token\n\npositional arguments:\n  name               identity to request, for example token\n\noptions:\n  -h, --help         show this help message and exit\n  --timeout N        seconds to wait for each request (default: 2)\n  --provider P       provider name, instead of detecting it (default: detect)\n  --param KEY=VALUE  request parameter, can be repeated\n"
+"stdout": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE] [--api-version V]\n                               [--format FORMAT]\n                               name\n\nrequest a signed proof of identity, such as a token\n\npositional arguments:\n  name               identity to request, for example token\n\noptions:\n  -h, --help         show this help message and exit\n  --timeout N        seconds to wait for each request (default: 2)\n  --provider P       provider name, instead of detecting it (default: detect)\n  --param KEY=VALUE  request parameter, can be repeated\n  --api-version V    API version of the metadata service (default: the\n                     provider's)\n  --format FORMAT    output format: text, json or xml (default: text)\n"
 },
 {
 "args": [
@@ -1164,7 +1164,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: the following arguments are required: name\n",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE] [--api-version V]\n                               [--format FORMAT]\n                               name\ncloud-metadata identity: error: the following arguments are required: name\n",
 "stdout": ""
 },
 {
@@ -1178,7 +1178,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: the following arguments are required: name\n",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE] [--api-version V]\n                               [--format FORMAT]\n                               name\ncloud-metadata identity: error: the following arguments are required: name\n",
 "stdout": ""
 },
 {
@@ -1192,7 +1192,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: argument --param: expected one argument\n",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE] [--api-version V]\n                               [--format FORMAT]\n                               name\ncloud-metadata identity: error: argument --param: expected one argument\n",
 "stdout": ""
 },
 {
@@ -1209,7 +1209,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: argument --param: expected KEY=VALUE, got 'audience'\n",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE] [--api-version V]\n                               [--format FORMAT]\n                               name\ncloud-metadata identity: error: argument --param: expected KEY=VALUE, got 'audience'\n",
 "stdout": ""
 },
 {
@@ -1226,7 +1226,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: argument --param: expected KEY=VALUE, got '=x'\n",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE] [--api-version V]\n                               [--format FORMAT]\n                               name\ncloud-metadata identity: error: argument --param: expected KEY=VALUE, got '=x'\n",
 "stdout": ""
 },
 {
@@ -1242,7 +1242,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: argument --param: expected KEY=VALUE, got ''\n",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE] [--api-version V]\n                               [--format FORMAT]\n                               name\ncloud-metadata identity: error: argument --param: expected KEY=VALUE, got ''\n",
 "stdout": ""
 },
 {
@@ -1508,7 +1508,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: the following arguments are required: name\n",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE] [--api-version V]\n                               [--format FORMAT]\n                               name\ncloud-metadata identity: error: the following arguments are required: name\n",
 "stdout": ""
 },
 {
@@ -1611,7 +1611,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: argument --timeout: expected a number of seconds greater than 0, got '0'\n",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE] [--api-version V]\n                               [--format FORMAT]\n                               name\ncloud-metadata identity: error: argument --timeout: expected a number of seconds greater than 0, got '0'\n",
 "stdout": ""
 },
 {
@@ -1688,7 +1688,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P] path\n\nrequest one path of the metadata service and print the answer\n\npositional arguments:\n  path          path to request, starting with /\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default: 2)\n  --provider P  provider name, instead of detecting it (default: detect)\n"
+"stdout": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P]\n                            [--format FORMAT]\n                            path\n\nrequest one path of the metadata service and print the answer\n\npositional arguments:\n  path             path to request, starting with /\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --format FORMAT  output format: text, json or xml (default: text)\n"
 },
 {
 "args": [
@@ -1701,7 +1701,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P] path\n\nrequest one path of the metadata service and print the answer\n\npositional arguments:\n  path          path to request, starting with /\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default: 2)\n  --provider P  provider name, instead of detecting it (default: detect)\n"
+"stdout": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P]\n                            [--format FORMAT]\n                            path\n\nrequest one path of the metadata service and print the answer\n\npositional arguments:\n  path             path to request, starting with /\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --format FORMAT  output format: text, json or xml (default: text)\n"
 },
 {
 "args": [
@@ -1712,7 +1712,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P] path\ncloud-metadata fetch: error: the following arguments are required: path\n",
+"stderr": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P]\n                            [--format FORMAT]\n                            path\ncloud-metadata fetch: error: the following arguments are required: path\n",
 "stdout": ""
 },
 {
@@ -1726,7 +1726,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P] path\ncloud-metadata fetch: error: the following arguments are required: path\n",
+"stderr": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P]\n                            [--format FORMAT]\n                            path\ncloud-metadata fetch: error: the following arguments are required: path\n",
 "stdout": ""
 },
 {
@@ -1819,7 +1819,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P] path\ncloud-metadata fetch: error: argument --timeout: expected a number of seconds greater than 0, got '0'\n",
+"stderr": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P]\n                            [--format FORMAT]\n                            path\ncloud-metadata fetch: error: argument --timeout: expected a number of seconds greater than 0, got '0'\n",
 "stdout": ""
 },
 {
@@ -1961,6 +1961,728 @@
 },
 {
 "args": [
+"versions",
+"-h"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata versions [-h] [--timeout N] [--provider P]\n                               [--format FORMAT]\n\nprint the API versions that the metadata service lists\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --format FORMAT  output format: text, json or xml (default: text)\n"
+},
+{
+"args": [
+"versions",
+"--help"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata versions [-h] [--timeout N] [--provider P]\n                               [--format FORMAT]\n\nprint the API versions that the metadata service lists\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --format FORMAT  output format: text, json or xml (default: text)\n"
+},
+{
+"args": [
+"versions",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "",
+"stderr": "cloud-metadata: error: oracle: the provider has no API versions\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "",
+"stderr": "cloud-metadata: error: alibaba: the provider has no API versions\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"google",
+"--api-version",
+"v1"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --api-version v1\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"google",
+"--format",
+"yaml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata versions [-h] [--timeout N] [--provider P]\n                               [--format FORMAT]\ncloud-metadata versions: error: argument --format: expected text, json or xml, got 'yaml'\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"extra",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: extra\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"oracle",
+"--api-version",
+"v1"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: oracle: the provider has no API versions\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"alibaba",
+"--api-version",
+"v1"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: alibaba: the provider has no API versions\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google",
+"--api-version",
+"a/b"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: invalid API version 'a/b': use only letters, digits, '.', '_' and '-'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google",
+"--api-version",
+""
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: invalid API version '': use only letters, digits, '.', '_' and '-'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google",
+"--api-version="
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: invalid API version '': use only letters, digits, '.', '_' and '-'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google",
+"--api-version"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\ncloud-metadata get: error: argument --api-version: expected one argument\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google",
+"--api-version",
+"a?b"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: invalid API version 'a?b': use only letters, digits, '.', '_' and '-'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google",
+"--api-version",
+"a b"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: invalid API version 'a b': use only letters, digits, '.', '_' and '-'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google",
+"--api-version",
+"../x"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: invalid API version '../x': use only letters, digits, '.', '_' and '-'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google",
+"--api-version",
+"a%41"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: invalid API version 'a%41': use only letters, digits, '.', '_' and '-'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--provider",
+"google",
+"--api-version",
+"-1"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/-1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"x",
+"--api-version",
+"v1",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--api",
+"v1",
+"x",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"id",
+"--api-version",
+"a/b",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: invalid API version 'a/b': use only letters, digits, '.', '_' and '-'\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--api-version",
+"a/b",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: invalid API version 'a/b': use only letters, digits, '.', '_' and '-'\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--api-version",
+"a/b",
+"--provider",
+"google",
+"--param",
+"audience=a"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: invalid API version 'a/b': use only letters, digits, '.', '_' and '-'\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--api-version",
+"v1",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "",
+"stderr": "cloud-metadata: error: oracle: the provider does not offer an identity\n",
+"stdout": ""
+},
+{
+"args": [
+"fetch",
+"/a",
+"--api-version",
+"v1"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --api-version v1\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--api-version",
+"v1",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --api-version v1\n",
+"stdout": ""
+},
+{
+"args": [
+"provider",
+"--api-version",
+"v1"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --api-version v1\n",
+"stdout": ""
+},
+{
+"args": [
+"provider",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: unrecognized arguments: --format json\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--format",
+"yaml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\ncloud-metadata get: error: argument --format: expected text, json or xml, got 'yaml'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--format"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\ncloud-metadata get: error: argument --format: expected one argument\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--format",
+""
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\ncloud-metadata get: error: argument --format: expected text, json or xml, got ''\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--format",
+"TEXT"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N] [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\ncloud-metadata get: error: argument --format: expected text, json or xml, got 'TEXT'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--format=xml",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--for",
+"json",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"x",
+"--format",
+"xml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME] [--api-version V]\n                            [--format FORMAT]\n                            expression\ncloud-metadata query: error: argument --format: expected text or json, got 'xml'\n",
+"stdout": ""
+},
+{
+"args": [
+"query",
+"x",
+"--format",
+"yaml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P]\n                            [--document NAME] [--api-version V]\n                            [--format FORMAT]\n                            expression\ncloud-metadata query: error: argument --format: expected text or json, got 'yaml'\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--format",
+"xml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata raw [-h] [--timeout N] [--provider P] [--document NAME]\n                          [--api-version V] [--format FORMAT]\ncloud-metadata raw: error: argument --format: expected text or json, got 'xml'\n",
+"stdout": ""
+},
+{
+"args": [
+"raw",
+"--format",
+""
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata raw [-h] [--timeout N] [--provider P] [--document NAME]\n                          [--api-version V] [--format FORMAT]\ncloud-metadata raw: error: argument --format: expected text or json, got ''\n",
+"stdout": ""
+},
+{
+"args": [
+"keys",
+"--format",
+"xml",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "<key>instance-id</key>\n<key>instance-type</key>\n<key>region</key>\n<key>zone</key>\n<key>private-ipv4</key>\n<key>private-ipv6</key>\n<key>public-ipv4</key>\n<key>public-ipv6</key>\n<key>ipv6</key>\n<key>hostname</key>\n<key>image-id</key>\n<key>numeric-project-id</key>\n<key>project-id</key>\n"
+},
+{
+"args": [
+"keys",
+"--format",
+"json",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "[\n  \"instance-id\",\n  \"instance-type\",\n  \"region\",\n  \"zone\",\n  \"private-ipv4\",\n  \"private-ipv6\",\n  \"public-ipv4\",\n  \"public-ipv6\",\n  \"ipv6\",\n  \"hostname\",\n  \"image-id\",\n  \"numeric-project-id\",\n  \"project-id\"\n]\n"
+},
+{
+"args": [
+"keys",
+"--format",
+"text",
+"--provider",
+"alibaba"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\npublic-ipv4\nipv6\nhostname\nimage-id\n"
+},
+{
+"args": [
+"keys",
+"--format",
+"xml",
+"--provider",
+"oracle"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "<key>instance-id</key>\n<key>instance-type</key>\n<key>region</key>\n<key>zone</key>\n<key>private-ipv4</key>\n<key>private-ipv6</key>\n<key>ipv6</key>\n<key>hostname</key>\n<key>image-id</key>\n"
+},
+{
+"args": [
+"fetch",
+"/a",
+"--format",
+"yaml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P]\n                            [--format FORMAT]\n                            path\ncloud-metadata fetch: error: argument --format: expected text, json or xml, got 'yaml'\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--format",
+"yaml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P]\n                               [--param KEY=VALUE] [--api-version V]\n                               [--format FORMAT]\n                               name\ncloud-metadata identity: error: argument --format: expected text, json or xml, got 'yaml'\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--format",
+"xml",
+"--provider",
+"nope"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: unknown provider 'nope' (registered: amazon, microsoft, google, oracle, alibaba)\n",
+"stdout": ""
+},
+{
+"args": [
 "-h"
 ],
 "columns": 60,
@@ -1969,7 +2691,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public\ncloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for\n              example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider\n              supports\n    query     evaluate a JMESPath expression against a\n              metadata document\n    raw       print a metadata document without evaluating\n              anything\n    fetch     request one path of the metadata service and\n              print the answer\n    identity  request a signed proof of identity, such as\n              a token\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version] COMMAND ...\n\nPrint instance metadata in the same way on every public\ncloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a standard key, for\n              example private-ipv4\n    provider  print the detected cloud provider\n    keys      print the standard keys the provider\n              supports\n    query     evaluate a JMESPath expression against a\n              metadata document\n    raw       print a metadata document without evaluating\n              anything\n    fetch     request one path of the metadata service and\n              print the answer\n    identity  request a signed proof of identity, such as\n              a token\n    versions  print the API versions that the metadata\n              service lists\n\noptions:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
 },
 {
 "args": [
@@ -1981,7 +2703,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata [-h] [--version]\n                      COMMAND ...\n\nPrint instance metadata in the same\nway on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a\n              standard key, for\n              example private-ipv4\n    provider  print the detected cloud\n              provider\n    keys      print the standard keys\n              the provider supports\n    query     evaluate a JMESPath\n              expression against a\n              metadata document\n    raw       print a metadata\n              document without\n              evaluating anything\n    fetch     request one path of the\n              metadata service and\n              print the answer\n    identity  request a signed proof\n              of identity, such as a\n              token\n\noptions:\n  -h, --help  show this help message\n              and exit\n  --version   show program's version\n              number and exit\n"
+"stdout": "usage: cloud-metadata [-h] [--version]\n                      COMMAND ...\n\nPrint instance metadata in the same\nway on every public cloud.\n\npositional arguments:\n  COMMAND\n    get       print the value of a\n              standard key, for\n              example private-ipv4\n    provider  print the detected cloud\n              provider\n    keys      print the standard keys\n              the provider supports\n    query     evaluate a JMESPath\n              expression against a\n              metadata document\n    raw       print a metadata\n              document without\n              evaluating anything\n    fetch     request one path of the\n              metadata service and\n              print the answer\n    identity  request a signed proof\n              of identity, such as a\n              token\n    versions  print the API versions\n              that the metadata\n              service lists\n\noptions:\n  -h, --help  show this help message\n              and exit\n  --version   show program's version\n              number and exit\n"
 },
 {
 "args": [
@@ -1993,7 +2715,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata\n       [-h] [--version]\n       COMMAND ...\n\nPrint instance metadata\nin the same way on\nevery public cloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the value of\n    a standard key, for\n    example private-\n    ipv4\n    provider\n    print the detected\n    cloud provider\n    keys\n    print the standard\n    keys the provider\n    supports\n    query\n    evaluate a JMESPath\n    expression against\n    a metadata document\n    raw\n    print a metadata\n    document without\n    evaluating anything\n    fetch\n    request one path of\n    the metadata\n    service and print\n    the answer\n    identity\n    request a signed\n    proof of identity,\n    such as a token\n\noptions:\n  -h, --help\n    show this help\n    message and exit\n  --version\n    show program's\n    version number and\n    exit\n"
+"stdout": "usage: cloud-metadata\n       [-h] [--version]\n       COMMAND ...\n\nPrint instance metadata\nin the same way on\nevery public cloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the value of\n    a standard key, for\n    example private-\n    ipv4\n    provider\n    print the detected\n    cloud provider\n    keys\n    print the standard\n    keys the provider\n    supports\n    query\n    evaluate a JMESPath\n    expression against\n    a metadata document\n    raw\n    print a metadata\n    document without\n    evaluating anything\n    fetch\n    request one path of\n    the metadata\n    service and print\n    the answer\n    identity\n    request a signed\n    proof of identity,\n    such as a token\n    versions\n    print the API\n    versions that the\n    metadata service\n    lists\n\noptions:\n  -h, --help\n    show this help\n    message and exit\n  --version\n    show program's\n    version number and\n    exit\n"
 },
 {
 "args": [
@@ -2005,7 +2727,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata\n       [-h]\n       [--version]\n       COMMAND ...\n\nPrint\ninstance\nmetadata in\nthe same\nway on\nevery\npublic\ncloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the\n    value of a\n    standard\n    key, for\n    example\n    private-\n    ipv4\n    provider\n    print the\n    detected\n    cloud\n    provider\n    keys\n    print the\n    standard\n    keys the\n    provider\n    supports\n    query\n    evaluate a\n    JMESPath\n    expression\n    against a\n    metadata\n    document\n    raw\n    print a\n    metadata\n    document\n    without\n    evaluating\n    anything\n    fetch\n    request one\n    path of the\n    metadata\n    service and\n    print the\n    answer\n    identity\n    request a\n    signed\n    proof of\n    identity,\n    such as a\n    token\n\noptions:\n  -h, --help\n    show this\n    help\n    message and\n    exit\n  --version\n    show\n    program's\n    version\n    number and\n    exit\n"
+"stdout": "usage: cloud-metadata\n       [-h]\n       [--version]\n       COMMAND ...\n\nPrint\ninstance\nmetadata in\nthe same\nway on\nevery\npublic\ncloud.\n\npositional arguments:\n  COMMAND\n    get\n    print the\n    value of a\n    standard\n    key, for\n    example\n    private-\n    ipv4\n    provider\n    print the\n    detected\n    cloud\n    provider\n    keys\n    print the\n    standard\n    keys the\n    provider\n    supports\n    query\n    evaluate a\n    JMESPath\n    expression\n    against a\n    metadata\n    document\n    raw\n    print a\n    metadata\n    document\n    without\n    evaluating\n    anything\n    fetch\n    request one\n    path of the\n    metadata\n    service and\n    print the\n    answer\n    identity\n    request a\n    signed\n    proof of\n    identity,\n    such as a\n    token\n    versions\n    print the\n    API\n    versions\n    that the\n    metadata\n    service\n    lists\n\noptions:\n  -h, --help\n    show this\n    help\n    message and\n    exit\n  --version\n    show\n    program's\n    version\n    number and\n    exit\n"
 },
 {
 "args": [
@@ -2018,7 +2740,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata get [-h] [--timeout N]\n                          [--provider P]\n                          key\n\nprint the value of a standard key, for example private-\nipv4\n\npositional arguments:\n  key           standard key, see the keys command\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default:\n                2)\n  --provider P  provider name, instead of detecting it\n                (default: detect)\n"
+"stdout": "usage: cloud-metadata get [-h] [--timeout N]\n                          [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\n\nprint the value of a standard key, for example private-\nipv4\n\npositional arguments:\n  key              standard key, see the keys command\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request\n                   (default: 2)\n  --provider P     provider name, instead of detecting it\n                   (default: detect)\n  --api-version V  API version of the metadata service\n                   (default: the provider's)\n  --format FORMAT  output format: text, json or xml\n                   (default: text)\n"
 },
 {
 "args": [
@@ -2031,7 +2753,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata get [-h]\n                          [--timeout N]\n                          [--provider P]\n                          key\n\nprint the value of a standard key, for\nexample private-ipv4\n\npositional arguments:\n  key           standard key, see the\n                keys command\n\noptions:\n  -h, --help    show this help message\n                and exit\n  --timeout N   seconds to wait for\n                each request (default:\n                2)\n  --provider P  provider name, instead\n                of detecting it\n                (default: detect)\n"
+"stdout": "usage: cloud-metadata get [-h]\n                          [--timeout N]\n                          [--provider P]\n                          [--api-version V]\n                          [--format FORMAT]\n                          key\n\nprint the value of a standard key, for\nexample private-ipv4\n\npositional arguments:\n  key             standard key, see\n                  the keys command\n\noptions:\n  -h, --help      show this help\n                  message and exit\n  --timeout N     seconds to wait for\n                  each request\n                  (default: 2)\n  --provider P    provider name,\n                  instead of detecting\n                  it (default: detect)\n  --api-version V\n                  API version of the\n                  metadata service\n                  (default: the\n                  provider's)\n  --format FORMAT\n                  output format: text,\n                  json or xml\n                  (default: text)\n"
 },
 {
 "args": [
@@ -2044,7 +2766,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata get\n       [-h]\n       [--timeout N]\n       [--provider P]\n       key\n\nprint the value of a\nstandard key, for\nexample private-ipv4\n\npositional arguments:\n  key\n    standard key, see\n    the keys command\n\noptions:\n  -h, --help\n    show this help\n    message and exit\n  --timeout N\n    seconds to wait for\n    each request\n    (default: 2)\n  --provider P\n    provider name,\n    instead of\n    detecting it\n    (default: detect)\n"
+"stdout": "usage: cloud-metadata get\n       [-h]\n       [--timeout N]\n       [--provider P]\n       [--api-version V]\n       [--format FORMAT]\n       key\n\nprint the value of a\nstandard key, for\nexample private-ipv4\n\npositional arguments:\n  key\n    standard key, see\n    the keys command\n\noptions:\n  -h, --help\n    show this help\n    message and exit\n  --timeout N\n    seconds to wait for\n    each request\n    (default: 2)\n  --provider P\n    provider name,\n    instead of\n    detecting it\n    (default: detect)\n  --api-version V\n    API version of the\n    metadata service\n    (default: the\n    provider's)\n  --format FORMAT\n    output format:\n    text, json or xml\n    (default: text)\n"
 },
 {
 "args": [
@@ -2057,7 +2779,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata query [-h] [--timeout N] [--provider P] [--document NAME] expression\n\nevaluate a JMESPath expression against a metadata document\n\npositional arguments:\n  expression       JMESPath expression\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --document NAME  document to use (default: the provider's primary document)\n"
+"stdout": "usage: cloud-metadata query [-h] [--timeout N] [--provider P] [--document NAME] [--api-version V]\n                            [--format FORMAT]\n                            expression\n\nevaluate a JMESPath expression against a metadata document\n\npositional arguments:\n  expression       JMESPath expression\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --document NAME  document to use (default: the provider's primary document)\n  --api-version V  API version of the metadata service (default: the provider's)\n  --format FORMAT  output format: text or json (default: text)\n"
 },
 {
 "args": [
@@ -2070,7 +2792,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata query [-h] [--timeout N]\n                            [--provider P]\n                            [--document NAME]\n                            expression\n\nevaluate a JMESPath expression against a metadata document\n\npositional arguments:\n  expression       JMESPath expression\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request\n                   (default: 2)\n  --provider P     provider name, instead of detecting it\n                   (default: detect)\n  --document NAME  document to use (default: the\n                   provider's primary document)\n"
+"stdout": "usage: cloud-metadata query [-h] [--timeout N]\n                            [--provider P]\n                            [--document NAME]\n                            [--api-version V]\n                            [--format FORMAT]\n                            expression\n\nevaluate a JMESPath expression against a metadata document\n\npositional arguments:\n  expression       JMESPath expression\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request\n                   (default: 2)\n  --provider P     provider name, instead of detecting it\n                   (default: detect)\n  --document NAME  document to use (default: the\n                   provider's primary document)\n  --api-version V  API version of the metadata service\n                   (default: the provider's)\n  --format FORMAT  output format: text or json (default:\n                   text)\n"
 },
 {
 "args": [
@@ -2083,7 +2805,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata query [-h]\n                            [--timeout N]\n                            [--provider P]\n                            [--document NAME]\n                            expression\n\nevaluate a JMESPath expression against\na metadata document\n\npositional arguments:\n  expression      JMESPath expression\n\noptions:\n  -h, --help      show this help\n                  message and exit\n  --timeout N     seconds to wait for\n                  each request\n                  (default: 2)\n  --provider P    provider name,\n                  instead of detecting\n                  it (default: detect)\n  --document NAME\n                  document to use\n                  (default: the\n                  provider's primary\n                  document)\n"
+"stdout": "usage: cloud-metadata query [-h]\n                            [--timeout N]\n                            [--provider P]\n                            [--document NAME]\n                            [--api-version V]\n                            [--format FORMAT]\n                            expression\n\nevaluate a JMESPath expression against\na metadata document\n\npositional arguments:\n  expression      JMESPath expression\n\noptions:\n  -h, --help      show this help\n                  message and exit\n  --timeout N     seconds to wait for\n                  each request\n                  (default: 2)\n  --provider P    provider name,\n                  instead of detecting\n                  it (default: detect)\n  --document NAME\n                  document to use\n                  (default: the\n                  provider's primary\n                  document)\n  --api-version V\n                  API version of the\n                  metadata service\n                  (default: the\n                  provider's)\n  --format FORMAT\n                  output format: text\n                  or json (default:\n                  text)\n"
 },
 {
 "args": [
@@ -2096,7 +2818,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata query\n       [-h] [--timeout N]\n       [--provider P]\n       [--document NAME]\n       expression\n\nevaluate a JMESPath\nexpression against a\nmetadata document\n\npositional arguments:\n  expression\n        JMESPath expression\n\noptions:\n  -h, --help\n        show this help\n        message and exit\n  --timeout N\n        seconds to wait for\n        each request\n        (default: 2)\n  --provider P\n        provider name,\n        instead of detecting\n        it (default: detect)\n  --document NAME\n        document to use\n        (default: the\n        provider's primary\n        document)\n"
+"stdout": "usage: cloud-metadata query\n       [-h] [--timeout N]\n       [--provider P]\n       [--document NAME]\n       [--api-version V]\n       [--format FORMAT]\n       expression\n\nevaluate a JMESPath\nexpression against a\nmetadata document\n\npositional arguments:\n  expression\n        JMESPath expression\n\noptions:\n  -h, --help\n        show this help\n        message and exit\n  --timeout N\n        seconds to wait for\n        each request\n        (default: 2)\n  --provider P\n        provider name,\n        instead of detecting\n        it (default: detect)\n  --document NAME\n        document to use\n        (default: the\n        provider's primary\n        document)\n  --api-version V\n        API version of the\n        metadata service\n        (default: the\n        provider's)\n  --format FORMAT\n        output format: text\n        or json (default:\n        text)\n"
 },
 {
 "args": [
@@ -2109,7 +2831,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata query\n       [-h]\n       [--timeout N]\n       [--provider P]\n       [--document NAME]\n       expression\n\nevaluate a\nJMESPath\nexpression against\na metadata\ndocument\n\npositional arguments:\n  expression\n    JMESPath\n    expression\n\noptions:\n  -h, --help\n    show this help\n    message and\n    exit\n  --timeout N\n    seconds to\n    wait for each\n    request\n    (default: 2)\n  --provider P\n    provider name,\n    instead of\n    detecting it\n    (default:\n    detect)\n  --document NAME\n    document to\n    use (default:\n    the provider's\n    primary\n    document)\n"
+"stdout": "usage: cloud-metadata query\n       [-h]\n       [--timeout N]\n       [--provider P]\n       [--document NAME]\n       [--api-version V]\n       [--format FORMAT]\n       expression\n\nevaluate a\nJMESPath\nexpression against\na metadata\ndocument\n\npositional arguments:\n  expression\n    JMESPath\n    expression\n\noptions:\n  -h, --help\n    show this help\n    message and\n    exit\n  --timeout N\n    seconds to\n    wait for each\n    request\n    (default: 2)\n  --provider P\n    provider name,\n    instead of\n    detecting it\n    (default:\n    detect)\n  --document NAME\n    document to\n    use (default:\n    the provider's\n    primary\n    document)\n  --api-version V\n    API version of\n    the metadata\n    service\n    (default: the\n    provider's)\n  --format FORMAT\n    output format:\n    text or json\n    (default:\n    text)\n"
 },
 {
 "args": [
@@ -2122,7 +2844,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata raw [-h] [--timeout N] [--provider P] [--document NAME]\n\nprint a metadata document without evaluating anything\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --document NAME  document to use (default: the provider's primary document)\n"
+"stdout": "usage: cloud-metadata raw [-h] [--timeout N] [--provider P] [--document NAME] [--api-version V]\n                          [--format FORMAT]\n\nprint a metadata document without evaluating anything\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --document NAME  document to use (default: the provider's primary document)\n  --api-version V  API version of the metadata service (default: the provider's)\n  --format FORMAT  output format: text or json (default: text)\n"
 },
 {
 "args": [
@@ -2135,7 +2857,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata raw [-h] [--timeout N]\n                          [--provider P] [--document NAME]\n\nprint a metadata document without evaluating anything\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request\n                   (default: 2)\n  --provider P     provider name, instead of detecting it\n                   (default: detect)\n  --document NAME  document to use (default: the\n                   provider's primary document)\n"
+"stdout": "usage: cloud-metadata raw [-h] [--timeout N]\n                          [--provider P] [--document NAME]\n                          [--api-version V]\n                          [--format FORMAT]\n\nprint a metadata document without evaluating anything\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request\n                   (default: 2)\n  --provider P     provider name, instead of detecting it\n                   (default: detect)\n  --document NAME  document to use (default: the\n                   provider's primary document)\n  --api-version V  API version of the metadata service\n                   (default: the provider's)\n  --format FORMAT  output format: text or json (default:\n                   text)\n"
 },
 {
 "args": [
@@ -2148,7 +2870,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata raw [-h]\n                          [--timeout N]\n                          [--provider P]\n                          [--document NAME]\n\nprint a metadata document without\nevaluating anything\n\noptions:\n  -h, --help      show this help\n                  message and exit\n  --timeout N     seconds to wait for\n                  each request\n                  (default: 2)\n  --provider P    provider name,\n                  instead of detecting\n                  it (default: detect)\n  --document NAME\n                  document to use\n                  (default: the\n                  provider's primary\n                  document)\n"
+"stdout": "usage: cloud-metadata raw [-h]\n                          [--timeout N]\n                          [--provider P]\n                          [--document NAME]\n                          [--api-version V]\n                          [--format FORMAT]\n\nprint a metadata document without\nevaluating anything\n\noptions:\n  -h, --help      show this help\n                  message and exit\n  --timeout N     seconds to wait for\n                  each request\n                  (default: 2)\n  --provider P    provider name,\n                  instead of detecting\n                  it (default: detect)\n  --document NAME\n                  document to use\n                  (default: the\n                  provider's primary\n                  document)\n  --api-version V\n                  API version of the\n                  metadata service\n                  (default: the\n                  provider's)\n  --format FORMAT\n                  output format: text\n                  or json (default:\n                  text)\n"
 },
 {
 "args": [
@@ -2200,7 +2922,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata keys [-h]\n                           [--timeout N]\n                           [--provider P]\n\nprint the standard keys the provider\nsupports\n\noptions:\n  -h, --help    show this help message\n                and exit\n  --timeout N   seconds to wait for\n                each request (default:\n                2)\n  --provider P  provider name, instead\n                of detecting it\n                (default: detect)\n"
+"stdout": "usage: cloud-metadata keys [-h]\n                           [--timeout N]\n                           [--provider P]\n                           [--format FORMAT]\n\nprint the standard keys the provider\nsupports\n\noptions:\n  -h, --help      show this help\n                  message and exit\n  --timeout N     seconds to wait for\n                  each request\n                  (default: 2)\n  --provider P    provider name,\n                  instead of detecting\n                  it (default: detect)\n  --format FORMAT\n                  output format: text,\n                  json or xml\n                  (default: text)\n"
 },
 {
 "args": [
@@ -2213,7 +2935,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata keys\n       [-h] [--timeout N]\n       [--provider P]\n\nprint the standard keys the\nprovider supports\n\noptions:\n  -h, --help\n        show this help\n        message and exit\n  --timeout N\n        seconds to wait for\n        each request\n        (default: 2)\n  --provider P\n        provider name,\n        instead of detecting\n        it (default: detect)\n"
+"stdout": "usage: cloud-metadata keys\n       [-h] [--timeout N]\n       [--provider P]\n       [--format FORMAT]\n\nprint the standard keys the\nprovider supports\n\noptions:\n  -h, --help\n        show this help\n        message and exit\n  --timeout N\n        seconds to wait for\n        each request\n        (default: 2)\n  --provider P\n        provider name,\n        instead of detecting\n        it (default: detect)\n  --format FORMAT\n        output format: text,\n        json or xml\n        (default: text)\n"
 },
 {
 "args": [
@@ -2224,7 +2946,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P] [--document NAME] expression\ncloud-metadata query: error: the following arguments are required: expression\n",
+"stderr": "usage: cloud-metadata query [-h] [--timeout N] [--provider P] [--document NAME] [--api-version V]\n                            [--format FORMAT]\n                            expression\ncloud-metadata query: error: the following arguments are required: expression\n",
 "stdout": ""
 },
 {
@@ -2236,7 +2958,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata query [-h] [--timeout N]\n                            [--provider P]\n                            [--document NAME]\n                            expression\ncloud-metadata query: error: the following arguments are required: expression\n",
+"stderr": "usage: cloud-metadata query [-h] [--timeout N]\n                            [--provider P]\n                            [--document NAME]\n                            [--api-version V]\n                            [--format FORMAT]\n                            expression\ncloud-metadata query: error: the following arguments are required: expression\n",
 "stdout": ""
 },
 {
@@ -2248,7 +2970,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata query [-h]\n                            [--timeout N]\n                            [--provider P]\n                            [--document NAME]\n                            expression\ncloud-metadata query: error: the following arguments are required: expression\n",
+"stderr": "usage: cloud-metadata query [-h]\n                            [--timeout N]\n                            [--provider P]\n                            [--document NAME]\n                            [--api-version V]\n                            [--format FORMAT]\n                            expression\ncloud-metadata query: error: the following arguments are required: expression\n",
 "stdout": ""
 },
 {
@@ -2260,7 +2982,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata query\n       [-h] [--timeout N]\n       [--provider P]\n       [--document NAME]\n       expression\ncloud-metadata query: error: the following arguments are required: expression\n",
+"stderr": "usage: cloud-metadata query\n       [-h] [--timeout N]\n       [--provider P]\n       [--document NAME]\n       [--api-version V]\n       [--format FORMAT]\n       expression\ncloud-metadata query: error: the following arguments are required: expression\n",
 "stdout": ""
 },
 {
@@ -2272,7 +2994,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata query\n       [-h]\n       [--timeout N]\n       [--provider P]\n       [--document NAME]\n       expression\ncloud-metadata query: error: the following arguments are required: expression\n",
+"stderr": "usage: cloud-metadata query\n       [-h]\n       [--timeout N]\n       [--provider P]\n       [--document NAME]\n       [--api-version V]\n       [--format FORMAT]\n       expression\ncloud-metadata query: error: the following arguments are required: expression\n",
 "stdout": ""
 },
 {
@@ -2285,7 +3007,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata raw [-h] [--timeout N]\n                          [--provider P] [--document NAME]\ncloud-metadata raw: error: argument --document: expected one argument\n",
+"stderr": "usage: cloud-metadata raw [-h] [--timeout N]\n                          [--provider P] [--document NAME]\n                          [--api-version V]\n                          [--format FORMAT]\ncloud-metadata raw: error: argument --document: expected one argument\n",
 "stdout": ""
 },
 {
@@ -2298,7 +3020,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata raw [-h]\n                          [--timeout N]\n                          [--provider P]\n                          [--document NAME]\ncloud-metadata raw: error: argument --document: expected one argument\n",
+"stderr": "usage: cloud-metadata raw [-h]\n                          [--timeout N]\n                          [--provider P]\n                          [--document NAME]\n                          [--api-version V]\n                          [--format FORMAT]\ncloud-metadata raw: error: argument --document: expected one argument\n",
 "stdout": ""
 },
 {
@@ -2311,7 +3033,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata raw\n       [-h]\n       [--timeout N]\n       [--provider P]\n       [--document NAME]\ncloud-metadata raw: error: argument --document: expected one argument\n",
+"stderr": "usage: cloud-metadata raw\n       [-h]\n       [--timeout N]\n       [--provider P]\n       [--document NAME]\n       [--api-version V]\n       [--format FORMAT]\ncloud-metadata raw: error: argument --document: expected one argument\n",
 "stdout": ""
 },
 {
@@ -2325,7 +3047,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P] [--param KEY=VALUE] name\n\nrequest a signed proof of identity, such as a token\n\npositional arguments:\n  name               identity to request, for example token\n\noptions:\n  -h, --help         show this help message and exit\n  --timeout N        seconds to wait for each request (default: 2)\n  --provider P       provider name, instead of detecting it (default: detect)\n  --param KEY=VALUE  request parameter, can be repeated\n"
+"stdout": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P] [--param KEY=VALUE]\n                               [--api-version V] [--format FORMAT]\n                               name\n\nrequest a signed proof of identity, such as a token\n\npositional arguments:\n  name               identity to request, for example token\n\noptions:\n  -h, --help         show this help message and exit\n  --timeout N        seconds to wait for each request (default: 2)\n  --provider P       provider name, instead of detecting it (default: detect)\n  --param KEY=VALUE  request parameter, can be repeated\n  --api-version V    API version of the metadata service (default: the provider's)\n  --format FORMAT    output format: text, json or xml (default: text)\n"
 },
 {
 "args": [
@@ -2338,7 +3060,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata identity [-h] [--timeout N]\n                               [--provider P]\n                               [--param KEY=VALUE]\n                               name\n\nrequest a signed proof of identity, such as a token\n\npositional arguments:\n  name               identity to request, for example\n                     token\n\noptions:\n  -h, --help         show this help message and exit\n  --timeout N        seconds to wait for each request\n                     (default: 2)\n  --provider P       provider name, instead of detecting\n                     it (default: detect)\n  --param KEY=VALUE  request parameter, can be repeated\n"
+"stdout": "usage: cloud-metadata identity [-h] [--timeout N]\n                               [--provider P]\n                               [--param KEY=VALUE]\n                               [--api-version V]\n                               [--format FORMAT]\n                               name\n\nrequest a signed proof of identity, such as a token\n\npositional arguments:\n  name               identity to request, for example\n                     token\n\noptions:\n  -h, --help         show this help message and exit\n  --timeout N        seconds to wait for each request\n                     (default: 2)\n  --provider P       provider name, instead of detecting\n                     it (default: detect)\n  --param KEY=VALUE  request parameter, can be repeated\n  --api-version V    API version of the metadata service\n                     (default: the provider's)\n  --format FORMAT    output format: text, json or xml\n                     (default: text)\n"
 },
 {
 "args": [
@@ -2351,7 +3073,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata identity\n       [-h] [--timeout N]\n       [--provider P]\n       [--param KEY=VALUE]\n       name\n\nrequest a signed proof of identity,\nsuch as a token\n\npositional arguments:\n  name            identity to request,\n                  for example token\n\noptions:\n  -h, --help      show this help\n                  message and exit\n  --timeout N     seconds to wait for\n                  each request\n                  (default: 2)\n  --provider P    provider name,\n                  instead of detecting\n                  it (default: detect)\n  --param KEY=VALUE\n                  request parameter,\n                  can be repeated\n"
+"stdout": "usage: cloud-metadata identity\n       [-h] [--timeout N]\n       [--provider P]\n       [--param KEY=VALUE]\n       [--api-version V]\n       [--format FORMAT]\n       name\n\nrequest a signed proof of identity,\nsuch as a token\n\npositional arguments:\n  name            identity to request,\n                  for example token\n\noptions:\n  -h, --help      show this help\n                  message and exit\n  --timeout N     seconds to wait for\n                  each request\n                  (default: 2)\n  --provider P    provider name,\n                  instead of detecting\n                  it (default: detect)\n  --param KEY=VALUE\n                  request parameter,\n                  can be repeated\n  --api-version V\n                  API version of the\n                  metadata service\n                  (default: the\n                  provider's)\n  --format FORMAT\n                  output format: text,\n                  json or xml\n                  (default: text)\n"
 },
 {
 "args": [
@@ -2364,7 +3086,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata identity\n       [-h] [--timeout N]\n       [--provider P]\n       [--param KEY=VALUE]\n       name\n\nrequest a signed proof of\nidentity, such as a token\n\npositional arguments:\n  name  identity to request,\n        for example token\n\noptions:\n  -h, --help\n        show this help\n        message and exit\n  --timeout N\n        seconds to wait for\n        each request\n        (default: 2)\n  --provider P\n        provider name,\n        instead of detecting\n        it (default: detect)\n  --param KEY=VALUE\n        request parameter,\n        can be repeated\n"
+"stdout": "usage: cloud-metadata identity\n       [-h] [--timeout N]\n       [--provider P]\n       [--param KEY=VALUE]\n       [--api-version V]\n       [--format FORMAT]\n       name\n\nrequest a signed proof of\nidentity, such as a token\n\npositional arguments:\n  name  identity to request,\n        for example token\n\noptions:\n  -h, --help\n        show this help\n        message and exit\n  --timeout N\n        seconds to wait for\n        each request\n        (default: 2)\n  --provider P\n        provider name,\n        instead of detecting\n        it (default: detect)\n  --param KEY=VALUE\n        request parameter,\n        can be repeated\n  --api-version V\n        API version of the\n        metadata service\n        (default: the\n        provider's)\n  --format FORMAT\n        output format: text,\n        json or xml\n        (default: text)\n"
 },
 {
 "args": [
@@ -2377,7 +3099,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata identity\n       [-h]\n       [--timeout N]\n       [--provider P]\n       [--param KEY=VALUE]\n       name\n\nrequest a signed\nproof of identity,\nsuch as a token\n\npositional arguments:\n  name\n    identity to\n    request, for\n    example token\n\noptions:\n  -h, --help\n    show this help\n    message and\n    exit\n  --timeout N\n    seconds to\n    wait for each\n    request\n    (default: 2)\n  --provider P\n    provider name,\n    instead of\n    detecting it\n    (default:\n    detect)\n  --param KEY=VALUE\n    request\n    parameter, can\n    be repeated\n"
+"stdout": "usage: cloud-metadata identity\n       [-h]\n       [--timeout N]\n       [--provider P]\n       [--param KEY=VALUE]\n       [--api-version V]\n       [--format FORMAT]\n       name\n\nrequest a signed\nproof of identity,\nsuch as a token\n\npositional arguments:\n  name\n    identity to\n    request, for\n    example token\n\noptions:\n  -h, --help\n    show this help\n    message and\n    exit\n  --timeout N\n    seconds to\n    wait for each\n    request\n    (default: 2)\n  --provider P\n    provider name,\n    instead of\n    detecting it\n    (default:\n    detect)\n  --param KEY=VALUE\n    request\n    parameter, can\n    be repeated\n  --api-version V\n    API version of\n    the metadata\n    service\n    (default: the\n    provider's)\n  --format FORMAT\n    output format:\n    text, json or\n    xml (default:\n    text)\n"
 },
 {
 "args": [
@@ -2388,7 +3110,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P] [--param KEY=VALUE] name\ncloud-metadata identity: error: the following arguments are required: name\n",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N] [--provider P] [--param KEY=VALUE]\n                               [--api-version V] [--format FORMAT]\n                               name\ncloud-metadata identity: error: the following arguments are required: name\n",
 "stdout": ""
 },
 {
@@ -2400,7 +3122,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata identity [-h] [--timeout N]\n                               [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: the following arguments are required: name\n",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N]\n                               [--provider P]\n                               [--param KEY=VALUE]\n                               [--api-version V]\n                               [--format FORMAT]\n                               name\ncloud-metadata identity: error: the following arguments are required: name\n",
 "stdout": ""
 },
 {
@@ -2412,7 +3134,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata identity\n       [-h] [--timeout N]\n       [--provider P]\n       [--param KEY=VALUE]\n       name\ncloud-metadata identity: error: the following arguments are required: name\n",
+"stderr": "usage: cloud-metadata identity\n       [-h] [--timeout N]\n       [--provider P]\n       [--param KEY=VALUE]\n       [--api-version V]\n       [--format FORMAT]\n       name\ncloud-metadata identity: error: the following arguments are required: name\n",
 "stdout": ""
 },
 {
@@ -2426,7 +3148,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata identity [-h] [--timeout N]\n                               [--provider P]\n                               [--param KEY=VALUE]\n                               name\ncloud-metadata identity: error: argument --param: expected one argument\n",
+"stderr": "usage: cloud-metadata identity [-h] [--timeout N]\n                               [--provider P]\n                               [--param KEY=VALUE]\n                               [--api-version V]\n                               [--format FORMAT]\n                               name\ncloud-metadata identity: error: argument --param: expected one argument\n",
 "stdout": ""
 },
 {
@@ -2440,7 +3162,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata identity\n       [-h] [--timeout N]\n       [--provider P]\n       [--param KEY=VALUE]\n       name\ncloud-metadata identity: error: argument --param: expected one argument\n",
+"stderr": "usage: cloud-metadata identity\n       [-h] [--timeout N]\n       [--provider P]\n       [--param KEY=VALUE]\n       [--api-version V]\n       [--format FORMAT]\n       name\ncloud-metadata identity: error: argument --param: expected one argument\n",
 "stdout": ""
 },
 {
@@ -2454,7 +3176,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P] path\n\nrequest one path of the metadata service and print the answer\n\npositional arguments:\n  path          path to request, starting with /\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default: 2)\n  --provider P  provider name, instead of detecting it (default: detect)\n"
+"stdout": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P] [--format FORMAT] path\n\nrequest one path of the metadata service and print the answer\n\npositional arguments:\n  path             path to request, starting with /\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --format FORMAT  output format: text, json or xml (default: text)\n"
 },
 {
 "args": [
@@ -2467,7 +3189,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata fetch [-h] [--timeout N]\n                            [--provider P]\n                            path\n\nrequest one path of the metadata service and print the\nanswer\n\npositional arguments:\n  path          path to request, starting with /\n\noptions:\n  -h, --help    show this help message and exit\n  --timeout N   seconds to wait for each request (default:\n                2)\n  --provider P  provider name, instead of detecting it\n                (default: detect)\n"
+"stdout": "usage: cloud-metadata fetch [-h] [--timeout N]\n                            [--provider P]\n                            [--format FORMAT]\n                            path\n\nrequest one path of the metadata service and print the\nanswer\n\npositional arguments:\n  path             path to request, starting with /\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request\n                   (default: 2)\n  --provider P     provider name, instead of detecting it\n                   (default: detect)\n  --format FORMAT  output format: text, json or xml\n                   (default: text)\n"
 },
 {
 "args": [
@@ -2480,7 +3202,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata fetch [-h]\n                            [--timeout N]\n                            [--provider P]\n                            path\n\nrequest one path of the metadata\nservice and print the answer\n\npositional arguments:\n  path          path to request,\n                starting with /\n\noptions:\n  -h, --help    show this help message\n                and exit\n  --timeout N   seconds to wait for\n                each request (default:\n                2)\n  --provider P  provider name, instead\n                of detecting it\n                (default: detect)\n"
+"stdout": "usage: cloud-metadata fetch [-h]\n                            [--timeout N]\n                            [--provider P]\n                            [--format FORMAT]\n                            path\n\nrequest one path of the metadata\nservice and print the answer\n\npositional arguments:\n  path            path to request,\n                  starting with /\n\noptions:\n  -h, --help      show this help\n                  message and exit\n  --timeout N     seconds to wait for\n                  each request\n                  (default: 2)\n  --provider P    provider name,\n                  instead of detecting\n                  it (default: detect)\n  --format FORMAT\n                  output format: text,\n                  json or xml\n                  (default: text)\n"
 },
 {
 "args": [
@@ -2493,7 +3215,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata fetch\n       [-h] [--timeout N]\n       [--provider P]\n       path\n\nrequest one path of the\nmetadata service and print\nthe answer\n\npositional arguments:\n  path  path to request,\n        starting with /\n\noptions:\n  -h, --help\n        show this help\n        message and exit\n  --timeout N\n        seconds to wait for\n        each request\n        (default: 2)\n  --provider P\n        provider name,\n        instead of detecting\n        it (default: detect)\n"
+"stdout": "usage: cloud-metadata fetch\n       [-h] [--timeout N]\n       [--provider P]\n       [--format FORMAT]\n       path\n\nrequest one path of the\nmetadata service and print\nthe answer\n\npositional arguments:\n  path  path to request,\n        starting with /\n\noptions:\n  -h, --help\n        show this help\n        message and exit\n  --timeout N\n        seconds to wait for\n        each request\n        (default: 2)\n  --provider P\n        provider name,\n        instead of detecting\n        it (default: detect)\n  --format FORMAT\n        output format: text,\n        json or xml\n        (default: text)\n"
 },
 {
 "args": [
@@ -2506,7 +3228,7 @@
 "rc": 0,
 "scenario": "",
 "stderr": "",
-"stdout": "usage: cloud-metadata fetch\n       [-h]\n       [--timeout N]\n       [--provider P]\n       path\n\nrequest one path\nof the metadata\nservice and print\nthe answer\n\npositional arguments:\n  path\n    path to\n    request,\n    starting with\n    /\n\noptions:\n  -h, --help\n    show this help\n    message and\n    exit\n  --timeout N\n    seconds to\n    wait for each\n    request\n    (default: 2)\n  --provider P\n    provider name,\n    instead of\n    detecting it\n    (default:\n    detect)\n"
+"stdout": "usage: cloud-metadata fetch\n       [-h]\n       [--timeout N]\n       [--provider P]\n       [--format FORMAT]\n       path\n\nrequest one path\nof the metadata\nservice and print\nthe answer\n\npositional arguments:\n  path\n    path to\n    request,\n    starting with\n    /\n\noptions:\n  -h, --help\n    show this help\n    message and\n    exit\n  --timeout N\n    seconds to\n    wait for each\n    request\n    (default: 2)\n  --provider P\n    provider name,\n    instead of\n    detecting it\n    (default:\n    detect)\n  --format FORMAT\n    output format:\n    text, json or\n    xml (default:\n    text)\n"
 },
 {
 "args": [
@@ -2517,7 +3239,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P] path\ncloud-metadata fetch: error: the following arguments are required: path\n",
+"stderr": "usage: cloud-metadata fetch [-h] [--timeout N] [--provider P] [--format FORMAT] path\ncloud-metadata fetch: error: the following arguments are required: path\n",
 "stdout": ""
 },
 {
@@ -2529,7 +3251,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata fetch [-h] [--timeout N]\n                            [--provider P]\n                            path\ncloud-metadata fetch: error: the following arguments are required: path\n",
+"stderr": "usage: cloud-metadata fetch [-h] [--timeout N]\n                            [--provider P]\n                            [--format FORMAT]\n                            path\ncloud-metadata fetch: error: the following arguments are required: path\n",
 "stdout": ""
 },
 {
@@ -2541,7 +3263,87 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata fetch [-h]\n                            [--timeout N]\n                            [--provider P]\n                            path\ncloud-metadata fetch: error: the following arguments are required: path\n",
+"stderr": "usage: cloud-metadata fetch [-h]\n                            [--timeout N]\n                            [--provider P]\n                            [--format FORMAT]\n                            path\ncloud-metadata fetch: error: the following arguments are required: path\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"-h"
+],
+"columns": 100,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata versions [-h] [--timeout N] [--provider P] [--format FORMAT]\n\nprint the API versions that the metadata service lists\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request (default: 2)\n  --provider P     provider name, instead of detecting it (default: detect)\n  --format FORMAT  output format: text, json or xml (default: text)\n"
+},
+{
+"args": [
+"versions",
+"-h"
+],
+"columns": 60,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata versions [-h] [--timeout N]\n                               [--provider P]\n                               [--format FORMAT]\n\nprint the API versions that the metadata service lists\n\noptions:\n  -h, --help       show this help message and exit\n  --timeout N      seconds to wait for each request\n                   (default: 2)\n  --provider P     provider name, instead of detecting it\n                   (default: detect)\n  --format FORMAT  output format: text, json or xml\n                   (default: text)\n"
+},
+{
+"args": [
+"versions",
+"-h"
+],
+"columns": 40,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata versions\n       [-h] [--timeout N]\n       [--provider P]\n       [--format FORMAT]\n\nprint the API versions that the\nmetadata service lists\n\noptions:\n  -h, --help      show this help\n                  message and exit\n  --timeout N     seconds to wait for\n                  each request\n                  (default: 2)\n  --provider P    provider name,\n                  instead of detecting\n                  it (default: detect)\n  --format FORMAT\n                  output format: text,\n                  json or xml\n                  (default: text)\n"
+},
+{
+"args": [
+"versions",
+"-h"
+],
+"columns": 30,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "usage: cloud-metadata versions\n       [-h] [--timeout N]\n       [--provider P]\n       [--format FORMAT]\n\nprint the API versions that\nthe metadata service lists\n\noptions:\n  -h, --help\n        show this help\n        message and exit\n  --timeout N\n        seconds to wait for\n        each request\n        (default: 2)\n  --provider P\n        provider name,\n        instead of detecting\n        it (default: detect)\n  --format FORMAT\n        output format: text,\n        json or xml\n        (default: text)\n"
+},
+{
+"args": [
+"get",
+"--format",
+"x"
+],
+"columns": 60,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata get [-h] [--timeout N]\n                          [--provider P] [--api-version V]\n                          [--format FORMAT]\n                          key\ncloud-metadata get: error: argument --format: expected text, json or xml, got 'x'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"--format",
+"x"
+],
+"columns": 30,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "usage: cloud-metadata get\n       [-h] [--timeout N]\n       [--provider P]\n       [--api-version V]\n       [--format FORMAT]\n       key\ncloud-metadata get: error: argument --format: expected text, json or xml, got 'x'\n",
 "stdout": ""
 },
 {
@@ -2577,7 +3379,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'fetch', 'identity')\n",
+"stderr": "usage: cloud-metadata [-h] [--version] COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'fetch', 'identity', 'versions')\n",
 "stdout": ""
 },
 {
@@ -2589,7 +3391,7 @@
 "env": {},
 "rc": 2,
 "scenario": "",
-"stderr": "usage: cloud-metadata [-h]\n                      [--version]\n                      COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'fetch', 'identity')\n",
+"stderr": "usage: cloud-metadata [-h]\n                      [--version]\n                      COMMAND ...\ncloud-metadata: error: argument COMMAND: invalid choice: 'frobnicate' (choose from 'get', 'provider', 'keys', 'query', 'raw', 'fetch', 'identity', 'versions')\n",
 "stdout": ""
 },
 {
@@ -7037,6 +7839,1448 @@
 },
 {
 "args": [
+"get",
+"project-id",
+"--api-version",
+"beta",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-google",
+"stderr": "",
+"stdout": "beta-project\n"
+},
+{
+"args": [
+"get",
+"project-id",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "version-google",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/project/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"instance-id",
+"--api-version=beta",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-google",
+"stderr": "",
+"stdout": "5\n"
+},
+{
+"args": [
+"query",
+"name",
+"--api-version",
+"beta",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-google",
+"stderr": "",
+"stdout": "n\n"
+},
+{
+"args": [
+"raw",
+"--api-version",
+"beta",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-google",
+"stderr": "",
+"stdout": "{\n  \"id\": 5,\n  \"name\": \"n\"\n}\n"
+},
+{
+"args": [
+"identity",
+"token",
+"--api-version",
+"beta",
+"--param",
+"audience=a",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-google",
+"stderr": "",
+"stdout": "beta.jwt\n"
+},
+{
+"args": [
+"get",
+"project-id",
+"--api-version",
+"v1",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "version-google",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/project/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"project-id",
+"--api-version",
+"BETA",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "version-google",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/BETA/project/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-google",
+"stderr": "",
+"stdout": "v1\nbeta\n"
+},
+{
+"args": [
+"versions",
+"--format",
+"json",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-google",
+"stderr": "",
+"stdout": "[\n  \"v1\",\n  \"beta\"\n]\n"
+},
+{
+"args": [
+"versions",
+"--format",
+"xml",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-google",
+"stderr": "",
+"stdout": "<version>v1</version>\n<version>beta</version>\n"
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"amazon",
+"--api-version",
+"2021-07-15"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-amazon",
+"stderr": "",
+"stdout": "host-1\n"
+},
+{
+"args": [
+"identity",
+"pkcs7",
+"--provider",
+"amazon",
+"--api-version",
+"2021-07-15"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-amazon",
+"stderr": "",
+"stdout": "MII\n"
+},
+{
+"args": [
+"versions",
+"--provider",
+"amazon"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-amazon",
+"stderr": "",
+"stdout": "1.0\n2021-07-15\nlatest\n"
+},
+{
+"args": [
+"query",
+"compute.vmId",
+"--provider",
+"microsoft",
+"--api-version",
+"2021-02-01"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-microsoft",
+"stderr": "",
+"stdout": "vm-1\n"
+},
+{
+"args": [
+"identity",
+"attested",
+"--provider",
+"microsoft",
+"--api-version",
+"2020-09-01",
+"--param",
+"nonce=1234567890"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-microsoft",
+"stderr": "",
+"stdout": "{\"signature\": \"MII\"}\n"
+},
+{
+"args": [
+"versions",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-microsoft",
+"stderr": "",
+"stdout": "2017-03-01\n2021-02-01\n2025-04-07\n"
+},
+{
+"args": [
+"versions",
+"--provider",
+"microsoft",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-microsoft",
+"stderr": "",
+"stdout": "[\n  \"2017-03-01\",\n  \"2021-02-01\",\n  \"2025-04-07\"\n]\n"
+},
+{
+"args": [
+"versions",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "version-microsoft-404",
+"stderr": "cloud-metadata: error: microsoft: the service lists no API versions (HTTP 404)\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "version-microsoft-500",
+"stderr": "cloud-metadata: error: GET http://169.254.169.254/metadata/versions returned HTTP 500\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "version-microsoft-badjson",
+"stderr": "cloud-metadata: error: microsoft: document 'api versions' is not valid JSON: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "version-microsoft-nofield",
+"stderr": "cloud-metadata: error: microsoft: the API version list has no 'apiVersions' list\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "version-microsoft-notlist",
+"stderr": "cloud-metadata: error: microsoft: the API version list has no 'apiVersions' list\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "version-microsoft-notstrings",
+"stderr": "cloud-metadata: error: microsoft: the API version list has no 'apiVersions' list\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "version-microsoft-array",
+"stderr": "cloud-metadata: error: microsoft: the API version list has no 'apiVersions' list\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-microsoft-empty",
+"stderr": "",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "version-microsoft-down",
+"stderr": "cloud-metadata: error: microsoft: no metadata service reachable (GET http://[::ffff:169.254.169.254]/metadata/versions failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"microsoft"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "version-microsoft-timeout",
+"stderr": "cloud-metadata: error: microsoft: no metadata service reachable (GET http://[::ffff:169.254.169.254]/metadata/versions failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"microsoft",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-microsoft-empty",
+"stderr": "",
+"stdout": "[]\n"
+},
+{
+"args": [
+"versions",
+"--provider",
+"microsoft",
+"--format",
+"xml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-microsoft-empty",
+"stderr": "",
+"stdout": "\n"
+},
+{
+"args": [
+"versions",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "version-google-404",
+"stderr": "cloud-metadata: error: google: the service lists no API versions (HTTP 404)\n",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-google-blank",
+"stderr": "",
+"stdout": ""
+},
+{
+"args": [
+"versions",
+"--provider",
+"google"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-google-slashes",
+"stderr": "",
+"stdout": "v1\nbeta \n"
+},
+{
+"args": [
+"versions",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "version-google-blank",
+"stderr": "",
+"stdout": "[]\n"
+},
+{
+"args": [
+"get",
+"project-id",
+"--api-version",
+"beta"
+],
+"columns": 80,
+"dmi": {
+"product_name": "Google Compute Engine\n"
+},
+"env": {},
+"rc": 0,
+"scenario": "version-detected",
+"stderr": "",
+"stdout": "p\n"
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-google",
+"stderr": "",
+"stdout": "us-central1-a\n"
+},
+{
+"args": [
+"get",
+"project-id",
+"--provider",
+"google",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-google",
+"stderr": "",
+"stdout": "example-project\n"
+},
+{
+"args": [
+"keys",
+"--provider",
+"google",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\nprivate-ipv6\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\nnumeric-project-id\nproject-id\n"
+},
+{
+"args": [
+"keys",
+"--provider",
+"amazon",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "instance-id\ninstance-type\nregion\nzone\nprivate-ipv4\npublic-ipv4\npublic-ipv6\nipv6\nhostname\nimage-id\narchitecture\n"
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-google",
+"stderr": "",
+"stdout": "0/\n1/&\n"
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/?alt=text",
+"--provider",
+"google",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-google",
+"stderr": "",
+"stdout": "\n"
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "h&<>\n"
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/?recursive=true",
+"--provider",
+"google",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "{\"id\": 7, \"name\": \"a&b <c> \\\"q\\\" \\u00e9 \\n x\", \"hostname\": \"h&<>\", \"tags\": [\"a\", \"b\"]}\n"
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-google",
+"stderr": "",
+"stdout": "{\n  \"zone\": \"us-central1-a\"\n}\n"
+},
+{
+"args": [
+"get",
+"project-id",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-google",
+"stderr": "",
+"stdout": "{\n  \"project-id\": \"example-project\"\n}\n"
+},
+{
+"args": [
+"keys",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "[\n  \"instance-id\",\n  \"instance-type\",\n  \"region\",\n  \"zone\",\n  \"private-ipv4\",\n  \"private-ipv6\",\n  \"public-ipv4\",\n  \"public-ipv6\",\n  \"ipv6\",\n  \"hostname\",\n  \"image-id\",\n  \"numeric-project-id\",\n  \"project-id\"\n]\n"
+},
+{
+"args": [
+"keys",
+"--provider",
+"amazon",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "[\n  \"instance-id\",\n  \"instance-type\",\n  \"region\",\n  \"zone\",\n  \"private-ipv4\",\n  \"public-ipv4\",\n  \"public-ipv6\",\n  \"ipv6\",\n  \"hostname\",\n  \"image-id\",\n  \"architecture\"\n]\n"
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-google",
+"stderr": "",
+"stdout": "{\n  \"value\": \"0/\\n1/&\"\n}\n"
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/?alt=text",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-google",
+"stderr": "",
+"stdout": "{\n  \"value\": \"\"\n}\n"
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "{\n  \"hostname\": \"h&<>\"\n}\n"
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/?recursive=true",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "{\n  \"value\": \"{\\\"id\\\": 7, \\\"name\\\": \\\"a&b <c> \\\\\\\"q\\\\\\\" \\\\u00e9 \\\\n x\\\", \\\"hostname\\\": \\\"h&<>\\\", \\\"tags\\\": [\\\"a\\\", \\\"b\\\"]}\"\n}\n"
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google",
+"--format",
+"xml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-google",
+"stderr": "",
+"stdout": "<zone>us-central1-a</zone>\n"
+},
+{
+"args": [
+"get",
+"project-id",
+"--provider",
+"google",
+"--format",
+"xml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-google",
+"stderr": "",
+"stdout": "<project-id>example-project</project-id>\n"
+},
+{
+"args": [
+"keys",
+"--provider",
+"google",
+"--format",
+"xml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "<key>instance-id</key>\n<key>instance-type</key>\n<key>region</key>\n<key>zone</key>\n<key>private-ipv4</key>\n<key>private-ipv6</key>\n<key>public-ipv4</key>\n<key>public-ipv6</key>\n<key>ipv6</key>\n<key>hostname</key>\n<key>image-id</key>\n<key>numeric-project-id</key>\n<key>project-id</key>\n"
+},
+{
+"args": [
+"keys",
+"--provider",
+"amazon",
+"--format",
+"xml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "",
+"stderr": "",
+"stdout": "<key>instance-id</key>\n<key>instance-type</key>\n<key>region</key>\n<key>zone</key>\n<key>private-ipv4</key>\n<key>public-ipv4</key>\n<key>public-ipv6</key>\n<key>ipv6</key>\n<key>hostname</key>\n<key>image-id</key>\n<key>architecture</key>\n"
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/disks/",
+"--provider",
+"google",
+"--format",
+"xml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-google",
+"stderr": "",
+"stdout": "<value>0/\n1/&amp;</value>\n"
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/?alt=text",
+"--provider",
+"google",
+"--format",
+"xml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-google",
+"stderr": "",
+"stdout": "<value></value>\n"
+},
+{
+"args": [
+"get",
+"hostname",
+"--provider",
+"google",
+"--format",
+"xml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "<hostname>h&amp;&lt;&gt;</hostname>\n"
+},
+{
+"args": [
+"fetch",
+"/computeMetadata/v1/instance/?recursive=true",
+"--provider",
+"google",
+"--format",
+"xml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "<value>{\"id\": 7, \"name\": \"a&amp;b &lt;c&gt; \\\"q\\\" \\u00e9 \\n x\", \"hostname\": \"h&amp;&lt;&gt;\", \"tags\": [\"a\", \"b\"]}</value>\n"
+},
+{
+"args": [
+"query",
+"id",
+"--provider",
+"google",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "7\n"
+},
+{
+"args": [
+"query",
+"name",
+"--provider",
+"google",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "a&b <c> \"q\" \u00e9 \n x\n"
+},
+{
+"args": [
+"query",
+"tags",
+"--provider",
+"google",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "[\n  \"a\",\n  \"b\"\n]\n"
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"google",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "{\n  \"id\": 7,\n  \"name\": \"a&b <c> \\\"q\\\" \\u00e9 \\n x\",\n  \"hostname\": \"h&<>\",\n  \"tags\": [\n    \"a\",\n    \"b\"\n  ]\n}\n"
+},
+{
+"args": [
+"query",
+"missing",
+"--provider",
+"google",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "null\n"
+},
+{
+"args": [
+"query",
+"to_string(id)",
+"--provider",
+"google",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "7\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"google",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "{\n  \"id\": 7,\n  \"name\": \"a&b <c> \\\"q\\\" \\u00e9 \\n x\",\n  \"hostname\": \"h&<>\",\n  \"tags\": [\n    \"a\",\n    \"b\"\n  ]\n}\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"google",
+"--format",
+"text",
+"--document",
+"project"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-google",
+"stderr": "",
+"stdout": "{\n  \"attributes\": {\n    \"ssh-keys\": \"user:ssh-rsa AAAA user\"\n  },\n  \"numericProjectId\": 123456789012,\n  \"projectId\": \"example-project\"\n}\n"
+},
+{
+"args": [
+"query",
+"id",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "7\n"
+},
+{
+"args": [
+"query",
+"name",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "\"a&b <c> \\\"q\\\" \\u00e9 \\n x\"\n"
+},
+{
+"args": [
+"query",
+"tags",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "[\n  \"a\",\n  \"b\"\n]\n"
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "{\n  \"id\": 7,\n  \"name\": \"a&b <c> \\\"q\\\" \\u00e9 \\n x\",\n  \"hostname\": \"h&<>\",\n  \"tags\": [\n    \"a\",\n    \"b\"\n  ]\n}\n"
+},
+{
+"args": [
+"query",
+"missing",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "null\n"
+},
+{
+"args": [
+"query",
+"to_string(id)",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "\"7\"\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-tricky",
+"stderr": "",
+"stdout": "{\n  \"id\": 7,\n  \"name\": \"a&b <c> \\\"q\\\" \\u00e9 \\n x\",\n  \"hostname\": \"h&<>\",\n  \"tags\": [\n    \"a\",\n    \"b\"\n  ]\n}\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"google",
+"--format",
+"json",
+"--document",
+"project"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-google",
+"stderr": "",
+"stdout": "{\n  \"attributes\": {\n    \"ssh-keys\": \"user:ssh-rsa AAAA user\"\n  },\n  \"numericProjectId\": 123456789012,\n  \"projectId\": \"example-project\"\n}\n"
+},
+{
+"args": [
+"identity",
+"pkcs7",
+"--provider",
+"amazon",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-amazon",
+"stderr": "",
+"stdout": "MII+/=\n"
+},
+{
+"args": [
+"identity",
+"pkcs7",
+"--provider",
+"amazon",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-amazon",
+"stderr": "",
+"stdout": "{\n  \"pkcs7\": \"MII+/=\"\n}\n"
+},
+{
+"args": [
+"identity",
+"pkcs7",
+"--provider",
+"amazon",
+"--format",
+"xml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-amazon",
+"stderr": "",
+"stdout": "<pkcs7>MII+/=</pkcs7>\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"amazon",
+"--document",
+"hostname",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-amazon",
+"stderr": "",
+"stdout": "h-1\n"
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"amazon",
+"--document",
+"hostname",
+"--format",
+"text"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-amazon",
+"stderr": "",
+"stdout": "h-1\n"
+},
+{
+"args": [
+"raw",
+"--provider",
+"amazon",
+"--document",
+"hostname",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-amazon",
+"stderr": "",
+"stdout": "\"h-1\"\n"
+},
+{
+"args": [
+"query",
+"@",
+"--provider",
+"amazon",
+"--document",
+"hostname",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 0,
+"scenario": "format-amazon",
+"stderr": "",
+"stdout": "\"h-1\"\n"
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"nokey",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "",
+"stderr": "cloud-metadata: error: google: key 'nokey' is not available\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--format",
+"json"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: identity 'token' needs the parameter 'audience'\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"zone",
+"--provider",
+"google",
+"--format",
+"xml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 4,
+"scenario": "",
+"stderr": "cloud-metadata: error: google: no metadata service reachable (GET http://[::ffff:169.254.169.254]/computeMetadata/v1/instance/?recursive=true failed: <detail>\n",
+"stdout": ""
+},
+{
+"args": [
+"get",
+"nokey",
+"--provider",
+"google",
+"--format",
+"xml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 3,
+"scenario": "",
+"stderr": "cloud-metadata: error: google: key 'nokey' is not available\n",
+"stdout": ""
+},
+{
+"args": [
+"identity",
+"token",
+"--provider",
+"google",
+"--format",
+"xml"
+],
+"columns": 80,
+"dmi": null,
+"env": {},
+"rc": 2,
+"scenario": "",
+"stderr": "cloud-metadata: error: identity 'token' needs the parameter 'audience'\n",
+"stdout": ""
+},
+{
+"args": [
 "provider"
 ],
 "columns": 80,
@@ -9013,6 +11257,111 @@
 "url": "http://metadata.google.internal/computeMetadata/v1/instance/disks/"
 }
 ],
+"format-amazon": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "fake-token",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "MII+/=\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/dynamic/instance-identity/pkcs7"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "h-1",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/latest/meta-data/hostname"
+}
+],
+"format-google": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"cpuPlatform\": \"Intel Broadwell\",\n  \"description\": \"\",\n  \"hostname\": \"example-vm.us-central1-a.c.example-project.internal\",\n  \"id\": 1234567890123456789,\n  \"image\": \"projects/debian-cloud/global/images/debian-12-bookworm-v20260101\",\n  \"machineType\": \"projects/123456789012/machineTypes/e2-medium\",\n  \"name\": \"example-vm\",\n  \"networkInterfaces\": [\n    {\n      \"accessConfigs\": [\n        {\n          \"externalIp\": \"203.0.113.30\",\n          \"type\": \"ONE_TO_ONE_NAT\"\n        }\n      ],\n      \"ip\": \"10.128.0.5\",\n      \"network\": \"projects/123456789012/networks/default\",\n      \"ipv6s\": [\n        \"fd20:1a2b:3c4d::/96\",\n        \"2600:1900:4000:1a2b::/96\"\n      ]\n    }\n  ],\n  \"zone\": \"projects/123456789012/zones/us-central1-a\"\n}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\n  \"attributes\": {\n    \"ssh-keys\": \"user:ssh-rsa AAAA user\"\n  },\n  \"numericProjectId\": 123456789012,\n  \"projectId\": \"example-project\"\n}\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/project/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "0/\n1/&\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/disks/"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?alt=text"
+}
+],
+"format-tricky": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"id\": 7, \"name\": \"a&b <c> \\\"q\\\" \\u00e9 \\n x\", \"hostname\": \"h&<>\", \"tags\": [\"a\", \"b\"]}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/instance/?recursive=true"
+}
+],
 "google": [
 {
 "method": "GET",
@@ -10022,6 +12371,324 @@
 ],
 "require_header": "",
 "url": "http://metadata.google.internal/computeMetadata/v1/"
+}
+],
+"version-amazon": [
+{
+"method": "PUT",
+"outcomes": [
+{
+"body": "fake-token",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/latest/api/token"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "host-1\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/2021-07-15/meta-data/hostname"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "MII",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/2021-07-15/dynamic/instance-identity/pkcs7"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "1.0\n2021-07-15\nlatest\n",
+"status": 200
+}
+],
+"require_header": "X-aws-ec2-metadata-token",
+"url": "http://169.254.169.254/"
+}
+],
+"version-detected": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "probe",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/v1/"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"projectId\": \"p\"}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/beta/project/?recursive=true"
+}
+],
+"version-google": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"projectId\": \"beta-project\"}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/beta/project/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"id\": 5, \"name\": \"n\"}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/beta/instance/?recursive=true"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "beta.jwt",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata/beta/instance/service-accounts/default/identity?audience=a&format=standard&licenses=FALSE"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "v1/\n beta/\n\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata"
+}
+],
+"version-google-404": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 404
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata"
+}
+],
+"version-google-blank": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata"
+}
+],
+"version-google-slashes": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "v1/\r\n beta /\n",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://metadata.google.internal/computeMetadata"
+}
+],
+"version-microsoft": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"compute\": {\"vmId\": \"vm-1\", \"name\": \"old\"}}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/instance?api-version=2021-02-01"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"signature\": \"MII\"}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/attested/document?api-version=2020-09-01&nonce=1234567890"
+},
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"apiVersions\": [\"2017-03-01\", \"2021-02-01\", \"2025-04-07\"]}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/versions"
+}
+],
+"version-microsoft-404": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 404
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/versions"
+}
+],
+"version-microsoft-500": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "",
+"status": 500
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/versions"
+}
+],
+"version-microsoft-array": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "[]",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/versions"
+}
+],
+"version-microsoft-badjson": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "<html>",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/versions"
+}
+],
+"version-microsoft-down": [
+{
+"method": "GET",
+"outcomes": [
+{
+"error": "unreachable"
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/versions"
+}
+],
+"version-microsoft-empty": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"apiVersions\": []}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/versions"
+}
+],
+"version-microsoft-nofield": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"other\": []}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/versions"
+}
+],
+"version-microsoft-notlist": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"apiVersions\": \"x\"}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/versions"
+}
+],
+"version-microsoft-notstrings": [
+{
+"method": "GET",
+"outcomes": [
+{
+"body": "{\"apiVersions\": [1, 2]}",
+"status": 200
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/versions"
+}
+],
+"version-microsoft-timeout": [
+{
+"method": "GET",
+"outcomes": [
+{
+"error": "timeout"
+}
+],
+"require_header": "",
+"url": "http://169.254.169.254/metadata/versions"
 }
 ]
 }

@@ -39,20 +39,37 @@ import (
 type command struct {
 	name       string
 	help       string
-	provider   bool   // takes --provider
-	document   bool   // takes --document
-	param      bool   // takes --param, which can be repeated
-	positional string // the name of its one positional argument, if any
+	provider   bool     // takes --provider
+	document   bool     // takes --document
+	param      bool     // takes --param, which can be repeated
+	apiVersion bool     // takes --api-version
+	formats    []string // takes --format with these values, if any
+	positional string   // the name of its one positional argument, if any
 }
 
 var commands = []command{
-	{name: "get", help: "print the value of a standard key, for example private-ipv4", provider: true, positional: "key"},
+	{name: "get", help: "print the value of a standard key, for example private-ipv4", provider: true, positional: "key", apiVersion: true, formats: allFormats},
 	{name: "provider", help: "print the detected cloud provider"},
-	{name: "keys", help: "print the standard keys the provider supports", provider: true},
-	{name: "query", help: "evaluate a JMESPath expression against a metadata document", provider: true, document: true, positional: "expression"},
-	{name: "raw", help: "print a metadata document without evaluating anything", provider: true, document: true},
-	{name: "fetch", help: "request one path of the metadata service and print the answer", provider: true, positional: "path"},
-	{name: "identity", help: "request a signed proof of identity, such as a token", provider: true, param: true, positional: "name"},
+	{name: "keys", help: "print the standard keys the provider supports", provider: true, formats: allFormats},
+	{name: "query", help: "evaluate a JMESPath expression against a metadata document", provider: true, document: true, positional: "expression", apiVersion: true, formats: valueFormats},
+	{name: "raw", help: "print a metadata document without evaluating anything", provider: true, document: true, apiVersion: true, formats: valueFormats},
+	{name: "fetch", help: "request one path of the metadata service and print the answer", provider: true, positional: "path", formats: allFormats},
+	{name: "identity", help: "request a signed proof of identity, such as a token", provider: true, param: true, positional: "name", apiVersion: true, formats: allFormats},
+	{name: "versions", help: "print the API versions that the metadata service lists", provider: true, formats: allFormats},
+}
+
+// The values of --format. query and raw print JSON values, so they have no xml.
+var (
+	allFormats   = []string{"text", "json", "xml"}
+	valueFormats = []string{"text", "json"}
+)
+
+// joinOr is "a", "a or b" or "a, b or c".
+func joinOr(items []string) string {
+	if len(items) < 2 {
+		return strings.Join(items, "")
+	}
+	return strings.Join(items[:len(items)-1], ", ") + " or " + items[len(items)-1]
 }
 
 const description = "Print instance metadata in the same way on every public cloud."
@@ -65,6 +82,8 @@ type parsed struct {
 	provider   *string
 	document   *string
 	params     []param
+	apiVersion *string
+	format     string
 }
 
 // param is one --param KEY=VALUE, in the order given.
@@ -91,6 +110,12 @@ func (c command) usageParts() (optionals, positionals []string) {
 	}
 	if c.param {
 		optionals = append(optionals, "[--param KEY=VALUE]")
+	}
+	if c.apiVersion {
+		optionals = append(optionals, "[--api-version V]")
+	}
+	if c.formats != nil {
+		optionals = append(optionals, "[--format FORMAT]")
 	}
 	if c.positional != "" {
 		positionals = []string{c.positional}
@@ -147,6 +172,12 @@ func (c command) helpText() string {
 	if c.param {
 		options = append(options, helpEntry{"--param KEY=VALUE", "request parameter, can be repeated", 2})
 	}
+	if c.apiVersion {
+		options = append(options, helpEntry{"--api-version V", "API version of the metadata service (default: the provider's)", 2})
+	}
+	if c.formats != nil {
+		options = append(options, helpEntry{"--format FORMAT", "output format: " + joinOr(c.formats) + " (default: text)", 2})
+	}
 	sections = append(sections, helpSection{"options", options})
 	return c.usage() + "\n\n" + strings.Join(wrapWords(c.help, textWidth()), "\n") + "\n\n" +
 		formatSections(sections, textWidth())
@@ -171,6 +202,12 @@ func (c command) options() []option {
 	}
 	if c.param {
 		options = append(options, option{"--param", true})
+	}
+	if c.apiVersion {
+		options = append(options, option{"--api-version", true})
+	}
+	if c.formats != nil {
+		options = append(options, option{"--format", true})
 	}
 	return options
 }
@@ -293,7 +330,7 @@ func parse(args []string) (*parsed, *usageError) {
 }
 
 func (c command) parse(args []string) (*parsed, []string, *usageError) {
-	p := &parsed{command: c, timeout: httpxDefaultTimeout}
+	p := &parsed{command: c, timeout: httpxDefaultTimeout, format: "text"}
 	options := c.options()
 	// extras are the arguments that nothing took, in the order they came.
 	var extras []string
@@ -353,6 +390,13 @@ func (c command) parse(args []string) (*parsed, []string, *usageError) {
 				p.provider = &value
 			case "--document":
 				p.document = &value
+			case "--api-version":
+				p.apiVersion = &value
+			case "--format":
+				if !contains(c.formats, value) {
+					return nil, nil, c.fail("argument --format: expected %s, got %s", joinOr(c.formats), pycompat.Repr(value))
+				}
+				p.format = value
 			case "--param":
 				name, text, found := strings.Cut(value, "=")
 				if !found || name == "" {

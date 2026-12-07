@@ -7,7 +7,8 @@
     "Google reports IPv6 addresses in ipv6s of the network interface, for both internal (unique local, fd20::/20) and external (global, 2600:1900::/24) subnets, so the address is classified by range with the ipv6_private and ipv6_public helpers. The JSON shape of ipv6s is not confirmed on a real instance. The helpers accept a string or a list, with or without a prefix length.",
     "The token identity is a JWT for the default service account, from /computeMetadata/v1/instance/service-accounts/default/identity. The audience is required. format and licenses default to standard and FALSE, as in gcemetadata; licenses only has an effect with format full. The service answers 404 on an instance without a service account.",
     "fd20:ce::254 is the metadata address of IPv6-only instances (https://cloud.google.com/compute/docs/metadata/querying-metadata). The DNS name stays first, as Google recommends it.",
-    "The project document is the recursive JSON view of /computeMetadata/v1/project/. It comes after the instance document, so instance stays the primary document. project-id and numeric-project-id are Google-specific keys (they are not standard keys), like architecture on AWS."
+    "The project document is the recursive JSON view of /computeMetadata/v1/project/. It comes after the instance document, so instance stays the primary document. project-id and numeric-project-id are Google-specific keys (they are not standard keys), like architecture on AWS.",
+    "Documents and identities use {api_version}, v1 by default. The versions are the lines of GET /computeMetadata. The probe stays on v1."
   ],
   "dmi_match": [
     "google"
@@ -26,15 +27,22 @@
   "request_headers": {
     "Metadata-Flavor": "Google"
   },
+  "api_version": {
+    "default": "v1",
+    "versions": {
+      "path": "/computeMetadata",
+      "format": "lines"
+    }
+  },
   "documents": [
     {
       "name": "instance",
-      "path": "/computeMetadata/v1/instance/?recursive=true",
+      "path": "/computeMetadata/{api_version}/instance/?recursive=true",
       "format": "json"
     },
     {
       "name": "project",
-      "path": "/computeMetadata/v1/project/?recursive=true",
+      "path": "/computeMetadata/{api_version}/project/?recursive=true",
       "format": "json"
     }
   ],
@@ -95,7 +103,7 @@
   "identities": [
     {
       "name": "token",
-      "path": "/computeMetadata/v1/instance/service-accounts/default/identity",
+      "path": "/computeMetadata/{api_version}/instance/service-accounts/default/identity",
       "params": [
         {
           "name": "audience",

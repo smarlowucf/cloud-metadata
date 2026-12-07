@@ -106,6 +106,7 @@ type session struct {
 func (a *App) run(p *parsed) error {
 	log := engine.NewLogger(a.Stderr)
 	eng := engine.New(a.Client, log)
+	eng.APIVersion = p.apiVersion
 	s := &session{
 		app:    a,
 		engine: eng,
@@ -127,6 +128,8 @@ func (a *App) run(p *parsed) error {
 		return s.identity(p)
 	case "fetch":
 		return s.fetch(p)
+	case "versions":
+		return s.versions(p)
 	default:
 		return s.raw(p)
 	}
@@ -160,10 +163,45 @@ func (s *session) keys(p *parsed) error {
 	if err != nil {
 		return err
 	}
-	for _, key := range provider.KeyNames() {
-		s.println(key)
+	return s.printList(provider.KeyNames(), p.format, "key")
+}
+
+// printList prints a list of values. Text is one per line, and nothing if the
+// list is empty.
+func (s *session) printList(values []string, format, name string) error {
+	if format == "text" {
+		for _, value := range values {
+			s.println(value)
+		}
+		return nil
 	}
+	text, err := renderList(values, format, name)
+	if err != nil {
+		return err
+	}
+	s.println(text)
 	return nil
+}
+
+func (s *session) printPair(name, value, format string) error {
+	text, err := render([]pair{{name, value}}, format)
+	if err != nil {
+		return err
+	}
+	s.println(text)
+	return nil
+}
+
+func (s *session) versions(p *parsed) error {
+	provider, err := s.spec(p.provider)
+	if err != nil {
+		return err
+	}
+	versions, err := s.engine.APIVersions(provider, s.timeout)
+	if err != nil {
+		return err
+	}
+	return s.printList(versions, p.format, "version")
 }
 
 func (s *session) get(p *parsed) error {
@@ -175,8 +213,7 @@ func (s *session) get(p *parsed) error {
 	if err != nil {
 		return err
 	}
-	s.println(value)
-	return nil
+	return s.printPair(p.positional, value, p.format)
 }
 
 func (s *session) query(p *parsed) error {
@@ -188,7 +225,7 @@ func (s *session) query(p *parsed) error {
 	if err != nil {
 		return err
 	}
-	if text, ok := result.String(); ok {
+	if text, ok := result.String(); ok && p.format == "text" {
 		s.println(text)
 		return nil
 	}
@@ -209,8 +246,7 @@ func (s *session) fetch(p *parsed) error {
 	if err != nil {
 		return err
 	}
-	s.println(body)
-	return nil
+	return s.printPair("value", body, p.format)
 }
 
 func (s *session) identity(p *parsed) error {
@@ -231,8 +267,7 @@ func (s *session) identity(p *parsed) error {
 	if err != nil {
 		return err
 	}
-	s.println(token)
-	return nil
+	return s.printPair(p.positional, token, p.format)
 }
 
 func (s *session) raw(p *parsed) error {
@@ -244,7 +279,7 @@ func (s *session) raw(p *parsed) error {
 	if err != nil {
 		return err
 	}
-	if text, ok := value.(string); ok {
+	if text, ok := value.(string); ok && p.format == "text" {
 		s.println(text)
 		return nil
 	}

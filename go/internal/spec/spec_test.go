@@ -160,7 +160,7 @@ func TestGoogleProjectAndBaseURLs(t *testing.T) {
 		t.Errorf("primary document is %q, want instance", primary)
 	}
 	project, ok := google.Document("project")
-	if !ok || project.Format != FormatJSON || project.Path != "/computeMetadata/v1/project/?recursive=true" {
+	if !ok || project.Format != FormatJSON || project.Path != "/computeMetadata/{api_version}/project/?recursive=true" {
 		t.Errorf("project document: %+v", project)
 	}
 	for key, expression := range map[string]string{"project-id": "projectId", "numeric-project-id": "numericProjectId"} {
@@ -242,6 +242,32 @@ func TestValidationErrors(t *testing.T) {
 		{"identity required default", func(s *Spec) {
 			s.Identities = []Identity{{Name: "t", Path: "/x", Params: []IdentityParam{{Name: "a", Required: true, Default: str("1")}}}}
 		}, "a required parameter cannot have a default"},
+		{"api version without placeholder support", func(s *Spec) {
+			s.Documents[0].Path = "/{api_version}/mac"
+		}, "documents['mac'].path: uses {api_version} but the provider has no api_version"},
+		{"api version in an identity of a provider without versions", func(s *Spec) {
+			s.Identities = []Identity{{Name: "t", Path: "/{api_version}/t"}}
+		}, "identities['t'].path: uses {api_version} but the provider has no api_version"},
+		{"api version default", func(s *Spec) {
+			s.APIVersion = &APIVersion{Default: "a/b", Versions: VersionList{Path: "/v", Format: ListLines}}
+		}, "api_version.default: not a valid version, got 'a/b'"},
+		{"api version listing path", func(s *Spec) {
+			s.APIVersion = &APIVersion{Default: "v1", Versions: VersionList{Path: "v", Format: ListLines}}
+		}, "api_version.versions.path: must start with '/'"},
+		{"api version listing format", func(s *Spec) {
+			s.APIVersion = &APIVersion{Default: "v1", Versions: VersionList{Path: "/v", Format: "xml"}}
+		}, "api_version.versions.format: must be one of [lines json], got 'xml'"},
+		{"api version json without field", func(s *Spec) {
+			s.APIVersion = &APIVersion{Default: "v1", Versions: VersionList{Path: "/v", Format: ListJSON}}
+		}, "api_version.versions.field: needed for json and only for json"},
+		{"api version lines with field", func(s *Spec) {
+			s.APIVersion = &APIVersion{Default: "v1", Versions: VersionList{Path: "/v", Format: ListLines, Field: str("x")}}
+		}, "api_version.versions.field: needed for json and only for json"},
+		{"api version as a param", func(s *Spec) {
+			s.Documents[1].Path = "/{api_version}"
+			s.Documents[1].Params = map[string]string{"api_version": "mac"}
+			s.APIVersion = &APIVersion{Default: "v1", Versions: VersionList{Path: "/v", Format: ListLines}}
+		}, "do not match params"},
 		{"identity default not a choice", func(s *Spec) {
 			s.Identities = []Identity{{Name: "t", Path: "/x", Params: []IdentityParam{{Name: "a", Default: str("z"), Choices: []string{"x", "y"}}}}}
 		}, "identities['t'].params['a'].default: 'z' is not one of the choices"},
@@ -396,6 +422,59 @@ func TestBuiltinIdentities(t *testing.T) {
 	}
 }
 
+func TestLoadFSAPIVersion(t *testing.T) {
+	reg, err := LoadFS(provider(`, "api_version": {"default": "2", "versions": {"path": "/v", "format": "json", "field": "all"}},
+		"documents": [{"name": "d", "path": "/{api_version}/d?x={api_version}", "format": "text"}],
+		"identities": [{"name": "i", "path": "/{api_version}/i"}]`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, _ := reg.Get("a")
+	want := &APIVersion{Default: "2", Versions: VersionList{Path: "/v", Format: ListJSON, Field: str("all")}}
+	if !reflect.DeepEqual(a.APIVersion, want) {
+		t.Errorf("got %+v, want %+v", a.APIVersion, want)
+	}
+	reg, err = LoadFS(provider(`, "api_version": {"default": "1", "versions": {"path": "/v"}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, _ = reg.Get("a")
+	if a.APIVersion.Versions.Format != ListLines || a.APIVersion.Versions.Field != nil {
+		t.Errorf("the format defaults to lines: %+v", a.APIVersion)
+	}
+}
+
+func TestBuiltinAPIVersions(t *testing.T) {
+	reg := mustBuiltins(t)
+	want := map[string]string{"google": "v1", "amazon": "latest", "microsoft": "2025-04-07", "oracle": "", "alibaba": ""}
+	for name, def := range want {
+		s, _ := reg.Get(name)
+		switch {
+		case def == "" && s.APIVersion != nil:
+			t.Errorf("%s must have no API versions", name)
+		case def != "" && (s.APIVersion == nil || s.APIVersion.Default != def):
+			t.Errorf("%s: %+v, want default %s", name, s.APIVersion, def)
+		}
+	}
+	amazon, _ := reg.Get("amazon")
+	if amazon.Auth.Path != "/latest/api/token" {
+		t.Errorf("the token path must not be versioned: %s", amazon.Auth.Path)
+	}
+}
+
+func TestIsValidAPIVersion(t *testing.T) {
+	for _, ok := range []string{"v1", "latest", "2025-04-07", "1.0", "a_b"} {
+		if !IsValidAPIVersion(ok) {
+			t.Errorf("%q must be valid", ok)
+		}
+	}
+	for _, bad := range []string{"", "a/b", "a?b", "a&b", "a#b", "a%41", "a b", "a\n", "\u00e9", "../x"} {
+		if IsValidAPIVersion(bad) {
+			t.Errorf("%q must be invalid", bad)
+		}
+	}
+}
+
 func TestLoadFSErrors(t *testing.T) {
 	cases := []struct {
 		name string
@@ -421,6 +500,10 @@ func TestLoadFSErrors(t *testing.T) {
 		{"document without format", provider(`, "documents": [{"name": "d", "path": "/"}]`), "documents[0].format: missing field"},
 		{"duplicate document", provider(`, "documents": [
 			{"name": "d", "path": "/", "format": "text"}, {"name": "d", "path": "/", "format": "text"}]`), "documents[1].name: duplicate document 'd'"},
+		{"api version without default", provider(`, "api_version": {"versions": {"path": "/"}}`), "api_version.default: missing field"},
+		{"api version without versions", provider(`, "api_version": {"default": "1"}`), "api_version.versions: missing field"},
+		{"api version without path", provider(`, "api_version": {"default": "1", "versions": {}}`), "api_version.versions.path: missing field"},
+		{"api version unknown field", provider(`, "api_version": {"default": "1", "versions": {"path": "/", "x": 1}}`), "unknown field"},
 		{"identity without name", provider(`, "identities": [{"path": "/"}]`), "identities[0].name: missing field"},
 		{"identity without path", provider(`, "identities": [{"name": "t"}]`), "identities[0].path: missing field"},
 		{"identity param without name", provider(`, "identities": [{"name": "t", "path": "/", "params": [{}]}]`), "identities[0].params[0].name: missing field"},

@@ -99,6 +99,50 @@ type Identity struct {
 	Params []IdentityParam
 }
 
+// Version list formats.
+const (
+	ListLines = "lines"
+	ListJSON  = "json"
+)
+
+// APIVersionPlaceholder is the name of the placeholder that a path uses for
+// the API version.
+const APIVersionPlaceholder = "api_version"
+
+// VersionList says where a provider lists its API versions. A lines body has
+// one version per line, and a trailing "/" is dropped. A json body is an object
+// whose Field is a list of versions.
+type VersionList struct {
+	Path   string
+	Format string
+	Field  *string
+}
+
+// APIVersion describes the API versions of a provider. Paths of documents and
+// identities use {api_version}, which is the version the caller asked for, or
+// Default.
+type APIVersion struct {
+	Default  string
+	Versions VersionList
+}
+
+// IsValidAPIVersion reports whether value is safe to put into a path or a
+// query string: letters, digits and "._-" only.
+func IsValidAPIVersion(value string) bool {
+	if value == "" {
+		return false
+	}
+	for i := 0; i < len(value); i++ {
+		c := value[i]
+		ok := c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' ||
+			c == '.' || c == '_' || c == '-'
+		if !ok {
+			return false
+		}
+	}
+	return true
+}
+
 // KeyMapping says where a standard key comes from. A nil Expression means the
 // whole document.
 type KeyMapping struct {
@@ -119,6 +163,8 @@ type Spec struct {
 	Keys      map[string]KeyMapping
 	// Identities are in definition order. The first one is the default.
 	Identities []Identity
+	// APIVersion is nil for a provider that has no API versions.
+	APIVersion *APIVersion
 }
 
 // Identity returns the identity with the given name.
@@ -195,7 +241,7 @@ var (
 func (s *Spec) Validate() error {
 	for _, check := range []func() error{
 		s.checkName, s.checkBaseURLs, s.checkProbes, s.checkAuth,
-		s.checkDocuments, s.checkKeys, s.checkIdentities,
+		s.checkDocuments, s.checkKeys, s.checkIdentities, s.checkAPIVersion,
 	} {
 		if err := check(); err != nil {
 			return err
@@ -277,7 +323,9 @@ func (s *Spec) checkParams(where string, doc Document) error {
 	}
 	placeholders := map[string]bool{}
 	for _, name := range names {
-		placeholders[name] = true
+		if name != APIVersionPlaceholder {
+			placeholders[name] = true
+		}
 	}
 	if !sameKeys(placeholders, doc.Params) {
 		return fmt.Errorf("%s.params: placeholders %s in the path do not match params %s",
@@ -338,12 +386,54 @@ func (s *Spec) checkIdentities() error {
 		if err := checkPath(where+".path", identity.Path); err != nil {
 			return err
 		}
-		if strings.ContainsAny(identity.Path, "{}") {
+		plain := strings.ReplaceAll(identity.Path, "{"+APIVersionPlaceholder+"}", "")
+		if strings.ContainsAny(plain, "{}") {
 			return fmt.Errorf("%s.path: placeholders are not supported", where)
 		}
 		if err := checkIdentityParams(where, identity); err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+func usesAPIVersion(path string) bool {
+	names, _ := pycompat.Placeholders(path)
+	return contains(names, APIVersionPlaceholder)
+}
+
+func (s *Spec) checkAPIVersion() error {
+	var versioned []string
+	for _, doc := range s.Documents {
+		if usesAPIVersion(doc.Path) {
+			versioned = append(versioned, "documents["+pycompat.Repr(doc.Name)+"]")
+		}
+	}
+	for _, identity := range s.Identities {
+		if usesAPIVersion(identity.Path) {
+			versioned = append(versioned, "identities["+pycompat.Repr(identity.Name)+"]")
+		}
+	}
+	api := s.APIVersion
+	if api == nil {
+		if len(versioned) > 0 {
+			return fmt.Errorf("%s.path: uses {%s} but the provider has no api_version",
+				versioned[0], APIVersionPlaceholder)
+		}
+		return nil
+	}
+	if !IsValidAPIVersion(api.Default) {
+		return fmt.Errorf("api_version.default: not a valid version, got %s", pycompat.Repr(api.Default))
+	}
+	list := api.Versions
+	if err := checkPath("api_version.versions.path", list.Path); err != nil {
+		return err
+	}
+	if !contains([]string{ListLines, ListJSON}, list.Format) {
+		return fmt.Errorf("api_version.versions.format: must be one of [lines json], got %s", pycompat.Repr(list.Format))
+	}
+	if (list.Format == ListJSON) != (list.Field != nil) {
+		return fmt.Errorf("api_version.versions.field: needed for json and only for json")
 	}
 	return nil
 }

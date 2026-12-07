@@ -544,7 +544,7 @@ def test_whole_body_evaluation_does_not_load_jmespath():
         "from cloud_metadata import engine\n"
         "from cloud_metadata.providers._spec import Document, ProviderSpec\n"
         "spec = ProviderSpec(name='x', documents={'d': Document('/d', 'text')})\n"
-        "engine._documents[('x', 'd')] = 'value'\n"
+        "engine._documents[('x', 'd', None)] = 'value'\n"
         "assert engine.evaluate(spec, None) == 'value'\n"
         "assert 'jmespath' not in sys.modules\n"
         "assert engine.evaluate(spec, 'foo') is None\n"

@@ -112,6 +112,7 @@ Each provider is a `ProviderSpec` dataclass.
 | `documents` | Named documents: path and format (`json` or `text`). |
 | `keys` | Standard key to `(document, expression)`. |
 | `identities` | Named requests for a signed proof of identity (see below). |
+| `api_version` | Optional: the default API version and where the service lists its versions (see below). |
 
 Example (the real definition is `providers/data/amazon.json`; it adds a
 `hostname` document and more keys), shown here as the equivalent Python:
@@ -365,6 +366,8 @@ cm.get("region", provider="google", timeout=5)
 cm.query("compute.tags")              # JMESPath against the provider's primary document
 cm.raw()                              # the provider's primary document, unevaluated
 cm.keys()                             # standard keys the current provider supports
+cm.get("key", api_version="v1")       # query, raw and identity take it too
+cm.api_versions()                     # versions the service lists
 cm.fetch("/path")                     # one path of the service, uncached
 cm.identity("token", params={"audience": "..."})   # signed proof of identity
 cm.identities()                       # identity names the current provider offers
@@ -401,6 +404,7 @@ CloudMetadataError
   InvalidExpression        # bad JMESPath; also a ValueError
   InvalidIdentityRequest   # bad identity name or parameter; also a ValueError
   InvalidPath              # bad path for fetch; also a ValueError
+  InvalidApiVersion        # bad API version, or none for the provider; also a ValueError
 ```
 
 ### Identities
@@ -443,6 +447,45 @@ start with `/` and have only printable ASCII characters and no spaces, which
 keeps a value from breaking the request line. Anything else raises
 `InvalidPath` before a request is sent.
 
+### API versions
+
+A provider with a versioned service has an `api_version` field: a `default`
+and a `versions` listing (`path`, and `format` `lines` or `json`, where `json`
+also names the `field` that holds the list). Paths of documents and identities
+write the version as the reserved placeholder `{api_version}`, for example
+`/computeMetadata/{api_version}/instance/?recursive=true` or
+`/metadata/instance?api-version={api_version}`. A path that uses it in a
+provider with no `api_version` is a validation error, and `api_version` cannot
+be the name of a `params` entry. Probes, the AWS token path and the Azure probe
+stay fixed, because they only confirm the service.
+
+The version is the caller's `api_version`, or the default. It may have only
+letters, digits, `.`, `_` and `-`, so it cannot change the path or the query.
+It is not checked against the listing, which would cost a request on every
+run, and the service rejects a version that it does not know. The document
+cache is keyed by provider, document and version, so asking for two versions in
+one process does not mix them. `fetch` takes a full path and has no version.
+
+`api_versions()` fetches the listing: the lines of the body (a trailing `/` is
+dropped) or the strings in the JSON field, in the order of the service. Azure's
+list can omit its newest versions. A provider with no `api_version` raises
+`KeyNotAvailable` for the listing and `InvalidApiVersion` for a version.
+Google, Amazon and Microsoft have it. Oracle and Alibaba do not, until their
+version behaviour is checked. Azure keys assume a recent version, so an old one
+can leave a key unavailable.
+
+### Formatting
+
+`cloud_metadata.formatting` renders names and values for the command and for
+wrappers. `render(pairs, fmt, prefix=False)`: `text` is the bare values (or
+`name: value` with `prefix`), `json` is an object indented by two spaces and
+`xml` is one `<name>value</name>` element per line, escaped and without a root.
+An XML name must be a valid ASCII element name. `render_list(values, fmt,
+name)` does the same for a list. The CLI `--format` uses it for `get`, `fetch`,
+`identity`, `keys` and `versions`. `query` and `raw` only choose between `text`
+(a string as it is, anything else as JSON) and `json` (always JSON), because
+there is no one way to write arbitrary JSON as XML.
+
 ## 10. CLI
 
 ```
@@ -453,7 +496,12 @@ cloud-metadata query '<jmespath>' [--document NAME]
 cloud-metadata raw [--document NAME]
 cloud-metadata fetch <path>
 cloud-metadata identity <name> [--param KEY=VALUE]...
+cloud-metadata versions
 ```
+
+`get`, `query`, `raw` and `identity` take `--api-version V`. `get`, `fetch`,
+`identity`, `keys` and `versions` take `--format text|json|xml`, and `query`
+and `raw` take `--format text|json`.
 
 - Output is the bare value on stdout, so it works in shell substitution.
 - Messages go to stderr.
@@ -470,7 +518,8 @@ cloud-metadata identity <name> [--param KEY=VALUE]...
 expression (`InvalidExpression`) and an unknown `--document` name
 (`DocumentNotFound`) are treated as usage errors and also exit with 2, and so
 is a bad identity name or parameter (`InvalidIdentityRequest`) or a bad `fetch`
-path (`InvalidPath`). Any
+path (`InvalidPath`) or API version (`InvalidApiVersion`). `versions` for a
+provider with no API versions is `KeyNotAvailable` (3). Any
 other `CloudMetadataError` exits with 1. The CLI does not catch a bare
 `KeyError` or `ValueError`, so a bug shows as a traceback.)
 
@@ -642,8 +691,8 @@ The commit-level breakdown, with one pull request per phase, is in
 
 `go/` is a Go implementation of the command line tool, for minimal container
 images that have no Python interpreter. It covers the CLI only: `get`,
-`provider`, `keys`, `query`, `raw`, `fetch` and `identity`, with the same exit
-codes. There is no
+`provider`, `keys`, `query`, `raw`, `fetch`, `identity` and `versions`, with the
+same exit codes, `--api-version` and `--format`. There is no
 Go library API and no `register()`. It has its own RPM, `cloud-metadata.spec`.
 
 ### Layout

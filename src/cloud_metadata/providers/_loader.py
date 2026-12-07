@@ -44,6 +44,10 @@ Provider file layout (every field except ``name`` is optional)::
          "params": {"mac": "mac"}}
       ],
       "keys": {"instance-id": {"document": "identity", "expression": "id"}},
+      "api_version": {
+        "default": "v1",
+        "versions": {"path": "/versions", "format": "lines"}
+      },
       "identities": [
         {"name": "token", "path": "/id?v=1",
          "params": [{"name": "audience", "required": true},
@@ -56,7 +60,9 @@ Provider file layout (every field except ``name`` is optional)::
 primary one and a list keeps its order in every language. ``expression`` is
 left out for a key that returns the whole document. An identity is a signed
 proof such as a token. It is never cached, and its ``params`` are query
-parameters that the caller can pass.
+parameters that the caller can pass. ``api_version`` says which version a path
+uses when it contains ``{api_version}``, and where the versions are listed
+(``"format": "json"`` also needs ``"field"``, the key of the list).
 """
 
 import json
@@ -65,12 +71,14 @@ from importlib.resources.abc import Traversable
 from typing import TYPE_CHECKING, Any, cast
 
 from cloud_metadata.providers._spec import (
+    ApiVersion,
     Auth,
     Document,
     Identity,
     IdentityParam,
     Probe,
     ProviderSpec,
+    VersionList,
 )
 
 if TYPE_CHECKING:
@@ -236,6 +244,31 @@ def _identities(value: object, where: str) -> dict[str, Identity]:
     return identities
 
 
+def _api_version(value: object, where: str) -> ApiVersion:
+    data = _fields(value, where, required=("default", "versions"), optional=())
+    listing = _fields(
+        data["versions"],
+        f"{where}.versions",
+        required=("path",),
+        optional=("format", "field"),
+    )
+    field = listing.get("field")
+    if field is not None:
+        field = _string(field, f"{where}.versions.field")
+    return ApiVersion(
+        default=_string(data["default"], f"{where}.default"),
+        versions=VersionList(
+            path=_string(listing["path"], f"{where}.versions.path"),
+            # Not checked here: ProviderSpec validates the format.
+            format=cast(
+                "Literal['lines', 'json']",
+                _string(listing.get("format", "lines"), f"{where}.versions.format"),
+            ),
+            field=field,
+        ),
+    )
+
+
 def spec_from_dict(data: object, source: str) -> ProviderSpec:
     """Build a validated ``ProviderSpec`` from decoded provider JSON.
 
@@ -262,11 +295,13 @@ def spec_from_dict(data: object, source: str) -> ProviderSpec:
             "documents",
             "keys",
             "identities",
+            "api_version",
         ),
     )
     if "notes" in fields:
         _strings(fields["notes"], f"{source}: notes")
     auth = fields.get("auth")
+    api_version = fields.get("api_version")
     parts: dict[str, Any] = {
         "name": _string(fields["name"], f"{source}: name"),
         "dmi_match": _strings(fields.get("dmi_match", []), f"{source}: dmi_match"),
@@ -280,6 +315,11 @@ def spec_from_dict(data: object, source: str) -> ProviderSpec:
         "keys": _keys(fields.get("keys", {}), f"{source}: keys"),
         "identities": _identities(
             fields.get("identities", []), f"{source}: identities"
+        ),
+        "api_version": (
+            None
+            if api_version is None
+            else _api_version(api_version, f"{source}: api_version")
         ),
     }
     try:

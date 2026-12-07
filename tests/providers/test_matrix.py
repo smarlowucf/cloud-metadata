@@ -135,6 +135,8 @@ def _resolved_path(spec, name, document):
     for param, target in doc.params.items():
         fixture = FIXTURES[name][target]
         values[param] = (FIXTURE_DIR / name / fixture).read_text().strip()
+    if spec.api_version:
+        values["api_version"] = spec.api_version.default
     return doc.path.format(**values)
 
 

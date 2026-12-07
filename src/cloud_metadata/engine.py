@@ -28,13 +28,21 @@ from urllib.parse import quote, urlencode
 from cloud_metadata import _http, functions, registry
 from cloud_metadata.errors import (
     DocumentNotFound,
+    InvalidApiVersion,
     InvalidExpression,
     InvalidIdentityRequest,
     InvalidPath,
     KeyNotAvailable,
     MetadataUnavailable,
 )
-from cloud_metadata.providers._spec import Auth, Document, Identity, ProviderSpec
+from cloud_metadata.providers._spec import (
+    API_VERSION_PLACEHOLDER,
+    Auth,
+    Document,
+    Identity,
+    ProviderSpec,
+    is_valid_api_version,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -51,8 +59,8 @@ _working_base_url: dict[str, str] = {}
 _tokens: dict[str, str | None] = {}
 
 
-# Per (provider name, document name): the parsed document.
-_documents: dict[tuple[str, str], object] = {}
+# Per (provider name, document name, API version): the parsed document.
+_documents: dict[tuple[str, str, str | None], object] = {}
 
 # Per provider name: why the token flow failed, if it did.
 _token_errors: dict[str, MetadataUnavailable] = {}
@@ -70,6 +78,39 @@ def clear_cache() -> None:
     _tokens.clear()
     _token_errors.clear()
     _documents.clear()
+
+
+def effective_api_version(spec: ProviderSpec, api_version: str | None) -> str | None:
+    """Return the API version to use: the caller's, else the provider's default.
+
+    Returns ``None`` for a provider that has no API versions.
+
+    Raises:
+        InvalidApiVersion: If the provider has no API versions and one is
+            given, or the version has a character other than a letter, a
+            digit, ``.``, ``_`` or ``-``.
+    """
+    if spec.api_version is None:
+        if api_version is not None:
+            msg = f"{spec.name}: the provider has no API versions"
+            raise InvalidApiVersion(msg)
+        return None
+    if api_version is None:
+        return spec.api_version.default
+    if not is_valid_api_version(api_version):
+        msg = (
+            f"invalid API version {api_version!r}: use only letters, digits, "
+            "'.', '_' and '-'"
+        )
+        raise InvalidApiVersion(msg)
+    return api_version
+
+
+def _fill_version(path: str, version: str | None) -> str:
+    """Put the API version into a path that has the placeholder."""
+    if version is None:
+        return path
+    return path.replace("{" + API_VERSION_PLACEHOLDER + "}", version)
 
 
 def _is_timeout(err: BaseException | None) -> bool:
@@ -205,7 +246,11 @@ def request(
 
 
 def fetch_document(
-    spec: ProviderSpec, name: str, *, timeout: float = _http.DEFAULT_TIMEOUT
+    spec: ProviderSpec,
+    name: str,
+    *,
+    timeout: float = _http.DEFAULT_TIMEOUT,
+    api_version: str | None = None,
 ) -> object:
     """Fetch one named document, trying the provider's base URLs in order.
 
@@ -214,6 +259,7 @@ def fetch_document(
 
     Raises:
         DocumentNotFound: If the spec has no document called ``name``.
+        InvalidApiVersion: If ``api_version`` is not valid for the provider.
         MetadataUnavailable: If no base URL answers, the service returns an
             HTTP error or a JSON body is invalid.
     """
@@ -221,20 +267,26 @@ def fetch_document(
     if document is None:
         msg = f"unknown document {name!r}"
         raise DocumentNotFound(msg)
-    path = _resolve_path(spec, document, timeout)
+    version = effective_api_version(spec, api_version)
+    path = _resolve_path(spec, document, timeout, version)
     response = request(spec, path, timeout=timeout)
     return _parse(spec, name, document, response.body)
 
 
-def _resolve_path(spec: ProviderSpec, document: Document, timeout: float) -> str:
+def _resolve_path(
+    spec: ProviderSpec, document: Document, timeout: float, version: str | None
+) -> str:
     """Fill the placeholders of a document path from other documents."""
     # A value from the service must not be able to change the path, so it is
-    # quoted.
+    # quoted. The version was checked, so it is not.
     values = {
-        param: quote(str(get_document(spec, target, timeout=timeout)), safe=":")
+        param: quote(
+            str(get_document(spec, target, timeout=timeout, api_version=version)),
+            safe=":",
+        )
         for param, target in document.params.items()
     }
-    return document.path.format(**values)
+    return _fill_version(document.path, version).format(**values)
 
 
 def _parse(spec: ProviderSpec, name: str, document: Document, body: str) -> object:
@@ -256,12 +308,21 @@ def primary_document(spec: ProviderSpec) -> str:
 
 
 def get_document(
-    spec: ProviderSpec, name: str, *, timeout: float = _http.DEFAULT_TIMEOUT
+    spec: ProviderSpec,
+    name: str,
+    *,
+    timeout: float = _http.DEFAULT_TIMEOUT,
+    api_version: str | None = None,
 ) -> object:
-    """Return a document, fetching it only the first time in this process."""
-    cache_key = (spec.name, name)
+    """Return a document, fetching it only the first time in this process.
+
+    Each API version has its own cached copy.
+    """
+    cache_key = (spec.name, name, effective_api_version(spec, api_version))
     if cache_key not in _documents:
-        _documents[cache_key] = fetch_document(spec, name, timeout=timeout)
+        _documents[cache_key] = fetch_document(
+            spec, name, timeout=timeout, api_version=api_version
+        )
     return _documents[cache_key]
 
 
@@ -271,6 +332,7 @@ def evaluate(
     document: str | None = None,
     *,
     timeout: float = _http.DEFAULT_TIMEOUT,
+    api_version: str | None = None,
 ) -> object:
     """Evaluate a JMESPath expression against a document.
 
@@ -285,7 +347,7 @@ def evaluate(
     """
     if document is None:
         document = primary_document(spec)
-    data = get_document(spec, document, timeout=timeout)
+    data = get_document(spec, document, timeout=timeout, api_version=api_version)
     if expression is None:
         return data
     import jmespath  # noqa: PLC0415 - lazy, see DESIGN.md section 1
@@ -299,7 +361,11 @@ def evaluate(
 
 
 def resolve(
-    spec: ProviderSpec, key: str, *, timeout: float = _http.DEFAULT_TIMEOUT
+    spec: ProviderSpec,
+    key: str,
+    *,
+    timeout: float = _http.DEFAULT_TIMEOUT,
+    api_version: str | None = None,
 ) -> str:
     """Return the value of a standard key as a string.
 
@@ -315,7 +381,9 @@ def resolve(
         raise KeyNotAvailable(msg)
     document, expression = spec.keys[key]
     try:
-        value = evaluate(spec, expression, document, timeout=timeout)
+        value = evaluate(
+            spec, expression, document, timeout=timeout, api_version=api_version
+        )
     except MetadataUnavailable as err:
         if err.status == HTTP_NOT_FOUND:
             msg = f"{spec.name}: key {key!r} has no value on this instance"
@@ -369,6 +437,7 @@ def fetch_identity(
     params: Mapping[str, str] | None = None,
     *,
     timeout: float = _http.DEFAULT_TIMEOUT,
+    api_version: str | None = None,
 ) -> str:
     """Request a proof of identity and return the stripped response body.
 
@@ -392,7 +461,7 @@ def fetch_identity(
         )
         raise InvalidIdentityRequest(msg)
     pairs = _identity_query(name, identity, params or {})
-    path = identity.path
+    path = _fill_version(identity.path, effective_api_version(spec, api_version))
     if pairs:
         separator = "&" if "?" in path else "?"
         path += separator + urlencode(pairs, quote_via=quote)
@@ -407,6 +476,40 @@ def fetch_identity(
         msg = f"{spec.name}: identity {name!r} returned nothing"
         raise KeyNotAvailable(msg)
     return body
+
+
+def api_versions(
+    spec: ProviderSpec, *, timeout: float = _http.DEFAULT_TIMEOUT
+) -> tuple[str, ...]:
+    """Return the API versions that the service lists, in its order.
+
+    Raises:
+        KeyNotAvailable: If the provider has no API versions, or the service
+            has no listing (HTTP 404).
+        MetadataUnavailable: If the service cannot be reached, fails or sends a
+            list that cannot be read.
+    """
+    api = spec.api_version
+    if api is None:
+        msg = f"{spec.name}: the provider has no API versions"
+        raise KeyNotAvailable(msg)
+    listing = api.versions
+    try:
+        body = request(spec, listing.path, timeout=timeout).body
+    except MetadataUnavailable as err:
+        if err.status == HTTP_NOT_FOUND:
+            msg = f"{spec.name}: the service lists no API versions (HTTP 404)"
+            raise KeyNotAvailable(msg) from err
+        raise
+    if listing.format == "lines":
+        lines = (line.strip().rstrip("/") for line in body.splitlines())
+        return tuple(line for line in lines if line)
+    data = _parse(spec, "api versions", Document(listing.path, "json"), body)
+    found = data.get(listing.field) if isinstance(data, dict) else None
+    if not isinstance(found, list) or not all(isinstance(v, str) for v in found):
+        msg = f"{spec.name}: the API version list has no {listing.field!r} list"
+        raise MetadataUnavailable(msg)
+    return tuple(found)
 
 
 def _check_path(path: str) -> None:

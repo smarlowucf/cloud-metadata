@@ -29,9 +29,11 @@ import sys
 from collections.abc import Callable, Sequence
 
 import cloud_metadata as cm
+from cloud_metadata import formatting
 from cloud_metadata.errors import (
     CloudMetadataError,
     DocumentNotFound,
+    InvalidApiVersion,
     InvalidExpression,
     InvalidIdentityRequest,
     InvalidPath,
@@ -57,6 +59,7 @@ def exit_code(error: BaseException) -> int:
         error,
         ProviderNotDetected
         | DocumentNotFound
+        | InvalidApiVersion
         | InvalidExpression
         | InvalidIdentityRequest
         | InvalidPath,
@@ -74,20 +77,44 @@ def _provider(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _print_list(values: Sequence[str], fmt: str, name: str) -> None:
+    """Print a list of values. ``text`` is one per line, and nothing if empty."""
+    if fmt == "text":
+        for value in values:
+            print(value)
+    else:
+        print(formatting.render_list(values, fmt, name=name))
+
+
 def _keys(args: argparse.Namespace) -> int:
-    for key in cm.keys(provider=args.provider, timeout=args.timeout):
-        print(key)
+    keys = cm.keys(provider=args.provider, timeout=args.timeout)
+    _print_list(keys, args.format, "key")
+    return EXIT_OK
+
+
+def _versions(args: argparse.Namespace) -> int:
+    versions = cm.api_versions(provider=args.provider, timeout=args.timeout)
+    _print_list(versions, args.format, "version")
     return EXIT_OK
 
 
 def _get(args: argparse.Namespace) -> int:
-    print(cm.get(args.key, provider=args.provider, timeout=args.timeout))
+    value = cm.get(
+        args.key,
+        provider=args.provider,
+        timeout=args.timeout,
+        api_version=args.api_version,
+    )
+    print(formatting.render([(args.key, value)], args.format))
     return EXIT_OK
 
 
-def _print_value(value: object) -> None:
-    """Print a string as it is and any other value as JSON."""
-    if isinstance(value, str):
+def _print_value(value: object, fmt: str) -> None:
+    """Print a string as it is and any other value as JSON.
+
+    With ``json``, a string is JSON too.
+    """
+    if isinstance(value, str) and fmt == "text":
         print(value)
     else:
         print(json.dumps(value, indent=2))
@@ -99,19 +126,26 @@ def _query(args: argparse.Namespace) -> int:
         document=args.document,
         provider=args.provider,
         timeout=args.timeout,
+        api_version=args.api_version,
     )
-    _print_value(value)
+    _print_value(value, args.format)
     return EXIT_OK
 
 
 def _raw(args: argparse.Namespace) -> int:
-    value = cm.raw(document=args.document, provider=args.provider, timeout=args.timeout)
-    _print_value(value)
+    value = cm.raw(
+        document=args.document,
+        provider=args.provider,
+        timeout=args.timeout,
+        api_version=args.api_version,
+    )
+    _print_value(value, args.format)
     return EXIT_OK
 
 
 def _fetch(args: argparse.Namespace) -> int:
-    print(cm.fetch(args.path, provider=args.provider, timeout=args.timeout))
+    value = cm.fetch(args.path, provider=args.provider, timeout=args.timeout)
+    print(formatting.render([("value", value)], args.format))
     return EXIT_OK
 
 
@@ -122,11 +156,14 @@ def _identity(args: argparse.Namespace) -> int:
             msg = f"parameter {name!r} was given more than once"
             raise InvalidIdentityRequest(msg)
         params[name] = value
-    print(
-        cm.identity(
-            args.name, params=params, provider=args.provider, timeout=args.timeout
-        )
+    value = cm.identity(
+        args.name,
+        params=params,
+        provider=args.provider,
+        timeout=args.timeout,
+        api_version=args.api_version,
     )
+    print(formatting.render([(args.name, value)], args.format))
     return EXIT_OK
 
 
@@ -136,6 +173,18 @@ def _key_value(text: str) -> tuple[str, str]:
         msg = f"expected KEY=VALUE, got {text!r}"
         raise argparse.ArgumentTypeError(msg)
     return name, value
+
+
+def _format_type(allowed: tuple[str, ...]) -> Callable[[str], str]:
+    """Return an argparse type that accepts only the given formats."""
+
+    def convert(text: str) -> str:
+        if text not in allowed:
+            msg = f"expected {_join_or(allowed)}, got {text!r}"
+            raise argparse.ArgumentTypeError(msg)
+        return text
+
+    return convert
 
 
 def _positive_float(text: str) -> float:
@@ -167,6 +216,10 @@ def _option_parents() -> tuple[argparse.ArgumentParser, argparse.ArgumentParser]
     return timeout, both
 
 
+def _join_or(items: tuple[str, ...]) -> str:
+    return ", ".join(items[:-1]) + " or " + items[-1] if len(items) > 1 else items[0]
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the argument parser."""
     parser = argparse.ArgumentParser(
@@ -187,6 +240,7 @@ def build_parser() -> argparse.ArgumentParser:
         "raw": _raw,
         "fetch": _fetch,
         "identity": _identity,
+        "versions": _versions,
     }
     helps = {
         "get": "print the value of a standard key, for example private-ipv4",
@@ -196,6 +250,7 @@ def build_parser() -> argparse.ArgumentParser:
         "raw": "print a metadata document without evaluating anything",
         "fetch": "request one path of the metadata service and print the answer",
         "identity": "request a signed proof of identity, such as a token",
+        "versions": "print the API versions that the metadata service lists",
     }
     timeout_only, both = _option_parents()
     for name, handler in handlers.items():
@@ -226,6 +281,23 @@ def build_parser() -> argparse.ArgumentParser:
                 "--document",
                 metavar="NAME",
                 help="document to use (default: the provider's primary document)",
+            )
+        if name in ("get", "query", "raw", "identity"):
+            sub.add_argument(
+                "--api-version",
+                metavar="V",
+                help="API version of the metadata service (default: the provider's)",
+            )
+        if name != "provider":
+            allowed = (
+                ("text", "json") if name in ("query", "raw") else formatting.FORMATS
+            )
+            sub.add_argument(
+                "--format",
+                type=_format_type(allowed),
+                default="text",
+                metavar="FORMAT",
+                help=f"output format: {_join_or(allowed)} (default: text)",
             )
     return parser
 

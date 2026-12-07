@@ -59,6 +59,14 @@ class InvalidIdentityRequest(CloudMetadataError, ValueError):
     """
 
 
+class InvalidApiVersion(CloudMetadataError, ValueError):
+    """The API version is not valid, or the provider has no API versions.
+
+    It is also a ``ValueError``, so code that catches ``ValueError`` keeps
+    working.
+    """
+
+
 class InvalidPath(CloudMetadataError, ValueError):
     """The path for ``fetch`` is not a path on the metadata service.
 

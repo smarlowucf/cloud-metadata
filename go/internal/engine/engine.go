@@ -69,7 +69,7 @@ func (l writerLogger) Warnf(format string, args ...any) {
 // logging does the same by default: the bare message on stderr.
 func NewLogger(w io.Writer) Logger { return writerLogger{w} }
 
-type documentKey struct{ provider, name string }
+type documentKey struct{ provider, name, version string }
 
 type document struct {
 	format string
@@ -82,6 +82,10 @@ type document struct {
 type Engine struct {
 	http *httpx.Client
 	log  Logger
+
+	// APIVersion is the API version to use. Nil means the default of each
+	// provider. It is an error to set it for a provider with no API versions.
+	APIVersion *string
 
 	workingBaseURL map[string]string
 	// A token of "" is a token flow that failed, so plain requests are used.
@@ -116,6 +120,33 @@ func (e *Engine) orderedBaseURLs(s *spec.Spec) []string {
 		}
 	}
 	return urls
+}
+
+// version returns the API version to use for a provider. has is false for a
+// provider that has no API versions.
+func (e *Engine) version(s *spec.Spec) (version string, has bool, err error) {
+	if s.APIVersion == nil {
+		if e.APIVersion != nil {
+			return "", false, errs.New(errs.Usage, "%s: the provider has no API versions", s.Name)
+		}
+		return "", false, nil
+	}
+	if e.APIVersion == nil {
+		return s.APIVersion.Default, true, nil
+	}
+	if !spec.IsValidAPIVersion(*e.APIVersion) {
+		return "", false, errs.New(errs.Usage,
+			"invalid API version %s: use only letters, digits, '.', '_' and '-'", pycompat.Repr(*e.APIVersion))
+	}
+	return *e.APIVersion, true, nil
+}
+
+// fillVersion puts the API version into a path that has the placeholder.
+func fillVersion(path, version string, has bool) string {
+	if !has {
+		return path
+	}
+	return strings.ReplaceAll(path, "{"+spec.APIVersionPlaceholder+"}", version)
 }
 
 func isUnavailable(err error) bool { return errs.Is(err, errs.MetadataUnavailable) }
@@ -267,7 +298,7 @@ func unknownDocument(name string) error {
 
 // resolvePath fills the placeholders of a document path from other documents.
 func (e *Engine) resolvePath(
-	s *spec.Spec, doc spec.Document, timeout time.Duration,
+	s *spec.Spec, doc spec.Document, timeout time.Duration, version string, hasVersion bool,
 ) (string, error) {
 	params := make([]string, 0, len(doc.Params))
 	for param := range doc.Params {
@@ -283,7 +314,7 @@ func (e *Engine) resolvePath(
 		// A value from the service must not be able to change the path.
 		values[param] = pycompat.QuotePath(fetched.value.(string))
 	}
-	path, err := pycompat.Format(doc.Path, values)
+	path, err := pycompat.Format(fillVersion(doc.Path, version, hasVersion), values)
 	if err != nil {
 		return "", errs.New(errs.Usage, "%s: document %s: %v", s.Name, pycompat.Repr(doc.Name), err)
 	}
@@ -304,15 +335,19 @@ func (e *Engine) parse(s *spec.Spec, doc spec.Document, body string) (*document,
 
 // document returns a document, fetching it only the first time.
 func (e *Engine) document(s *spec.Spec, name string, timeout time.Duration) (*document, error) {
-	key := documentKey{s.Name, name}
-	if cached, ok := e.documents[key]; ok {
-		return cached, nil
+	version, hasVersion, err := e.version(s)
+	if err != nil {
+		return nil, err
 	}
 	doc, ok := s.Document(name)
 	if !ok {
 		return nil, unknownDocument(name)
 	}
-	path, err := e.resolvePath(s, doc, timeout)
+	key := documentKey{s.Name, name, version}
+	if cached, ok := e.documents[key]; ok {
+		return cached, nil
+	}
+	path, err := e.resolvePath(s, doc, timeout, version, hasVersion)
 	if err != nil {
 		return nil, err
 	}
@@ -533,7 +568,11 @@ func (e *Engine) FetchIdentity(
 	if err != nil {
 		return "", err
 	}
-	path := identity.Path
+	version, hasVersion, err := e.version(s)
+	if err != nil {
+		return "", err
+	}
+	path := fillVersion(identity.Path, version, hasVersion)
 	if len(pairs) > 0 {
 		separator := "?"
 		if strings.Contains(path, "?") {
@@ -601,4 +640,57 @@ func (e *Engine) Fetch(s *spec.Spec, path string, timeout time.Duration) (string
 		return "", err
 	}
 	return pycompat.Strip(response.Body), nil
+}
+
+// APIVersions returns the API versions that the service lists, in its order.
+//
+// It returns a KeyNotAvailable error if the provider has no API versions or the
+// service has no listing (HTTP 404), and a MetadataUnavailable error if the
+// service cannot be reached, fails or sends a list that cannot be read.
+func (e *Engine) APIVersions(s *spec.Spec, timeout time.Duration) ([]string, error) {
+	api := s.APIVersion
+	if api == nil {
+		return nil, errs.New(errs.KeyNotAvailable, "%s: the provider has no API versions", s.Name)
+	}
+	list := api.Versions
+	response, err := e.Request(s, "GET", list.Path, timeout)
+	if err != nil {
+		if isUnavailable(err) && errs.StatusOf(err) == statusNotFound {
+			notFound := errs.New(errs.KeyNotAvailable, "%s: the service lists no API versions (HTTP 404)", s.Name)
+			notFound.Cause = err
+			return nil, notFound
+		}
+		return nil, err
+	}
+	if list.Format == spec.ListLines {
+		versions := []string{}
+		for _, line := range strings.Split(response.Body, "\n") {
+			if line = strings.TrimRight(pycompat.Strip(line), "/"); line != "" {
+				versions = append(versions, line)
+			}
+		}
+		return versions, nil
+	}
+	parsed, err := e.parse(s, spec.Document{Name: "api versions", Path: list.Path, Format: spec.FormatJSON}, response.Body)
+	if err != nil {
+		return nil, err
+	}
+	noList := func() error {
+		return errs.Unavailable(0, nil, "%s: the API version list has no %s list", s.Name, pycompat.Repr(*list.Field))
+	}
+	object, ok := parsed.value.(map[string]any)
+	if !ok {
+		return nil, noList()
+	}
+	items, ok := object[*list.Field].([]any)
+	if !ok {
+		return nil, noList()
+	}
+	versions := make([]string, len(items))
+	for i, item := range items {
+		if versions[i], ok = item.(string); !ok {
+			return nil, noList()
+		}
+	}
+	return versions, nil
 }

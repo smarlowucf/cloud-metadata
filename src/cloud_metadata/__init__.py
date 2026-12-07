@@ -33,6 +33,7 @@ from cloud_metadata import _http, detect, engine, registry
 from cloud_metadata.errors import (
     CloudMetadataError,
     DocumentNotFound,
+    InvalidApiVersion,
     InvalidExpression,
     InvalidIdentityRequest,
     InvalidPath,
@@ -42,12 +43,14 @@ from cloud_metadata.errors import (
 )
 from cloud_metadata.providers._spec import (
     STANDARD_KEYS,
+    ApiVersion,
     Auth,
     Document,
     Identity,
     IdentityParam,
     Probe,
     ProviderSpec,
+    VersionList,
 )
 from cloud_metadata.registry import register, unregister
 
@@ -55,12 +58,14 @@ __version__ = "1.3.0"
 
 __all__ = [
     "STANDARD_KEYS",
+    "ApiVersion",
     "Auth",
     "CloudMetadataError",
     "Document",
     "DocumentNotFound",
     "Identity",
     "IdentityParam",
+    "InvalidApiVersion",
     "InvalidExpression",
     "InvalidIdentityRequest",
     "InvalidPath",
@@ -69,6 +74,8 @@ __all__ = [
     "Probe",
     "ProviderNotDetected",
     "ProviderSpec",
+    "VersionList",
+    "api_versions",
     "clear_cache",
     "detect_provider",
     "fetch",
@@ -104,21 +111,31 @@ def detect_provider(*, timeout: float | None = None) -> str:
     return detect.detect_provider(timeout=_timeout(timeout))
 
 
-def get(key: str, *, provider: str | None = None, timeout: float | None = None) -> str:
+def get(
+    key: str,
+    *,
+    provider: str | None = None,
+    timeout: float | None = None,
+    api_version: str | None = None,
+) -> str:
     """Return the value of a standard key, for example ``"private-ipv4"``.
 
     Args:
         key: One of :data:`STANDARD_KEYS`.
         provider: Provider name. Detected automatically if ``None``.
         timeout: Seconds to wait for each request. Defaults to 2.
+        api_version: API version of the metadata service. Defaults to the
+            provider's own default, see :func:`api_versions`.
 
     Raises:
         ProviderNotDetected: If the provider is unknown or not detected.
+        InvalidApiVersion: If the provider has no API versions or the version
+            is not valid. It is also a ``ValueError``.
         KeyNotAvailable: If the provider has no value for the key.
         MetadataUnavailable: If the metadata service cannot be reached.
     """
     spec = _spec(provider, timeout)
-    return engine.resolve(spec, key, timeout=_timeout(timeout))
+    return engine.resolve(spec, key, timeout=_timeout(timeout), api_version=api_version)
 
 
 def query(
@@ -127,6 +144,7 @@ def query(
     document: str | None = None,
     provider: str | None = None,
     timeout: float | None = None,
+    api_version: str | None = None,
 ) -> object:
     """Evaluate a JMESPath expression against one of the provider's documents.
 
@@ -142,7 +160,9 @@ def query(
         MetadataUnavailable: If the metadata service cannot be reached.
     """
     spec = _spec(provider, timeout)
-    return engine.evaluate(spec, expression, document, timeout=_timeout(timeout))
+    return engine.evaluate(
+        spec, expression, document, timeout=_timeout(timeout), api_version=api_version
+    )
 
 
 def raw(
@@ -150,6 +170,7 @@ def raw(
     document: str | None = None,
     provider: str | None = None,
     timeout: float | None = None,
+    api_version: str | None = None,
 ) -> object:
     """Return one of the provider's documents as the provider sends it.
 
@@ -157,7 +178,9 @@ def raw(
     document defaults to the provider's primary (first) document.
     """
     spec = _spec(provider, timeout)
-    return engine.evaluate(spec, None, document, timeout=_timeout(timeout))
+    return engine.evaluate(
+        spec, None, document, timeout=_timeout(timeout), api_version=api_version
+    )
 
 
 def fetch(
@@ -192,6 +215,7 @@ def identity(
     params: Mapping[str, str] | None = None,
     provider: str | None = None,
     timeout: float | None = None,
+    api_version: str | None = None,
 ) -> str:
     """Request a signed proof of identity, such as a token, from the provider.
 
@@ -205,9 +229,13 @@ def identity(
             the identity.
         provider: Provider name. Detected automatically if ``None``.
         timeout: Seconds to wait for each request. Defaults to 2.
+        api_version: API version of the metadata service. Defaults to the
+            provider's own default.
 
     Raises:
         ProviderNotDetected: If the provider is unknown or not detected.
+        InvalidApiVersion: If the provider has no API versions or the version
+            is not valid. It is also a ``ValueError``.
         InvalidIdentityRequest: If the name or a parameter is not valid. It is
             also a ``ValueError``.
         KeyNotAvailable: If the provider or the instance has no such identity.
@@ -219,7 +247,27 @@ def identity(
             msg = f"{spec.name}: the provider does not offer an identity"
             raise KeyNotAvailable(msg)
         name = next(iter(spec.identities))
-    return engine.fetch_identity(spec, name, params, timeout=_timeout(timeout))
+    return engine.fetch_identity(
+        spec, name, params, timeout=_timeout(timeout), api_version=api_version
+    )
+
+
+def api_versions(
+    *, provider: str | None = None, timeout: float | None = None
+) -> tuple[str, ...]:
+    """Return the API versions that the metadata service lists.
+
+    The service is asked, so the list is what this instance supports. Some
+    services leave out their newest versions. Pass one of them as
+    ``api_version`` to the other functions.
+
+    Raises:
+        ProviderNotDetected: If the provider is unknown or not detected.
+        KeyNotAvailable: If the provider has no API versions.
+        MetadataUnavailable: If the metadata service cannot be reached.
+    """
+    spec = _spec(provider, timeout)
+    return engine.api_versions(spec, timeout=_timeout(timeout))
 
 
 def identities(

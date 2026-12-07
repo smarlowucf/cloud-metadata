@@ -959,3 +959,136 @@ func TestFetchErrors(t *testing.T) {
 		t.Errorf("unreachable: got %v", err)
 	}
 }
+
+func versionedSpec() *spec.Spec {
+	s := baseSpec()
+	s.APIVersion = &spec.APIVersion{
+		Default:  "v1",
+		Versions: spec.VersionList{Path: "/versions", Format: spec.ListLines},
+	}
+	s.Documents = []spec.Document{
+		{Name: "json", Path: "/{api_version}/json", Format: spec.FormatJSON},
+		{Name: "mac", Path: "/{api_version}/mac", Format: spec.FormatText},
+		{Name: "nic", Path: "/{api_version}/nic/{mac}?v={api_version}", Format: spec.FormatJSON, Params: map[string]string{"mac": "mac"}},
+	}
+	s.Keys = map[string]spec.KeyMapping{
+		"instance-id": {Document: "json", Expression: ptr("id")},
+		"ipv6":        {Document: "nic", Expression: ptr("ipv6")},
+	}
+	s.Identities = []spec.Identity{{Name: "t", Path: "/{api_version}/t"}}
+	return s
+}
+
+func TestAPIVersionInPathsAndCache(t *testing.T) {
+	e := newEnv(t, versionedSpec())
+	e.serve("a.test", map[string]string{
+		"/v1/json": `{"id": "one"}`, "/v2/json": `{"id": "two"}`,
+		"/v2/mac": "aa:bb", "/v2/nic/aa:bb": `{"ipv6": "::1"}`,
+		"/v1/t": "tok1", "/v9/t": "tok9",
+	})
+	get := func(version *string, key string) string {
+		e.eng.APIVersion = version
+		got, err := e.eng.Resolve(e.spec, key, timeout)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	if got := get(nil, "instance-id"); got != "one" {
+		t.Errorf("default version: %q", got)
+	}
+	if got := get(ptr("v2"), "instance-id"); got != "two" {
+		t.Errorf("v2: %q", got)
+	}
+	get(nil, "instance-id")
+	get(ptr("v2"), "instance-id")
+	if n := e.rec.count("GET /v"); n != 2 {
+		t.Errorf("%d requests, want 2: each version is cached on its own", n)
+	}
+	if got := get(ptr("v2"), "ipv6"); got != "::1" {
+		t.Errorf("a path that fills placeholders from another document: %q", got)
+	}
+	if n := e.rec.count("GET /v2/nic/aa:bb?v=v2"); n != 1 {
+		t.Errorf("the version goes into the query too: %v", e.rec.all())
+	}
+	e.eng.APIVersion = nil
+	if got, err := e.eng.FetchIdentity(e.spec, "t", nil, timeout); err != nil || got != "tok1" {
+		t.Errorf("identity default: %q, %v", got, err)
+	}
+	e.eng.APIVersion = ptr("v9")
+	if got, err := e.eng.FetchIdentity(e.spec, "t", nil, timeout); err != nil || got != "tok9" {
+		t.Errorf("identity v9: %q, %v", got, err)
+	}
+}
+
+func TestInvalidAPIVersions(t *testing.T) {
+	for _, bad := range []string{"", "a/b", "a?b", "a&b=c", "a#b", "a b", "../x", "\u00e9"} {
+		e := newEnv(t, versionedSpec())
+		e.eng.APIVersion = ptr(bad)
+		_, err := e.eng.Resolve(e.spec, "instance-id", timeout)
+		want := "invalid API version " + pycompat.Repr(bad) + ": use only letters, digits, '.', '_' and '-'"
+		if !errs.Is(err, errs.Usage) || err.Error() != want {
+			t.Errorf("%q: got %v, want a usage error %q", bad, err, want)
+		}
+		if len(e.rec.all()) != 0 {
+			t.Errorf("%q: no request may be sent", bad)
+		}
+	}
+	e := newEnv(t, baseSpec()) // no API versions
+	e.eng.APIVersion = ptr("v1")
+	_, err := e.eng.Resolve(e.spec, "hostname", timeout)
+	if !errs.Is(err, errs.Usage) || err.Error() != "fake: the provider has no API versions" {
+		t.Errorf("got %v", err)
+	}
+}
+
+func TestAPIVersionsListings(t *testing.T) {
+	e := newEnv(t, versionedSpec())
+	e.serve("a.test", map[string]string{"/versions": "v1/\n\n beta/ \r\nv2\n"})
+	got, err := e.eng.APIVersions(e.spec, timeout)
+	if err != nil || strings.Join(got, "|") != "v1|beta|v2" {
+		t.Fatalf("got %q, %v", got, err)
+	}
+
+	s := versionedSpec()
+	s.APIVersion.Versions = spec.VersionList{Path: "/v", Format: spec.ListJSON, Field: ptr("all")}
+	e = newEnv(t, s)
+	e.serve("a.test", map[string]string{"/v": `{"all": ["2017-03-01", "2025-04-07"]}`})
+	got, err = e.eng.APIVersions(e.spec, timeout)
+	if err != nil || strings.Join(got, "|") != "2017-03-01|2025-04-07" {
+		t.Fatalf("json: got %q, %v", got, err)
+	}
+	for _, body := range []string{`[]`, `{"x": []}`, `{"all": "no"}`, `{"all": [1]}`} {
+		e = newEnv(t, s)
+		e.serve("a.test", map[string]string{"/v": body})
+		_, err = e.eng.APIVersions(e.spec, timeout)
+		if !isUnavailable(err) || err.Error() != "fake: the API version list has no 'all' list" {
+			t.Errorf("%s: got %v", body, err)
+		}
+	}
+	e = newEnv(t, s)
+	e.serve("a.test", map[string]string{"/v": "<html>"})
+	if _, err = e.eng.APIVersions(e.spec, timeout); !isUnavailable(err) ||
+		!strings.HasPrefix(err.Error(), "fake: document 'api versions' is not valid JSON: ") {
+		t.Errorf("invalid JSON: got %v", err)
+	}
+}
+
+func TestAPIVersionsErrors(t *testing.T) {
+	e := newEnv(t, baseSpec())
+	_, err := e.eng.APIVersions(e.spec, timeout)
+	if !errs.Is(err, errs.KeyNotAvailable) || err.Error() != "fake: the provider has no API versions" {
+		t.Errorf("no versions: got %v", err)
+	}
+	e = newEnv(t, versionedSpec())
+	e.serve("a.test", map[string]string{})
+	_, err = e.eng.APIVersions(e.spec, timeout)
+	if !errs.Is(err, errs.KeyNotAvailable) || err.Error() != "fake: the service lists no API versions (HTTP 404)" {
+		t.Errorf("404: got %v", err)
+	}
+	e = newEnv(t, versionedSpec())
+	_, err = e.eng.APIVersions(e.spec, timeout)
+	if !isUnavailable(err) || errs.StatusOf(err) != 0 {
+		t.Errorf("unreachable: got %v", err)
+	}
+}

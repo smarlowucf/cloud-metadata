@@ -19,6 +19,7 @@
 
 """Data types that describe a cloud provider."""
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from string import Formatter
@@ -39,6 +40,11 @@ STANDARD_KEYS = (
     "image-id",
 )
 DOCUMENT_FORMATS = ("json", "text")
+VERSION_LIST_FORMATS = ("lines", "json")
+# The name of the placeholder that a path uses for the API version.
+API_VERSION_PLACEHOLDER = "api_version"
+# Letters, digits and "._-" only, so a version cannot change the path or query.
+_API_VERSION = re.compile(r"[A-Za-z0-9._-]+")
 AUTH_METHODS = ("GET", "POST", "PUT")
 
 
@@ -108,6 +114,36 @@ class Identity:
 
 
 @dataclass(frozen=True)
+class VersionList:
+    """Where a provider lists its API versions.
+
+    A ``lines`` body has one version per line, and a trailing ``/`` is dropped.
+    A ``json`` body is an object whose ``field`` is a list of versions.
+    """
+
+    path: str
+    format: Literal["lines", "json"] = "lines"
+    field: str | None = None
+
+
+@dataclass(frozen=True)
+class ApiVersion:
+    """The API versions of a provider.
+
+    Paths of documents and identities use the ``{api_version}`` placeholder,
+    which is the version the caller asked for, or ``default``.
+    """
+
+    default: str
+    versions: VersionList
+
+
+def is_valid_api_version(value: object) -> bool:
+    """Return True if ``value`` is safe to put into a path or a query string."""
+    return isinstance(value, str) and _API_VERSION.fullmatch(value) is not None
+
+
+@dataclass(frozen=True)
 class ProviderSpec:
     """Everything the engine and detection need to know about one provider."""
 
@@ -120,6 +156,7 @@ class ProviderSpec:
     documents: Mapping[str, Document] = field(default_factory=dict)
     keys: Mapping[str, tuple[str, str | None]] = field(default_factory=dict)
     identities: Mapping[str, Identity] = field(default_factory=dict)
+    api_version: ApiVersion | None = None
 
     def __post_init__(self) -> None:
         """Validate the spec. Errors are ``ValueError`` naming the bad field."""
@@ -130,6 +167,7 @@ class ProviderSpec:
         self._check_documents()
         self._check_keys()
         self._check_identities()
+        self._check_api_version()
 
     def _check_name(self) -> None:
         if not isinstance(self.name, str) or not self.name.strip():
@@ -175,7 +213,7 @@ class ProviderSpec:
         placeholders = {
             field_name
             for _, field_name, _, _ in Formatter().parse(document.path)
-            if field_name is not None
+            if field_name is not None and field_name != API_VERSION_PLACEHOLDER
         }
         declared = set(document.params)
         if placeholders != declared:
@@ -225,10 +263,52 @@ class ProviderSpec:
                 msg = "identities: names must be non-empty"
                 raise ValueError(msg)
             _check_path(f"{where}.path", identity.path)
-            if "{" in identity.path or "}" in identity.path:
+            plain = identity.path.replace("{" + API_VERSION_PLACEHOLDER + "}", "")
+            if "{" in plain or "}" in plain:
                 msg = f"{where}.path: placeholders are not supported"
                 raise ValueError(msg)
             _check_identity_params(where, identity)
+
+    def _check_api_version(self) -> None:
+        versioned = [
+            f"documents[{name!r}]"
+            for name, document in self.documents.items()
+            if _uses_api_version(document.path)
+        ] + [
+            f"identities[{name!r}]"
+            for name, identity in self.identities.items()
+            if _uses_api_version(identity.path)
+        ]
+        api = self.api_version
+        if api is None:
+            if versioned:
+                msg = (
+                    f"{versioned[0]}.path: uses {{{API_VERSION_PLACEHOLDER}}} but "
+                    "the provider has no api_version"
+                )
+                raise ValueError(msg)
+            return
+        if not is_valid_api_version(api.default):
+            msg = f"api_version.default: not a valid version, got {api.default!r}"
+            raise ValueError(msg)
+        listing = api.versions
+        _check_path("api_version.versions.path", listing.path)
+        if listing.format not in VERSION_LIST_FORMATS:
+            msg = (
+                f"api_version.versions.format: must be one of "
+                f"{VERSION_LIST_FORMATS}, got {listing.format!r}"
+            )
+            raise ValueError(msg)
+        if (listing.format == "json") != (listing.field is not None):
+            msg = "api_version.versions.field: needed for json and only for json"
+            raise ValueError(msg)
+
+
+def _uses_api_version(path: str) -> bool:
+    return any(
+        field_name == API_VERSION_PLACEHOLDER
+        for _, field_name, _, _ in Formatter().parse(path)
+    )
 
 
 def _check_identity_params(where: str, identity: Identity) -> None:
