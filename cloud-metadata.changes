@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Fri Dec 04 21:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
+
+- Update to version 1.5.0:
+  * No change to the Go version. The gcemetadata command is in the Python
+    package only.
+
+-------------------------------------------------------------------
 Fri Dec 04 18:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
 
 - Update to version 1.4.0:

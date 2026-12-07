@@ -1,4 +1,17 @@
 -------------------------------------------------------------------
+Fri Dec 04 21:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
+
+- Update to version 1.5.0:
+  * Add the gcemetadata command, which takes the options of the older
+    gcemetadata tool for Google Compute Engine and prints the same output,
+    reading the metadata through cloud-metadata. The package replaces
+    python-gcemetadata, and /usr/bin/gcemetadata is an alternative like
+    /usr/bin/cloud-metadata.
+  * The command prints messages and the usage text to stderr, and goes on
+    with an error message where the old tool stopped with a Python error
+  * Add the man page gcemetadata(1)
+
+-------------------------------------------------------------------
 Fri Dec 04 18:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
 
 - Update to version 1.4.0:
