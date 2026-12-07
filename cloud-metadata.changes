@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Fri Dec 04 18:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
+
+- Update to version 1.4.0:
+  * Add the --api-version option and the versions command for Google, AWS
+    and Azure
+  * Add the --format option (text, json or xml)
+
+-------------------------------------------------------------------
 Fri Dec 04 15:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
 
 - Update to version 1.3.0:

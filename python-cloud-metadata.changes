@@ -1,4 +1,17 @@
 -------------------------------------------------------------------
+Fri Dec 04 18:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
+
+- Update to version 1.4.0:
+  * Add the --api-version option, api_version= to get(), query(), raw() and
+    identity(), cm.api_versions() and the versions command. Google, Amazon
+    and Microsoft have API versions, with the old paths as the default.
+  * Add the InvalidApiVersion exception, also a ValueError
+  * Add the --format option (text, json or xml) and the
+    cloud_metadata.formatting module with render() and render_list()
+  * Add the optional api_version field to the provider JSON files and to
+    ProviderSpec, with the ApiVersion and VersionList types
+
+-------------------------------------------------------------------
 Fri Dec 04 15:00:00 UTC 2026 - Sean Marlow <sean.marlow@suse.com>
 
 - Update to version 1.3.0:
